@@ -24,6 +24,7 @@ import uuid
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TypedDict
 
 from src.ingestion.normalize import normalize_for_retrieval
 
@@ -194,18 +195,39 @@ def teach_memory(
         return memory
 
 
+class TeachSummary(TypedDict):
+    """Typed result of ``teach_many``.
+
+    A bare dict literal infers every value as ``object`` (the union of int
+    and list[str]), which makes ``summary["invalid"] += 1`` unverifiable.
+    Typing each key keeps the counters and the ID/error lists honest.
+    """
+
+    taught: int
+    duplicates: int
+    invalid: int
+    memory_ids: list[str]
+    errors: list[str]
+
+
 def teach_many(
     entries: list[dict],
     source: str = "teaching-bank",
     branch: str | None = None,
     db_path: Path | None = None,
-) -> dict:
+) -> TeachSummary:
     """Teach a list of entries (dicts with content/question/kind/tags/branch).
 
     Invalid entries are counted, not fatal: one bad row must not stop a
     500-entry bank from loading. Returns a summary plus the stored IDs.
     """
-    summary = {"taught": 0, "duplicates": 0, "invalid": 0, "memory_ids": [], "errors": []}
+    summary: TeachSummary = {
+        "taught": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "memory_ids": [],
+        "errors": [],
+    }
     for index, entry in enumerate(entries):
         try:
             memory = teach_memory(
