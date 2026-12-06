@@ -31,6 +31,12 @@ def collection_for_chunker(chunker_type: str, dims: int | None = None) -> str:
     768-dim multilingual-e5 vectors): different models land in different
     collections instead of failing with a cryptic dim-mismatch error.
     """
+    # Structured heritage chunks are a segmentation improvement, not a new
+    # embedding space. Keep them in the same bge-m3/1024 collection so the
+    # existing /query/extractive path and LMS integration find them without a
+    # second retrieval branch.
+    if chunker_type == "structured":
+        chunker_type = "arabic"
     if dims is None:
         return f"{COLLECTION_NAME}_{chunker_type}"
     return f"{COLLECTION_NAME}_{chunker_type}_{dims}"
@@ -108,12 +114,27 @@ def upsert_chunks(
     vectors: list[list[float]],
     payloads: list[dict],
     collection: str = COLLECTION_NAME,
+    batch_size: int = 256,
 ) -> None:
+    """Upsert points in bounded batches.
+
+    Qdrant rejects an HTTP request body larger than 32 MB. A dictionary like
+    Lisan al-Arab produces tens of thousands of ~800-character payloads, so a
+    single upsert is 50+ MB and fails after the expensive embedding step. The
+    batch boundary is a transport concern only; chunk IDs and vectors are
+    unchanged.
+    """
+    if len(chunk_ids) != len(vectors) or len(chunk_ids) != len(payloads):
+        raise ValueError("chunk_ids, vectors, and payloads must have equal length")
     points = [
         PointStruct(id=_stable_point_id(cid), vector=vec, payload={**payload, "chunk_id": cid})
         for cid, vec, payload in zip(chunk_ids, vectors, payloads)
     ]
-    client.upsert(collection_name=collection, points=points)
+    for start in range(0, len(points), batch_size):
+        client.upsert(
+            collection_name=collection,
+            points=points[start : start + batch_size],
+        )
 
 
 def search(

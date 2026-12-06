@@ -56,7 +56,7 @@ def main() -> int:
     parser.add_argument(
         "--chunker",
         default="arabic",
-        choices=["arabic", "baseline", "hierarchical"],
+        choices=["arabic", "baseline", "hierarchical", "structured"],
     )
     parser.add_argument(
         "--only",

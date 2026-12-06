@@ -29,9 +29,9 @@ BRANCHES = {"nahw", "sarf", "balagha", "arood", "adab", "lugha", "quran", "sira"
 
 def test_manifest_has_unique_audited_sources():
     sources = manifest_sources(load_manifest())
-    assert len(sources) == 35
-    assert len({s.source_id for s in sources}) == 35
-    assert len({s.file for s in sources}) == 35
+    assert len(sources) == 39
+    assert len({s.source_id for s in sources}) == 39
+    assert len({s.file for s in sources}) == 39
     for source in sources:
         assert source.branch in BRANCHES
         assert source.title.strip()

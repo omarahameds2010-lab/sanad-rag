@@ -8,6 +8,7 @@ from src.chunking.hierarchical_chunker import (
     build_parent_chunks,
     hierarchical_chunk_text,
 )
+from src.chunking.structured_chunker import chunk_text as structured_chunk_text
 
 __all__ = [
     "ChildChunk",
@@ -18,4 +19,5 @@ __all__ = [
     "build_child_chunks",
     "build_parent_chunks",
     "hierarchical_chunk_text",
+    "structured_chunk_text",
 ]

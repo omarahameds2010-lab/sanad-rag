@@ -1,7 +1,7 @@
 {
   "version": 1,
   "subject": "اللغة العربية",
-  "generated_at": "2026-10-27",
+  "generated_at": "2026-10-28",
   "policy": "Only sources listed here may be indexed. Every file is checked by scripts/audit_corpus.py (no template repetition, no English padding, mostly Arabic) and by tests/test_corpus_manifest.py (exists + sha256).",
   "sources": [
     {
@@ -283,6 +283,38 @@
       "branch": "misc",
       "chars": 7767,
       "sha256": "0f8dd38870745dbf55ac2f5d328efc7c644713ad0761d3b1f497955077aae748"
+    },
+    {
+      "source_id": "sibawayh_kitab_v1",
+      "file": "data/knowledge/sibawayh_kitab.txt",
+      "title": "الكتاب لسيبويه",
+      "branch": "nahw",
+      "chars": 1469250,
+      "sha256": "1eab0ba6beb296eab666c58594d0abec76d9b8abcbc8f64f506cf0a7172fa46c"
+    },
+    {
+      "source_id": "jahiz_bayan_v1",
+      "file": "data/knowledge/jahiz_bayan.txt",
+      "title": "البيان والتبيين",
+      "branch": "adab",
+      "chars": 873587,
+      "sha256": "56e15c80049d6ab8265ceeb0036b0f15951616095f9be1ac05ee85ca9e0bd823"
+    },
+    {
+      "source_id": "ibn_manzur_lisan_v1",
+      "file": "data/knowledge/ibn_manzur_lisan.txt",
+      "title": "لسان العرب",
+      "branch": "lugha",
+      "chars": 16883220,
+      "sha256": "34264e8048897573fbe41560aeae86539dfd8b84d745d02b08c09a563976ecff"
+    },
+    {
+      "source_id": "zabidi_taj_v1",
+      "file": "data/knowledge/zabidi_taj.txt",
+      "title": "تاج العروس من جواهر القاموس",
+      "branch": "lugha",
+      "chars": 22210140,
+      "sha256": "4c8fd3ac224fb92f917bae6e40ab6bebb53b2d4710d21a869b0a28c5ecbfb38a"
     }
   ],
   "excluded": [

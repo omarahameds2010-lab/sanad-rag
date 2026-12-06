@@ -18,6 +18,7 @@ from collections.abc import Callable
 from src.chunking.arabic_chunker import chunk_text as arabic_chunk_text
 from src.chunking.baseline_chunker import chunk_text as baseline_chunk_text
 from src.chunking.hierarchical_chunker import hierarchical_chunk_text
+from src.chunking.structured_chunker import chunk_text as structured_chunk_text
 from src.embeddings.base import EmbeddingModel
 from src.ingestion.branches import infer_branch
 from src.ingestion.normalize import clean_for_display, normalize_for_retrieval
@@ -41,8 +42,9 @@ def get_chunker(chunker_type: str = "arabic") -> Callable:
     Returns the chunking function based on type.
     
     Args:
-        chunker_type: "arabic" for Arabic-aware chunking, "baseline" for naive character splitting,
-                     "hierarchical" for parent-child chunking
+        chunker_type: "arabic" for Arabic-aware chunking, "baseline" for naive
+                     character splitting, "hierarchical" for parent-child
+                     chunking, "structured" for heading-aware heritage books.
     
     Returns:
         Chunking function with signature (text, max_chunk_chars, overlap, metadata) -> list[Chunk]
@@ -56,6 +58,8 @@ def get_chunker(chunker_type: str = "arabic") -> Callable:
             chunk_text as hierarchical_chunk_text_compat,
         )
         return hierarchical_chunk_text_compat
+    if chunker_type == "structured":
+        return structured_chunk_text
     return arabic_chunk_text
 
 
@@ -75,7 +79,7 @@ def ingest_document(
         raw_text: raw document text
         embedding_model: embedding model to use
         metadata: optional metadata to attach to chunks
-        chunker_type: "arabic", "baseline", or "hierarchical" chunking strategy
+        chunker_type: "arabic", "baseline", "hierarchical", or "structured" strategy
     """
     chunker = get_chunker(chunker_type)
     display_text = clean_for_display(raw_text)
@@ -133,6 +137,12 @@ def ingest_document(
     # a corrected source), which silently corrupts retrieval and evaluation.
     delete_by_sources([source_id], collections=[collection])
     upsert_chunks(client, chunk_ids, vectors, payloads, collection=collection)
+
+    # The BM25 cache is per-process; an in-process re-ingest must not keep
+    # serving ranks from the old payloads.
+    from src.retrieval.bm25_index import clear_bm25_cache
+
+    clear_bm25_cache()
 
     from src.evaluation.storage import record_ingested_document
 

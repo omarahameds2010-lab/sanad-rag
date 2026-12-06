@@ -89,7 +89,7 @@ class IngestRequest(BaseModel):
     source_id: str = Field(..., min_length=1, max_length=200)
     text: str = Field(..., min_length=1, max_length=200_000)
     metadata: dict | None = None
-    chunker_type: Literal["arabic", "baseline", "hierarchical"] = Field(
+    chunker_type: Literal["arabic", "baseline", "hierarchical", "structured"] = Field(
         default="arabic", description="Chunking strategy: 'arabic', 'baseline', or 'hierarchical' (parent-child)"
     )
 
@@ -108,7 +108,7 @@ class QueryRequest(BaseModel):
     top_k: int = Field(default=5, ge=1, le=20)
     config_name: str = Field(default="baseline")
     enable_reranking: bool = Field(default=False, description="Enable cross-encoder reranking")
-    chunker_type: Literal["arabic", "baseline", "hierarchical"] = Field(
+    chunker_type: Literal["arabic", "baseline", "hierarchical", "structured"] = Field(
         default="arabic", description="Which chunker's collection to query"
     )
     enable_query_expansion: bool = Field(default=False, description="Enable Arabic query expansion for improved recall")
@@ -135,7 +135,7 @@ class QueryResponse(BaseModel):
 class ExtractiveRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2_000)
     top_k: int = Field(default=5, ge=1, le=20)
-    chunker_type: Literal["arabic", "baseline", "hierarchical"] = Field(
+    chunker_type: Literal["arabic", "baseline", "hierarchical", "structured"] = Field(
         default="arabic", description="Which chunker's collection to query"
     )
     enable_reranking: bool = Field(default=False, description="Enable cross-encoder reranking")
@@ -171,7 +171,7 @@ class ExtractiveResponse(BaseModel):
 class EvaluateRunRequest(BaseModel):
     golden_dataset_path: str
     config_name: str = Field(default="baseline")
-    chunker_type: Literal["arabic", "baseline", "hierarchical"] = Field(
+    chunker_type: Literal["arabic", "baseline", "hierarchical", "structured"] = Field(
         default="arabic", description="Chunking strategy for golden source ingestion"
     )
     enable_reranking: bool = Field(default=False, description="Enable reranking during evaluation")
