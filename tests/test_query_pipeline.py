@@ -160,6 +160,10 @@ def test_infer_branch_taxonomy():
     assert infer_branch("juzamma_tafsir_v1") == "quran"
     assert infer_branch("arbaeen_nabawiyya_v1") == "hadith"
     assert infer_branch("seera_nabaweya_v1") == "sira"
+    assert infer_branch("sibawayh_kitab_v1") == "nahw"
+    assert infer_branch("jahiz_bayan_v1") == "adab"
+    assert infer_branch("ibn_manzur_lisan_v1") == "lugha"
+    assert infer_branch("zabidi_taj_v1") == "lugha"
     assert infer_branch("reach_25k_v1") == "misc"
     assert infer_branch("") == "misc"
 

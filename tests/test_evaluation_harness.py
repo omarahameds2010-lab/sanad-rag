@@ -42,6 +42,18 @@ def test_run_evaluation_produces_real_metrics(isolated_env):
     assert metrics["is_dev_only_run"] is True  # honest flag, not hidden
 
 
+def test_warmup_primes_retrieval_without_changing_scored_metrics(isolated_env):
+    metrics = run_evaluation(
+        golden_dataset_path=GOLDEN_PATH,
+        embedding_model=HashEmbedding(dims=64),
+        llm=None,
+        warmup=True,
+    )
+
+    assert metrics["n_examples"] == 4
+    assert metrics["recall_at_k"] == 1.0
+
+
 def test_evaluation_run_is_persisted_and_retrievable(isolated_env):
     metrics = run_evaluation(
         golden_dataset_path=GOLDEN_PATH,

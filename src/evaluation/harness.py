@@ -58,6 +58,7 @@ def run_evaluation(
     enable_query_expansion: bool = False,
     fallback_llm: LLMClient | None = None,
     ingest_sources: bool = True,
+    warmup: bool = False,
 ) -> dict:
     """
     Runs every question in the golden dataset through the real query
@@ -71,6 +72,10 @@ def run_evaluation(
     Pass ``ingest_sources=False`` to evaluate an already-populated collection
     (for example after ``scripts/ingest_corpus.py``) without re-embedding the
     golden source documents.
+
+    Pass ``warmup=True`` to run one untimed retrieval before scoring. This
+    primes the BM25 cache and GPU kernels; it is recorded in the methodology
+    rather than silently hiding a cold-start cost inside p50/p95.
     """
     dev_embedding = embedding_model.name.endswith("DEV-ONLY")
     dev_llm = llm is not None and llm.name.endswith("DEV-ONLY")
@@ -102,6 +107,16 @@ def run_evaluation(
         )
         for q in golden_data["questions"]
     ]
+
+    if warmup and golden_examples:
+        retrieve_passages(
+            question=golden_examples[0].question,
+            embedding_model=embedding_model,
+            top_k=top_k,
+            reranker=reranker,
+            chunker_type=chunker_type,
+            enable_query_expansion=enable_query_expansion,
+        )
 
     retrieval_results = []
     for example in golden_examples:

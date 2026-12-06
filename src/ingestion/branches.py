@@ -26,15 +26,15 @@ BRANCHES = (
 # (branch, filename keywords). Ordered: specific sciences before general ones.
 BRANCH_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("sarf", ("sarf", "emlaa")),
-    ("nahw", ("nahw", "irab", "alfiyya", "ajurrumiyya", "huruf")),
+    ("nahw", ("nahw", "irab", "alfiyya", "ajurrumiyya", "huruf", "sibawayh")),
     ("balagha", ("balagha", "fonoun")),
     ("arood", ("arood", "muallaqat")),
     ("quran", ("juzamma", "tafsir", "duaa_quran", "asbab")),
     ("hadith", ("hadith", "arbaeen", "qudsiya", "ahadith")),
     ("sira", ("seera", "tarikh")),
     ("adab", ("adab", "diwan", "nahj", "hikam", "amthal", "taabeer",
-               "insha", "nosous", "qiraa", "aalam")),
-    ("lugha", ("vocab", "fiqh_lugha")),
+               "insha", "nosous", "qiraa", "aalam", "jahiz")),
+    ("lugha", ("vocab", "fiqh_lugha", "lisan", "taj_arus", "zabidi")),
 )
 
 

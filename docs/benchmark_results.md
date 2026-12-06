@@ -1,6 +1,6 @@
 # Benchmark Results
 
-Every row below comes from an actual run of `scripts/run_evaluation.py` — none are hand-typed. The `run_id` links back to the stored row in `data/sanad.db` (`evaluation_runs` table) for full traceability. Both canonical rows are real `BAAI/bge-m3` runs against Qdrant server 1.20.0 (Docker), retrieval-only, on the same 16-question golden set with `top-k=5`.
+Every row below comes from an actual run of `scripts/run_evaluation.py` — none are hand-typed. The `run_id` links back to the stored row in `data/sanad.db` (`evaluation_runs` table) for full traceability. All three canonical rows are real `BAAI/bge-m3` runs against Qdrant server 1.20.0 (Docker), retrieval-only, on the same 16-question golden set with `top-k=5`.
 
 ## Run 1 — audited 23-source corpus (722 chunks)
 
@@ -20,24 +20,29 @@ Two content/engineering corrections were made during this wave:
 - The fully vocalized, punctuation-free poem `نظم الآجرومية` first produced 2 chunks (max 11,522 chars). The Arabic chunker now splits punctuation-free sentences at word boundaries, producing 18 chunks (max 800). The 23 earlier sources' chunk boundaries were verified byte-identical before/after that fix (722/722), so the golden labels remain valid.
 - `duaa_quran_bank.txt` was mislabeled: it began with 394 proverb lines before its duaa section. Those lines were moved into `amthal_hikam.txt`, and the duaa source now contains 153 lines of supplications and Quranic lessons. An earlier 35-source pass (`b0877c18`) ran before this correction; it is superseded by the run below and retained in the database and `docs/DEV_BENCHMARKS.md` for audit history.
 
+## Run 3 — 39-source heritage wave (71,124 points)
+
+The four OpenITI heritage editions were cleaned, hashed, and added to the manifest. The live `sanad_chunks_arabic_1024` collection now holds **71,124 points**: 70,233 structured heritage chunks plus 891 legacy Arabic chunks. The collection is green; the manifest contains 39 sources and 42,099,096 verified clean-text characters.
+
+This run scored the existing 39-source collection with `--no-ingest` and `--retrieval-only`. It did not re-embed the corpus, call an LLM, use a reranker, or enable query expansion. The stored chunker axis is `arabic` because that was the harness flag; the collection itself is the mixed 39-source index described above.
+
 | Timestamp | Config | Chunker | Reranker | Embedding | LLM | N | Precision@k | Recall@k | p50 latency (s) | p95 latency (s) | Dev-only? | run_id |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-10-27T20:46:36.269005+00:00 | bge-m3-arabic-23 | arabic | none | BAAI/bge-m3 | none (retrieval-only) | 16 | 0.1875 | 0.9375 | 0.3156 | 0.6182 | False | 0b5110ff-bb90-4ca2-8a9e-752caffd2497 |
 | 2026-10-27T21:20:48.094022+00:00 | bge-m3-arabic-35 | arabic | none | BAAI/bge-m3 | none (retrieval-only) | 16 | 0.1875 | 0.9375 | 0.3639 | 0.6194 | False | 64e2df16-eb01-4de7-947e-d4df65ce3a56 |
+| 2026-10-28T14:01:29.654471+00:00 | bge-m3-39-source-heritage | arabic | none | BAAI/bge-m3 | none (retrieval-only) | 16 | 0.2 | 1.0 | 0.2664 | 0.4707 | False | 781b69e5-9693-4ee7-ba9c-412f005b9f14 |
 
-**Reading:** on both corpora, recall@5 is 0.9375 (15 of 16 questions retrieve a relevant chunk) and precision@5 is 0.1875 (15 relevant chunks across 80 slots). Precision@5 is bounded by the golden set's roughly one relevant chunk per question, so recall is the more informative metric here. Adding 169 genuine chunks did not displace the correct top-5 results. The dev HashEmbedding baseline on the same 16 questions was 0.150 / 0.750; bge-m3 raised recall by 0.1875 absolute.
+**Reading:** Run 3 recalls a relevant chunk for all 16 questions (recall@5 = 1.0) and places 16 relevant chunks across 80 slots (precision@5 = 0.2). The golden set has roughly one labeled relevant chunk per question, so recall is the more informative metric here; precision is bounded by the label design. Adding the four heritage editions raised recall from 0.9375 to 1.0 without reducing precision, but this is not evidence that every ranked passage is equally useful. The dev HashEmbedding baseline on the same 16 questions was 0.150 / 0.750; bge-m3 raised recall by 0.25 absolute on the 39-source index.
 
-**Latency:** p50 is 0.316–0.364 s and p95 0.612–0.619 s on CPU. This is sub-second, not millisecond-scale: bge-m3 query embedding dominates, while the Qdrant search is sub-millisecond at this corpus size. A strict millisecond SLO needs a GPU or a smaller embedding model.
+**Latency:** Run 3 p50 is 0.2664 s and p95 0.4707 s on CPU. Query embedding dominates; Qdrant search is sub-millisecond at this corpus size. The lower latency than Run 2 is consistent with warm caches and the run order, not a controlled speedup. A strict millisecond SLO needs a GPU or a smaller embedding model.
 
-**Reproduce the current 35-source run:**
+**Reproduce the current 39-source run:**
 
 ```bash
 EMBEDDING_MODEL=bge-m3 QDRANT_URL=http://localhost:6333 \
-  python scripts/ingest_corpus.py --fresh
-EMBEDDING_MODEL=bge-m3 QDRANT_URL=http://localhost:6333 \
   python scripts/run_evaluation.py \
   --golden data/golden_dataset/sanad_library_golden.json \
-  --config bge-m3-arabic-35 --retrieval-only --no-ingest
+  --config bge-m3-39-source-heritage --retrieval-only --no-ingest
 ```
 
-The 23-source row used the manifest at commit `1588f34`; that corpus is a subset of the current 35-source manifest, and the `run_id` remains the canonical trace.
+The 23-source row used the manifest at commit `1588f34`; that corpus is a subset of the current 39-source manifest, and the `run_id` remains the canonical trace. Run 2 is kept as the pre-heritage baseline; Run 3 is the current release row.

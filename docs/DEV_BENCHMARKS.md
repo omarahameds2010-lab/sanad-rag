@@ -22,7 +22,7 @@ with `FakeLLM` fallback (fallback wired into `/evaluate/run` by commit
 Qdrant embedded (`data/qdrant_local`), `bge-m3` unavailable on this host
 (scipy DLL blocked by Application Control policy).
 
-## 1. Test suite: 110/110 passing (2026-10-27)
+## 1. Test suite: 117/117 passing (2026-11-03)
 
 | File | Tests | Covers |
 |---|---|---|
@@ -31,22 +31,24 @@ Qdrant embedded (`data/qdrant_local`), `bge-m3` unavailable on this host
 | `test_query_expansion.py` | 9 | Arabic synonyms/templates, variation caps |
 | `test_query_pipeline.py` | 9 | full contract, empty index, fallback, extractive parity, branch/source scope, prune |
 | `test_hierarchical_chunking.py` | 9 | parent-child linkage, size invariants, long unpunctuated text |
-| `test_evaluation_harness.py` | 8 | batch metrics, persistence, retrieval-only, no-ingest, axes roundtrip, legacy migration |
+| `test_evaluation_harness.py` | 9 | batch metrics, persistence, retrieval-only, no-ingest, warm-up, axes roundtrip, legacy migration |
 | `test_phase8_integration.py` | 6 | hierarchical + rerank + expansion |
 | `test_corpus_manifest.py` | 7 | SHA-256 manifest, filler removal, strict audit, full wave promotion |
 | `test_ingestion_pipeline.py` | 5 | ingest → store → retrieve, stale-tail replacement |
-| `test_chunking.py` | 5 | Arabic sentence splitting, long-sentence word-boundary fallback |
+| `test_chunking.py` | 7 | Arabic sentence splitting, long-sentence word-boundary fallback, structured heritage headings |
+| `test_bm25_index.py` | 3 | full-collection pagination, cached index, post-ranking scope filter, score normalization |
+| `test_vector_store.py` | 1 | bounded Qdrant upsert batches for dictionary-sized sources |
 | `test_embeddings.py` | 5 | e5 query/passage prefixes, bge-m3 no-prefix, OpenAI dimensions |
 | `test_reranker.py` | 3 | empty-query order preservation, empty chunks, no-op |
 | `test_benchmark_docs.py` | 2 | 13-column results schema, header consistency |
 | `test_runtime_validation.py` | 2 | forced teacher review on invalid grades |
-| **Total** | **110** | **0 failures** |
+| **Total** | **117** | **0 failures** |
 
 Experimental axes (`embedding/llm/chunker/reranker/expansion/dev-flag`)
 are now persisted per run — comparisons are DB-reproducible;
 pre-existing rows read back with NULL axes.
 
-Command: `$env:EMBEDDING_MODEL='hash-dev'; pytest tests/ -q`
+Command: `$env:EMBEDDING_MODEL='hash-dev'; $env:QDRANT_URL='local'; $env:SANAD_API_KEYS='demo-key-123'; pytest tests/ -q`
 (API server must be stopped first: embedded Qdrant takes an exclusive
 file lock — a documented limitation, not a bug.)
 
@@ -92,7 +94,7 @@ Command: `python -m pytest tests/ -q` (CI simulation used the same command).
 Golden questions are written against chunk text read verbatim from the
 banks (chunk ids reproduced by re-chunking with the same `arabic`
 settings). The shipped corpus is now governed by
-`data/knowledge/corpus_manifest.json`: 23 sources with SHA-256 fingerprints,
+`data/knowledge/corpus_manifest.json`: 39 sources with SHA-256 fingerprints,
 enforced by `scripts/audit_corpus.py --strict` and
 `tests/test_corpus_manifest.py`. Template filler (`adab_1..8`), the
 English-padded `adab_al_talib` / `hadith_qudsiya_large` stubs, the
@@ -169,6 +171,26 @@ re-ingested, and the corrected 35-source collection has 891 points. The
 larger corpus left precision/recall unchanged: the added genuine content
 did not displace the correct top-5 results.
 
+## 2d. 39-source heritage wave (2026-10-28)
+
+The four OpenITI editions were cleaned, hashed, and added to the manifest. The
+live `sanad_chunks_arabic_1024` collection now holds **71,124 points**:
+70,233 structured heritage chunks plus 891 legacy Arabic chunks. The
+collection is green; the manifest contains 39 sources and 42,099,096 verified
+clean-text characters.
+
+| run_id (short) | config | embedding | n | Precision@5 | Recall@5 | p50 (s) | p95 (s) |
+|---|---|---|---|---|---|---|---|
+| `781b69e5` | bge-m3-39-source-heritage | BAAI/bge-m3 (1024d) | 16 | 0.2 | 1.0 | 0.2664 | 0.4707 |
+
+This run scored the existing collection with `--no-ingest --retrieval-only`;
+no LLM, reranker, or query expansion was used. The stored chunker axis is
+`arabic` because that was the harness flag; the collection is the mixed
+39-source index described above. The run raised recall from 0.9375 to 1.0 and
+precision from 0.1875 to 0.2 versus the 35-source run. The lower latency is
+consistent with warm caches and run order, not a controlled speedup. Canonical
+host and reproduction details are in `docs/benchmark_results.md`.
+
 ## 3. Live index snapshot (2026-10-16, `sanad_chunks_*`)
 
 3,657 points total. Queryable library (`arabic_128`): 695 points across
@@ -179,11 +201,12 @@ live data. 266 filler points were quarantined and deleted (commit
 `e60b1c2`); the 10 filler sources are listed in
 `scripts/prune_index.py::FILLER_SOURCES` with the audit rationale.
 
-> **2026-10-27:** the embedded `arabic_128` dev index still holds the
-> 23-source wave (733 points across 31 source ids: 722 genuine points +
-> 11 test residues). The Docker-server `arabic_1024` benchmark collection
-> now holds all 35 manifest sources (891 points), ingested with
-> `BAAI/bge-m3`.
+> **2026-11-03:** the embedded `arabic_128` dev index still holds the
+> earlier 23-source wave (733 points across 31 source ids: 722 genuine
+> points + 11 test residues) and is not the release index. The Docker-server
+> `sanad_chunks_arabic_1024` release collection holds all 39 manifest sources
+> and 71,124 points (70,233 structured heritage chunks + 891 legacy chunks),
+> ingested with `BAAI/bge-m3`.
 
 ## 4. Live endpoint proofs (this host, hash-dev)
 
@@ -201,10 +224,17 @@ live data. 266 filler points were quarantined and deleted (commit
 2. `EMBEDDING_MODEL=bge-m3` (or `multilingual-e5`) + `QDRANT_URL`
    pointing at Qdrant server (`docker compose up -d qdrant` — no code
    change needed, `vector_store.get_client` already switches).
-3. Re-ingest via `scripts/sanad_safe_injector.py`, then
-   `POST /evaluate/run` on `data/golden_dataset/sanad_library_golden.json`.
+3. Re-ingest via `scripts/ingest_corpus.py --chunker structured` (the
+   manifest is SHA-256-verified), then run
+   `scripts/run_evaluation.py --retrieval-only --no-ingest` on
+   `data/golden_dataset/sanad_library_golden.json`.
 4. Append the resulting row to `docs/benchmark_results.md` — that file,
    not this one, is the production record.
+
+> **2026-11-03 LMS scope update:** `sanad.scope.ts` now covers all 39 sources
+> across 9 branches; the LMS API suite passes 358/358, and `tsc --noEmit` plus
+> `nest build` are green. The table and E2E transcript below are the verified
+> 35-source run; a fresh live 39-source E2E is still pending.
 
 ## 6. LMS integration verification (sanad-edtech)
 

@@ -31,8 +31,10 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        - VITE_API_BASE_URL=${FRONTEND_API_URL:-http://localhost:8000}
-        - VITE_SANAD_API_KEY=${FRONTEND_API_KEY:-demo-key-123}
+        - VITE_API_BASE_URL=/api
+    environment:
+      # Server-side only. Use the same key as one entry in SANAD_API_KEYS.
+      - SANAD_API_KEY=${SANAD_API_KEY}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost/"]

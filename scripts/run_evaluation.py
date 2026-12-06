@@ -91,7 +91,7 @@ def main():
     parser.add_argument(
         "--chunker",
         default="arabic",
-        choices=["arabic", "baseline"],
+        choices=["arabic", "baseline", "structured"],
         help="Chunking strategy for golden source ingestion (Phase 7 comparison arm)",
     )
     parser.add_argument(
@@ -117,6 +117,11 @@ def main():
         help="Evaluate the existing collection; do not re-embed golden source "
         "documents (use after scripts/ingest_corpus.py).",
     )
+    parser.add_argument(
+        "--no-warmup",
+        action="store_true",
+        help="Skip the single untimed warm-up retrieval (default: warm up).",
+    )
     args = parser.parse_args()
 
     metrics = run_evaluation(
@@ -128,6 +133,7 @@ def main():
         chunker_type=args.chunker,
         enable_reranking=args.rerank,
         ingest_sources=not args.no_ingest,
+        warmup=not args.no_warmup,
     )
 
     if not args.no_append:
