@@ -4,6 +4,7 @@ import type {
   EvaluateReport,
   EvaluateRunResponse,
   EvaluationResponse,
+  ExtractiveResponse,
   HealthResponse,
   IngestResponse,
   QueryResponse,
@@ -11,12 +12,18 @@ import type {
 } from './types';
 
 export interface SanadSettings {
+  /**
+   * Same-origin API prefix by default. The browser never holds the SANAD
+   * API key: the dev server (and the production reverse proxy) attach it
+   * server-side. Set VITE_API_BASE_URL only when a same-origin proxy is
+   * already in front of SANAD.
+   */
   baseUrl: string;
-  apiKey: string;
   tenantId: string;
 }
 
-const SETTINGS_KEY = 'sanad-settings';
+const SETTINGS_KEY = 'sanad-settings-v2';
+const DEFAULT_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 export function loadSettings(): SanadSettings {
   try {
@@ -24,23 +31,24 @@ export function loadSettings(): SanadSettings {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<SanadSettings>;
       return {
-        baseUrl: parsed.baseUrl || import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000',
-        apiKey: parsed.apiKey ?? import.meta.env.VITE_SANAD_API_KEY ?? 'demo-key-123',
+        baseUrl: parsed.baseUrl || DEFAULT_BASE_URL,
         tenantId: parsed.tenantId || 'demo_tenant',
       };
     }
   } catch {
-    // ignore corrupt storage
+    // Ignore corrupt or unavailable storage.
   }
   return {
-    baseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000',
-    apiKey: import.meta.env.VITE_SANAD_API_KEY ?? 'demo-key-123',
+    baseUrl: DEFAULT_BASE_URL,
     tenantId: 'demo_tenant',
   };
 }
 
 export function saveSettings(s: SanadSettings): void {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+  localStorage.setItem(
+    SETTINGS_KEY,
+    JSON.stringify({ baseUrl: s.baseUrl, tenantId: s.tenantId }),
+  );
 }
 
 function toApiError(status: number, body: unknown): ApiError {
@@ -60,7 +68,13 @@ function toApiError(status: number, body: unknown): ApiError {
       code = 'VALIDATION_ERROR';
     }
   }
-  const retryable = status === 429 || status === 500 || status === 502 || status === 503 || status === 504 || status === 0;
+  const retryable =
+    status === 429 ||
+    status === 500 ||
+    status === 502 ||
+    status === 503 ||
+    status === 504 ||
+    status === 0;
   if (status === 401) code = 'UNAUTHENTICATED';
   else if (status === 404) code = 'NOT_FOUND';
   else if (status === 422) code = 'VALIDATION_ERROR';
@@ -74,14 +88,19 @@ async function request<T>(s: SanadSettings, path: string, init?: RequestInit): P
   try {
     res = await fetch(url, {
       ...init,
+      credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
-        ...(s.apiKey ? { 'X-API-Key': s.apiKey } : {}),
         ...(init?.headers || {}),
       },
     });
-  } catch (e) {
-    throw { status: 0, code: 'NETWORK_ERROR', message: 'تعذر الاتصال بالخادم — تأكد أن الـ API يعمل', retryable: true } as ApiError;
+  } catch {
+    throw {
+      status: 0,
+      code: 'NETWORK_ERROR',
+      message: 'تعذّر الوصول إلى خدمة سند. تحقق من تشغيل الـ API أو من إعداد الـ proxy.',
+      retryable: true,
+    } as ApiError;
   }
   if (!res.ok) {
     let body: unknown = null;
@@ -97,23 +116,73 @@ async function request<T>(s: SanadSettings, path: string, init?: RequestInit): P
 
 export const api = {
   health: (s: SanadSettings) => request<HealthResponse>(s, '/health'),
-  evalHealth: (s: SanadSettings) => request<{ status: string; qdrant_ok: boolean; db_ok: boolean; llm_ok: boolean }>(s, '/evaluate/health'),
+  evalHealth: (s: SanadSettings) =>
+    request<{ status: string; qdrant_ok: boolean; db_ok: boolean; llm_ok: boolean }>(
+      s,
+      '/evaluate/health',
+    ),
 
-  ingest: (s: SanadSettings, args: { source_id: string; text: string; metadata?: Record<string, unknown>; chunker_type: ChunkerType }) =>
-    request<IngestResponse>(s, '/ingest', { method: 'POST', body: JSON.stringify(args) }),
+  ingest: (
+    s: SanadSettings,
+    args: {
+      source_id: string;
+      text: string;
+      metadata?: Record<string, unknown>;
+      chunker_type: ChunkerType;
+    },
+  ) =>
+    request<IngestResponse>(s, '/ingest', {
+      method: 'POST',
+      body: JSON.stringify(args),
+    }),
 
   query: (
     s: SanadSettings,
-    args: { question: string; top_k?: number; chunker_type?: ChunkerType; enable_reranking?: boolean; enable_query_expansion?: boolean },
+    args: {
+      question: string;
+      top_k?: number;
+      chunker_type?: ChunkerType;
+      enable_reranking?: boolean;
+      enable_query_expansion?: boolean;
+      source_ids?: string[];
+      branch?: string;
+    },
   ) =>
     request<QueryResponse>(s, '/query', {
       method: 'POST',
       body: JSON.stringify({
         question: args.question,
         top_k: args.top_k ?? 5,
-        chunker_type: args.chunker_type ?? 'hierarchical',
+        chunker_type: args.chunker_type ?? 'structured',
         enable_reranking: args.enable_reranking ?? false,
         enable_query_expansion: args.enable_query_expansion ?? false,
+        source_ids: args.source_ids ?? null,
+        branch: args.branch ?? null,
+      }),
+    }),
+
+  queryExtractive: (
+    s: SanadSettings,
+    args: {
+      question: string;
+      top_k?: number;
+      chunker_type?: ChunkerType;
+      enable_reranking?: boolean;
+      enable_query_expansion?: boolean;
+      source_ids?: string[];
+      branch?: string;
+    },
+  ) =>
+    request<ExtractiveResponse>(s, '/query/extractive', {
+      method: 'POST',
+      body: JSON.stringify({
+        question: args.question,
+        top_k: args.top_k ?? 5,
+        chunker_type: args.chunker_type ?? 'structured',
+        enable_reranking: args.enable_reranking ?? false,
+        enable_query_expansion: args.enable_query_expansion ?? false,
+        source_ids: args.source_ids?.length ? args.source_ids : null,
+        branch: args.branch || null,
       }),
     }),
 
@@ -137,9 +206,14 @@ export const api = {
       top_k?: number;
     },
   ) => {
-    const criteriaSum = args.rubric.reduce((t, c) => t + c.max_score, 0);
+    const criteriaSum = args.rubric.reduce((total, criterion) => total + criterion.max_score, 0);
     if (criteriaSum !== args.max_score) {
-      throw { status: 422, code: 'INVALID_RUBRIC', message: `مجموع المعايير (${criteriaSum}) يجب أن يساوي الدرجة العظمى (${args.max_score})`, retryable: false } as ApiError;
+      throw {
+        status: 422,
+        code: 'INVALID_RUBRIC',
+        message: `مجموع المعايير (${criteriaSum}) يجب أن يساوي الدرجة العظمى (${args.max_score})`,
+        retryable: false,
+      } as ApiError;
     }
     return request<EvaluationResponse>(s, '/evaluate/submission', {
       method: 'POST',
@@ -158,7 +232,7 @@ export const api = {
         },
         knowledge: { source_ids: args.source_ids, version: args.knowledge_version ?? 'v1' },
         config: {
-          chunker_type: args.chunker_type ?? 'hierarchical',
+          chunker_type: args.chunker_type ?? 'structured',
           enable_reranking: args.enable_reranking ?? true,
           enable_query_expansion: args.enable_query_expansion ?? true,
           top_k: args.top_k ?? 5,
@@ -169,7 +243,13 @@ export const api = {
 
   evaluateRun: (
     s: SanadSettings,
-    args: { golden_dataset_path: string; config_name?: string; chunker_type?: ChunkerType; enable_reranking?: boolean; enable_query_expansion?: boolean },
+    args: {
+      golden_dataset_path: string;
+      config_name?: string;
+      chunker_type?: ChunkerType;
+      enable_reranking?: boolean;
+      enable_query_expansion?: boolean;
+    },
   ) =>
     request<EvaluateRunResponse>(s, '/evaluate/run', {
       method: 'POST',
@@ -189,8 +269,8 @@ export const api = {
 export function formatApiError(e: unknown): string {
   if (e && typeof e === 'object' && 'message' in e) {
     const err = e as ApiError;
-    const retry = err.retryable ? ' (قابلة لإعادة المحاولة)' : '';
+    const retry = err.retryable ? ' — يمكنك إعادة المحاولة' : '';
     return `[${err.code || err.status}] ${err.message}${retry}`;
   }
-  return 'خطأ غير متوقع';
+  return 'حدث خطأ غير متوقع.';
 }

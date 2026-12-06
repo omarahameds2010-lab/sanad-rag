@@ -1,4 +1,4 @@
-export type ChunkerType = 'arabic' | 'baseline' | 'hierarchical';
+export type ChunkerType = 'arabic' | 'baseline' | 'hierarchical' | 'structured';
 export type QuestionType = 'ESSAY' | 'SHORT_ANSWER';
 export type EvidenceType = 'SUPPORTED' | 'PARTIAL' | 'ABSENT';
 
@@ -24,6 +24,29 @@ export interface QueryResponse {
   generation_ms: number;
   reranker_used: string;
   query_expansion_enabled?: boolean;
+  branch?: string | null;
+  source_ids?: string[] | null;
+  learned_memory_ids?: string[];
+}
+
+export interface ExtractivePassage {
+  chunk_id: string;
+  source_id: string;
+  branch: string;
+  text: string;
+  score: number;
+}
+
+export interface ExtractiveResponse {
+  passages: ExtractivePassage[];
+  cited_chunk_ids: string[];
+  retrieval_ms: number;
+  reranker_used: string;
+  chunker_type: string;
+  query_expansion_enabled: boolean;
+  branch?: string | null;
+  source_ids?: string[] | null;
+  learned_passages?: ExtractivePassage[];
 }
 
 export interface RubricCriterion {

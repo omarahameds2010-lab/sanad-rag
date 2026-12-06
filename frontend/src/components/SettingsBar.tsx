@@ -7,6 +7,10 @@ interface Props {
   healthText: string;
 }
 
+/**
+ * Developer-only connection panel. It intentionally has no API-key field:
+ * the key is injected by the server-side proxy, never stored in the browser.
+ */
 export default function SettingsBar({ settings, onSave, healthText }: Props) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(settings);
@@ -19,7 +23,13 @@ export default function SettingsBar({ settings, onSave, healthText }: Props) {
           {' · '}
           <span>{healthText}</span>
         </div>
-        <button className="ghost" onClick={() => { setDraft(settings); setOpen(!open); }}>
+        <button
+          className="ghost"
+          onClick={() => {
+            setDraft(settings);
+            setOpen(!open);
+          }}
+        >
           {open ? 'إغلاق الإعدادات' : 'إعدادات الاتصال'}
         </button>
       </div>
@@ -27,13 +37,13 @@ export default function SettingsBar({ settings, onSave, healthText }: Props) {
         <div style={{ marginTop: 12 }}>
           <div className="grid two">
             <div>
-              <label>عنوان الـ API</label>
+              <label>عنوان الـ API / Proxy</label>
               <input
                 type="text"
                 value={draft.baseUrl}
                 dir="ltr"
                 onChange={(e) => setDraft({ ...draft, baseUrl: e.target.value })}
-                placeholder="http://localhost:8000"
+                placeholder="/api"
               />
             </div>
             <div>
@@ -46,19 +56,19 @@ export default function SettingsBar({ settings, onSave, healthText }: Props) {
               />
             </div>
           </div>
-          <div style={{ marginTop: 10 }}>
-            <label>مفتاح API (X-API-Key) — يُحفظ في المتصفح للتجربة فقط</label>
-            <input
-              type="text"
-              value={draft.apiKey}
-              dir="ltr"
-              onChange={(e) => setDraft({ ...draft, apiKey: e.target.value })}
-              placeholder="demo-key-123"
-            />
-          </div>
           <div className="row" style={{ marginTop: 10 }}>
-            <button className="primary" onClick={() => { onSave(draft); setOpen(false); }}>حفظ</button>
-            <span style={{ fontSize: 12, color: '#6b7280' }}>في الإنتاج: المفتاح يبقى server-side فقط ولا يظهر في المتصفح.</span>
+            <button
+              className="primary"
+              onClick={() => {
+                onSave(draft);
+                setOpen(false);
+              }}
+            >
+              حفظ
+            </button>
+            <span style={{ fontSize: 12, color: '#6b7280' }}>
+              مفتاح API يُحقن من الـ proxy على الخادم، ولا يُحفظ في المتصفح.
+            </span>
           </div>
         </div>
       )}

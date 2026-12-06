@@ -1,94 +1,171 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, loadSettings, saveSettings, type SanadSettings } from './api';
+import { COPY, type Lang } from './i18n';
 import type { HealthResponse } from './types';
-import SettingsBar from './components/SettingsBar';
-import HomePage from './pages/HomePage';
-import IngestPage from './pages/IngestPage';
-import QueryPage from './pages/QueryPage';
-import EvaluatePage from './pages/EvaluatePage';
-import LabPage from './pages/LabPage';
+import AboutPage from './product/AboutPage';
+import AskPage from './product/AskPage';
+import DevPage from './product/DevPage';
+import LibraryPage from './product/LibraryPage';
+import { StatusDot } from './product/ui';
 
-type Tab = 'home' | 'ingest' | 'query' | 'evaluate' | 'lab';
+type View = 'ask' | 'library' | 'about' | 'lab';
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'home', label: 'الرئيسية' },
-  { id: 'ingest', label: 'إدخال مادة' },
-  { id: 'query', label: 'اسأل' },
-  { id: 'evaluate', label: 'تقييم إجابة' },
-  { id: 'lab', label: 'المختبر' },
-];
+const LANG_KEY = 'sanad-lang';
+const REPO_URL = 'https://github.com/omarahameds2010-lab/sanad-rag';
+
+function loadLang(): Lang {
+  try {
+    const stored = localStorage.getItem(LANG_KEY);
+    return stored === 'en' ? 'en' : 'ar';
+  } catch {
+    return 'ar';
+  }
+}
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>('home');
-  const [settings, setSettings] = useState<SanadSettings>(() => loadSettings());
+  const [view, setView] = useState<View>('ask');
+  const [lang, setLang] = useState<Lang>(loadLang);
+  const [settings, setSettings] = useState<SanadSettings>(loadSettings);
   const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [evalHealth, setEvalHealth] = useState<{ status: string; llm_ok?: boolean } | null>(null);
+  const [initialSource, setInitialSource] = useState<{ id: string; nonce: number } | null>(null);
 
-  const refreshHealth = useCallback(async (s: SanadSettings) => {
+  const copy = COPY[lang];
+
+  const refreshHealth = useCallback(async () => {
     try {
-      const h = await api.health(s);
-      setHealth(h);
+      const response = await api.health(settings);
+      setHealth(response);
     } catch {
       setHealth(null);
     }
-    try {
-      const eh = await api.evalHealth(s);
-      setEvalHealth(eh);
-    } catch {
-      setEvalHealth(null);
-    }
-  }, []);
+  }, [settings]);
 
   useEffect(() => {
-    refreshHealth(settings);
-    const t = setInterval(() => refreshHealth(settings), 30000);
-    return () => clearInterval(t);
-  }, [refreshHealth, settings.baseUrl, settings.apiKey]);
+    refreshHealth();
+    const timer = window.setInterval(refreshHealth, 30000);
+    return () => window.clearInterval(timer);
+  }, [refreshHealth]);
 
-  function onSave(s: SanadSettings) {
-    setSettings(s);
-    saveSettings(s);
-    refreshHealth(s);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {
+      // Language persistence is optional.
+    }
+  }, [lang]);
+
+  function onSaveSettings(next: SanadSettings) {
+    setSettings(next);
+    saveSettings(next);
+    refreshHealth();
   }
 
-  const healthText = health ? (health.status === 'ok' ? '● متصل' : '● متدهور') : '○ غير متصل';
-  const healthClass = health ? (health.status === 'ok' ? 'ok' : 'warn') : 'bad';
+  function onAskSource(sourceId: string) {
+    setInitialSource({ id: sourceId, nonce: Date.now() });
+    setView('ask');
+  }
+
+  const statusState = health === null ? 'bad' : health.status === 'ok' ? 'ok' : 'warn';
+  const statusLabel =
+    health === null
+      ? copy.statusOffline
+      : health.status === 'ok'
+        ? copy.statusOnline
+        : copy.statusDegraded;
+
+  const navItems: { id: View; label: string }[] = [
+    { id: 'ask', label: copy.navAsk },
+    { id: 'library', label: copy.navLibrary },
+    { id: 'about', label: copy.navAbout },
+    { id: 'lab', label: copy.navLab },
+  ];
 
   return (
-    <div className="app">
-      <header className="header">
-        <div className="brand">
-          <div className="logo">س</div>
-          <div>
-            <h1>سند</h1>
-            <small>منصة التقييم العربي</small>
-          </div>
-        </div>
-        <nav className="nav">
-          {TABS.map((t) => (
-            <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
-              {t.label}
+    <div className="app" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+      <a className="skip-link" href="#main-content">
+        {copy.navAsk}
+      </a>
+
+      <header className="site-header">
+        <div className="site-header__inner">
+          <button type="button" className="brand" onClick={() => setView('ask')} aria-label={copy.brand}>
+            <span className="brand-mark" aria-hidden="true">
+              س
+            </span>
+            <span className="brand-copy">
+              <strong>{copy.brand}</strong>
+              <span>{copy.brandTagline}</span>
+            </span>
+          </button>
+
+          <nav className="site-nav" aria-label={copy.brand}>
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={view === item.id ? 'is-active' : ''}
+                onClick={() => setView(item.id)}
+                aria-current={view === item.id ? 'page' : undefined}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="site-actions">
+            <span className={`status-pill status-pill--${statusState}`} role="status" aria-live="polite">
+              <StatusDot state={statusState} />
+              <span>{statusLabel}</span>
+            </span>
+            <button
+              type="button"
+              className="language-toggle"
+              onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+              aria-label={copy.language}
+            >
+              {copy.language}
             </button>
-          ))}
-        </nav>
-        <div className="health">
-          <span className={`dot ${healthClass}`} />
-          <span>{healthText}</span>
+          </div>
         </div>
       </header>
 
-      <main className="main">
-        <SettingsBar settings={settings} onSave={onSave} healthText={`${settings.baseUrl}`} />
-        {tab === 'home' && <HomePage health={health} evalHealth={evalHealth} />}
-        {tab === 'ingest' && <IngestPage settings={settings} />}
-        {tab === 'query' && <QueryPage settings={settings} />}
-        {tab === 'evaluate' && <EvaluatePage settings={settings} />}
-        {tab === 'lab' && <LabPage settings={settings} />}
+      <main id="main-content" className="site-main">
+        {view === 'ask' && (
+          <AskPage
+            settings={settings}
+            lang={lang}
+            copy={copy}
+            health={health}
+            initialSource={initialSource}
+          />
+        )}
+        {view === 'library' && <LibraryPage lang={lang} copy={copy} onAskSource={onAskSource} />}
+        {view === 'about' && <AboutPage lang={lang} copy={copy} />}
+        {view === 'lab' && (
+          <DevPage
+            settings={settings}
+            copy={copy}
+            onSave={onSaveSettings}
+            healthText={statusLabel}
+          />
+        )}
       </main>
 
-      <footer className="footer">
-        سند — التقييم اقتراح استرشادي، والدرجة الرسمية في الـ LMS بعد مراجعة المعلم ·
-        <a href={`${settings.baseUrl.replace(/\/$/, '')}/docs`} target="_blank" rel="noreferrer"> API docs</a>
+      <footer className="site-footer">
+        <div className="site-footer__inner">
+          <p>{copy.footerNote}</p>
+          <div className="site-footer__meta">
+            <span>{copy.footerLicense}</span>
+            <a href="/api/docs" target="_blank" rel="noreferrer">
+              {copy.apiDocs}
+            </a>
+            <a href={REPO_URL} target="_blank" rel="noreferrer">
+              {copy.github}
+            </a>
+          </div>
+        </div>
       </footer>
     </div>
   );
