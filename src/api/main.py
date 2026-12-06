@@ -90,7 +90,11 @@ class IngestRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=200_000)
     metadata: dict | None = None
     chunker_type: Literal["arabic", "baseline", "hierarchical", "structured"] = Field(
-        default="arabic", description="Chunking strategy: 'arabic', 'baseline', or 'hierarchical' (parent-child)"
+        default="arabic",
+        description=(
+            "Chunking strategy: 'arabic', 'baseline', 'hierarchical' (parent-child), "
+            "or 'structured' (heading-aware heritage books)"
+        ),
     )
 
 
@@ -119,6 +123,10 @@ class QueryRequest(BaseModel):
         default=None, min_length=1, max_length=40,
         description="Explorer sub-filter: library branch (nahw/sarf/balagha/arood/adab/lugha/quran/hadith/sira/misc)",
     )
+    use_learned_memory: bool = Field(
+        default=True,
+        description="Prepend relevant taught memories to the generation context",
+    )
 
 
 class QueryResponse(BaseModel):
@@ -130,6 +138,7 @@ class QueryResponse(BaseModel):
     query_expansion_enabled: bool = False
     branch: str | None = None
     source_ids: list[str] | None = None
+    learned_memory_ids: list[str] = []
 
 
 class ExtractiveRequest(BaseModel):
@@ -146,6 +155,10 @@ class ExtractiveRequest(BaseModel):
     branch: str | None = Field(
         default=None, min_length=1, max_length=40,
         description="Explorer sub-filter: library branch (nahw/sarf/balagha/arood/adab/lugha/quran/hadith/sira/misc)",
+    )
+    use_learned_memory: bool = Field(
+        default=True,
+        description="Return relevant taught memories in learned_passages",
     )
 
 
@@ -166,6 +179,7 @@ class ExtractiveResponse(BaseModel):
     query_expansion_enabled: bool = False
     branch: str | None = None
     source_ids: list[str] | None = None
+    learned_passages: list[ExtractivePassage] = []
 
 
 class EvaluateRunRequest(BaseModel):
@@ -189,8 +203,10 @@ class EvaluateRunResponse(BaseModel):
 # ---------------------------------------------------------------------------
 
 from src.api.evaluation_runtime import router as evaluation_runtime_router
+from src.api.learning_runtime import router as learning_runtime_router
 
 app.include_router(evaluation_runtime_router)
+app.include_router(learning_runtime_router)
 
 @app.middleware("http")
 async def validate_input_middleware(request: Request, call_next):
@@ -300,6 +316,7 @@ def query(
         enable_query_expansion=request.enable_query_expansion,
         source_ids=request.source_ids,
         branch=request.branch,
+        use_learned_memory=request.use_learned_memory,
     )
     return {
         "answer": result["answer"],
@@ -310,6 +327,7 @@ def query(
         "query_expansion_enabled": result.get("query_expansion_enabled", False),
         "branch": request.branch,
         "source_ids": request.source_ids,
+        "learned_memory_ids": result.get("learned_memory_ids", []),
     }
 
 
@@ -325,7 +343,7 @@ def query_extractive(
     answer is always grounded in ingested sources and arrives in
     milliseconds. Citations equal retrieved IDs by construction.
     """
-    from src.retrieval.query_pipeline import retrieve_passages
+    from src.retrieval.query_pipeline import recall_learned_passages, retrieve_passages
     from src.retrieval.reranker import CrossEncoderReranker
 
     # Sanitize input
@@ -356,6 +374,16 @@ def query_extractive(
                 "score": float(score),
             }
         )
+    learned_passages = (
+        recall_learned_passages(
+            clean_question,
+            top_k=3,
+            branch=request.branch,
+            source_ids=request.source_ids,
+        )
+        if request.use_learned_memory
+        else []
+    )
     return {
         "passages": passages,
         "cited_chunk_ids": [p["chunk_id"] for p in passages],
@@ -365,6 +393,7 @@ def query_extractive(
         "query_expansion_enabled": request.enable_query_expansion,
         "branch": request.branch,
         "source_ids": request.source_ids,
+        "learned_passages": learned_passages,
     }
 
 

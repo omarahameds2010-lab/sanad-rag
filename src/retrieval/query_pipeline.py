@@ -112,6 +112,8 @@ def answer_question(
     enable_query_expansion: bool = False,
     source_ids: list[str] | None = None,
     branch: str | None = None,
+    use_learned_memory: bool = False,
+    learned_top_k: int = 3,
 ) -> dict:
     """
     Returns a dict matching the /query response contract in
@@ -129,6 +131,11 @@ def answer_question(
         enable_query_expansion: whether to expand the query with Arabic synonyms/variations
         source_ids: optional Explorer sub-filter (only these sources)
         branch: optional Explorer sub-filter (library branch)
+        use_learned_memory: prepend recalled learned memories to the LLM
+            context. They are deliberately NOT added to
+            ``retrieved_chunk_ids``: retrieval evaluation must keep
+            measuring the document index only.
+        learned_top_k: maximum number of learned memories to inject
     """
     retrieved_chunks, retrieval_ms = retrieve_passages(
         question=question,
@@ -141,16 +148,23 @@ def answer_question(
         branch=branch,
     )
 
+    learned_chunks = (
+        _learned_context(question, branch, source_ids, learned_top_k)
+        if use_learned_memory
+        else []
+    )
+    context_chunks = learned_chunks + retrieved_chunks
+
     generation_start = perf_counter()
     try:
-        result = primary_llm.generate(question, retrieved_chunks)
+        result = primary_llm.generate(question, context_chunks)
         used_model = primary_llm.name
     except Exception as primary_error:
         # Reliability strategy from docs/architecture.md §6: fall back
         # instead of surfacing a raw exception to the user.
         if fallback_llm is None:
             raise
-        result = fallback_llm.generate(question, retrieved_chunks)
+        result = fallback_llm.generate(question, context_chunks)
         used_model = f"{fallback_llm.name} (fallback, primary failed: {primary_error})"
     generation_ms = (perf_counter() - generation_start) * 1000
 
@@ -158,6 +172,7 @@ def answer_question(
         "answer": result.answer,
         "cited_chunk_ids": result.cited_chunk_ids,
         "retrieved_chunk_ids": [c["chunk_id"] for c in retrieved_chunks],
+        "learned_memory_ids": [c["memory_id"] for c in learned_chunks],
         "retrieval_ms": round(retrieval_ms, 2),
         "generation_ms": round(generation_ms, 2),
         "model_used": used_model,
@@ -166,6 +181,68 @@ def answer_question(
         "chunker_type": chunker_type,
         "query_expansion_enabled": enable_query_expansion,
     }
+
+
+def _learned_context(
+    question: str,
+    branch: str | None,
+    source_ids: list[str] | None,
+    top_k: int,
+) -> list[dict]:
+    """Recall learned memories as LLM context chunks.
+
+    Skipped when the caller restricts retrieval to explicit source_ids: the
+    user asked for those documents only, and a memory is not one of them.
+    Any failure returns [] on purpose — learning is an additive layer and
+    must never break the answer path.
+    """
+    if source_ids:
+        return []
+    try:
+        from src.learning.recall import recall_memories
+
+        memories = recall_memories(question, top_k=top_k, branch=branch)
+    except Exception:
+        return []
+    return [
+        {
+            "chunk_id": f"learned::{memory['memory_id']}",
+            "memory_id": memory["memory_id"],
+            "source_id": "learned-memory",
+            "branch": memory.get("branch") or "learned",
+            "raw_text": memory["content"],
+            "text": memory["content"],
+            "score": memory["score"],
+            "fused_score": memory["score"],
+            "is_learned": True,
+        }
+        for memory in memories
+    ]
+
+
+def recall_learned_passages(
+    question: str,
+    top_k: int = 3,
+    branch: str | None = None,
+    source_ids: list[str] | None = None,
+) -> list[dict]:
+    """Learned memories formatted as extractive passages (no LLM).
+
+    Kept separate from the document passages: ``/query/extractive`` returns
+    them in their own field so a citation can always be traced back to
+    either an ingested source or a taught memory, never confused.
+    """
+    chunks = _learned_context(question, branch, source_ids, top_k)
+    return [
+        {
+            "chunk_id": chunk["chunk_id"],
+            "source_id": chunk["source_id"],
+            "branch": chunk["branch"],
+            "text": chunk["raw_text"],
+            "score": float(chunk["score"]),
+        }
+        for chunk in chunks
+    ]
 
 
 def _hierarchical_retrieve(

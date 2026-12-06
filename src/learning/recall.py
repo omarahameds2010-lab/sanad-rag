@@ -1,0 +1,243 @@
+"""Arabic-aware recall: match a question to learned memories.
+
+Why lexical matching instead of a second vector index:
+- memories are short and corrected by humans, so exact word overlap is
+  already a strong signal;
+- it is deterministic and testable, needs no model load, and works on the
+  same machine where the embedding model may not be available;
+- the embedding index stays reserved for the document corpus, so learning
+  cannot silently corrupt retrieval evaluation.
+
+Matching steps (all documented because they are the actual algorithm):
+1. normalize with the same function used for document retrieval
+   (diacritics stripped, alef/ya/ta-marbuta unified);
+2. tokenize, drop Arabic stopwords, map common Egyptian colloquial words
+   to their MSA equivalents;
+3. apply a conservative light stemmer (definite article + common
+   pronoun/plural suffixes);
+4. score = how much of the question is covered by the memory; exact
+   question matches short-circuit to 1.0.
+
+Known limit: this is not root-based morphology. Unrelated words sharing a
+stem can over-match; ``min_score`` and the branch filter are the guards.
+"""
+
+import math
+import re
+
+from src.ingestion.normalize import normalize_for_retrieval
+from src.learning.memory import list_memories, mark_memories_used
+
+# Common Arabic function words. Removing them stops "ما هو ..." from
+# matching every memory that happens to contain "ما" or "هو".
+ARABIC_STOPWORDS = frozenset(
+    {
+        "من", "في", "على", "الى", "عن", "ان", "ما", "لا", "هل", "قد", "كان",
+        "هي", "هو", "هذا", "هذه", "ذلك", "التي", "الذي", "مع", "او", "و",
+        "ثم", "بل", "لكن", "كل", "بعض", "بين", "عند", "بعد", "قبل", "حتى",
+        "اذا", "لم", "لن", "كي", "لكي", "يا", "اي", "اين", "كيف", "متى",
+        "لماذا", "ماذا", "هناك", "هنا", "ايضا", "فقط", "غير", "مثل", "كما",
+        "عنه", "عنها", "فيه", "فيها", "منه", "منها", "له", "لها", "به",
+        "بها", "مما", "لما",
+    }
+)
+
+# Egyptian colloquial -> MSA, already in normalized form (normalize_for_retrieval
+# unifies hamza/alef and ta-marbuta before this map is consulted).
+COLLOQUIAL_TO_MSA = {
+    "ايه": "ما",
+    "ليه": "لماذا",
+    "فين": "اين",
+    "امتى": "متى",
+    "ازاي": "كيف",
+    "عشان": "لان",
+    "دلوقتي": "الان",
+    "كده": "هكذا",
+    "دي": "هذه",
+    "ده": "هذا",
+    "دول": "هؤلاء",
+    "بتاع": "خاص",
+    "بتاعه": "خاصة",
+    "مش": "ليس",
+    "لسه": "ما زال",
+}
+
+_TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
+
+_PREFIXES = ("وال", "بال", "كال", "فال", "لل", "ال")
+_SUFFIXES = ("هما", "هم", "هن", "كما", "كم", "كن", "نا", "ها", "ون", "ين", "ات", "ان", "ه", "ي")
+
+
+def _light_stem(token: str) -> str:
+    """Strip one definite-article prefix and one common suffix.
+
+    Conservative on purpose: only strip when at least three characters
+    remain, otherwise "الله" would become "له" and "بيت" would vanish.
+    """
+    for prefix in _PREFIXES:
+        if token.startswith(prefix) and len(token) - len(prefix) >= 3:
+            token = token[len(prefix):]
+            break
+    for suffix in _SUFFIXES:
+        if token.endswith(suffix) and len(token) - len(suffix) >= 3:
+            token = token[: -len(suffix)]
+            break
+    # Root-ish fallback: Arabic often varies a medial alef (أعرب / إعراب,
+    # كتاب / كاتب). Removing only the medial alef unifies those forms while
+    # leaving words like "فرنسا" or "العربية" intact.
+    if len(token) >= 4:
+        reduced = token[0] + token[1:].replace("ا", "")
+        if len(reduced) >= 3:
+            token = reduced
+    return token
+
+
+def tokenize(text: str) -> list[str]:
+    """Normalize -> split -> colloquial map -> stopwords -> light stem."""
+    normalized = normalize_for_retrieval(text or "")
+    tokens: list[str] = []
+    for raw in _TOKEN_RE.findall(normalized):
+        token = raw.lower()
+        token = COLLOQUIAL_TO_MSA.get(token, token)
+        if token in ARABIC_STOPWORDS:
+            continue
+        stemmed = _light_stem(token)
+        if stemmed and stemmed not in ARABIC_STOPWORDS:
+            tokens.append(stemmed)
+    return tokens
+
+
+def _coverage(question_tokens: set[str], text: str) -> float:
+    if not question_tokens:
+        return 0.0
+    text_tokens = set(tokenize(text))
+    if not text_tokens:
+        return 0.0
+    return len(question_tokens & text_tokens) / len(question_tokens)
+
+
+def score_memory(question: str, memory: dict) -> float:
+    """0..1 relevance. 1.0 means the question equals the stored trigger."""
+    normalized_question = normalize_for_retrieval(question or "")
+    if not normalized_question:
+        return 0.0
+
+    memory_question = memory.get("question") or ""
+    memory_content = memory.get("content") or ""
+
+    normalized_memory_question = normalize_for_retrieval(memory_question)
+    if normalized_memory_question and normalized_question == normalized_memory_question:
+        return 1.0
+    if (
+        len(normalized_question) >= 5
+        and normalized_question in normalize_for_retrieval(memory_content)
+    ):
+        return 0.98
+
+    question_tokens = set(tokenize(question))
+    if not question_tokens:
+        return 0.0
+
+    content_coverage = _coverage(question_tokens, memory_content)
+    question_coverage = _coverage(question_tokens, memory_question) if memory_question else 0.0
+
+    # A memory whose stored trigger question matches should outrank one that
+    # merely shares words with the content.
+    return max(content_coverage, question_coverage * 0.95)
+
+
+def _idf_weights(memories: list[dict]) -> dict[str, float]:
+    """Inverse document frequency over the current memory bank.
+
+    Why it matters: without it, a question like "ما هي عاصمة فرنسا؟" gets
+    0.5 coverage from a memory about Cairo just because "عاصمة" matched.
+    Rare tokens ("فرنسا", unmatched here) carry more weight than common ones
+    ("عاصمة"), so half-matching the wrong entity no longer looks relevant.
+    """
+    n = len(memories)
+    df: dict[str, int] = {}
+    for memory in memories:
+        tokens = set(tokenize(f"{memory.get('question') or ''} {memory.get('content') or ''}"))
+        for token in tokens:
+            df[token] = df.get(token, 0) + 1
+    return {token: math.log((n + 1) / (count + 0.5)) + 0.5 for token, count in df.items()}
+
+
+def _weighted_score(
+    question_tokens: set[str],
+    memory: dict,
+    idf: dict[str, float],
+    default_weight: float,
+) -> float:
+    memory_tokens = set(
+        tokenize(f"{memory.get('question') or ''} {memory.get('content') or ''}")
+    )
+    if not question_tokens or not memory_tokens:
+        return 0.0
+    total_weight = sum(idf.get(token, default_weight) for token in question_tokens)
+    matched_weight = sum(
+        idf.get(token, default_weight) for token in question_tokens & memory_tokens
+    )
+    coverage = matched_weight / total_weight if total_weight else 0.0
+
+    # A one-word question is too ambiguous to trust against content alone:
+    # "الإعراب" appears inside many unrelated memories. Require it in the
+    # stored trigger question, otherwise heavily discount it.
+    if len(question_tokens) == 1:
+        question_field_tokens = set(tokenize(memory.get("question") or ""))
+        if not (question_tokens & question_field_tokens):
+            return coverage * 0.45
+    return coverage
+
+
+def recall_memories(
+    question: str,
+    top_k: int = 3,
+    min_score: float = 0.55,
+    branch: str | None = None,
+    mark_used: bool = False,
+    db_path=None,
+) -> list[dict]:
+    """Return the learned memories most relevant to ``question``.
+
+    An empty list is the normal answer when nothing was taught or nothing
+    matches strongly enough; callers must treat learning as an optional
+    layer, never as a reason to fail a query.
+    """
+    if not (question or "").strip():
+        return []
+
+    listing = list_memories(branch=branch, status="active", limit=5000, db_path=db_path)
+    memories = listing["items"]
+    if not memories:
+        return []
+
+    idf = _idf_weights(memories)
+    # Unseen question tokens are maximally rare: never let them count as a
+    # cheap match just because they are absent from the bank's vocabulary.
+    default_weight = max(idf.values(), default=1.0)
+    question_tokens = set(tokenize(question))
+    normalized_question = normalize_for_retrieval(question)
+    scored = []
+    for memory in memories:
+        normalized_memory_question = normalize_for_retrieval(memory.get("question") or "")
+        normalized_content = normalize_for_retrieval(memory.get("content") or "")
+        if normalized_memory_question and normalized_question == normalized_memory_question:
+            score = 1.0
+        elif len(normalized_question) >= 5 and normalized_question in normalized_content:
+            score = 0.98
+        else:
+            score = _weighted_score(question_tokens, memory, idf, default_weight)
+        if score >= min_score:
+            scored.append({**memory, "score": round(score, 4)})
+
+    scored.sort(key=lambda m: (-m["score"], -int(m.get("use_count") or 0), m.get("created_at") or ""))
+    recalled = scored[: max(1, int(top_k))]
+    if mark_used and recalled:
+        try:
+            mark_memories_used([m["memory_id"] for m in recalled], db_path=db_path)
+        except Exception:
+            # Usage counters are observability, not correctness: a locked DB
+            # must never turn a successful recall into a failed query.
+            pass
+    return recalled
