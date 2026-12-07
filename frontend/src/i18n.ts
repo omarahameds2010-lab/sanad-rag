@@ -5,6 +5,7 @@ export interface Copy {
   brandTagline: string;
   navAsk: string;
   navLibrary: string;
+  navMemory: string;
   navAbout: string;
   navLab: string;
   statusOnline: string;
@@ -103,6 +104,30 @@ export interface Copy {
   currentQuery: string;
   newQuery: string;
   noSourceTitle: string;
+  memoryTitle: string;
+  memoryLead: string;
+  memoryCountLabel: string;
+  memorySearchPlaceholder: string;
+  memoryTeachTitle: string;
+  memoryTeachHint: string;
+  memoryContentLabel: string;
+  memoryQuestionLabel: string;
+  memoryKindLabel: string;
+  memoryBranchLabel: string;
+  memorySave: string;
+  memorySaving: string;
+  memorySaved: string;
+  memoryAlreadyKnown: string;
+  memoryDelete: string;
+  memoryConfirmDelete: string;
+  memoryDeleted: string;
+  memoryEmpty: string;
+  memoryAllBranches: string;
+  memoryAllKinds: string;
+  memoryFeedbackLabel: string;
+  memoryRecallsLabel: string;
+  memoryUses: (n: number) => string;
+  memoryOptional: string;
 }
 
 const ar: Copy = {
@@ -110,6 +135,7 @@ const ar: Copy = {
   brandTagline: 'محرك استرجاع عربي موثّق',
   navAsk: 'مساحة البحث',
   navLibrary: 'المكتبة',
+  navMemory: 'ذاكرة سند',
   navAbout: 'عن سند',
   navLab: 'أدوات المطوّر',
   statusOnline: 'متصل',
@@ -216,6 +242,31 @@ const ar: Copy = {
   currentQuery: 'الاستعلام الحالي',
   newQuery: 'سؤال جديد',
   noSourceTitle: 'مصدر غير مدرج في الكتالوج',
+  memoryTitle: 'ذاكرة سند',
+  memoryLead:
+    'كل ما تعلّمه سند يُحفظ هنا: معلومات، قواعد، تصحيحات وتقييمات. التعليم يُطابق السؤال والنص بعد التطبيع، فلا تتكرر المعلومة الواحدة.',
+  memoryCountLabel: 'معلومة في الذاكرة',
+  memorySearchPlaceholder: 'ابحث في الذاكرة…',
+  memoryTeachTitle: 'علّم سند شيئًا',
+  memoryTeachHint: 'اكتب المعلومة كما تريد أن يستخدمها في الإجابة. سؤال التفعيل اختياري لكنه يحسّن الاستدعاء.',
+  memoryContentLabel: 'المعلومة',
+  memoryQuestionLabel: 'سؤال التفعيل',
+  memoryKindLabel: 'النوع',
+  memoryBranchLabel: 'الفرع',
+  memorySave: 'تعلّم واحفظ',
+  memorySaving: 'جارٍ الحفظ…',
+  memorySaved: 'تم الحفظ في ذاكرة سند.',
+  memoryAlreadyKnown: 'سند يعرف هذه المعلومة بالفعل — لم يتكرر الحفظ.',
+  memoryDelete: 'حذف',
+  memoryConfirmDelete: 'تأكيد الحذف؟',
+  memoryDeleted: 'تم الحذف من الذاكرة.',
+  memoryEmpty: 'لا توجد معلومات مطابقة في الذاكرة.',
+  memoryAllBranches: 'كل الفروع',
+  memoryAllKinds: 'كل الأنواع',
+  memoryFeedbackLabel: 'تقييم',
+  memoryRecallsLabel: 'مرات الاستدعاء',
+  memoryUses: (n) => (n === 1 ? 'استُدعيت مرة' : `استُدعيت ${n} مرات`),
+  memoryOptional: 'اختياري',
 };
 
 const en: Copy = {
@@ -223,6 +274,7 @@ const en: Copy = {
   brandTagline: 'Grounded Arabic retrieval',
   navAsk: 'Search',
   navLibrary: 'Library',
+  navMemory: 'SANAD memory',
   navAbout: 'About',
   navLab: 'Developer tools',
   statusOnline: 'Online',
@@ -328,6 +380,31 @@ const en: Copy = {
   currentQuery: 'Current query',
   newQuery: 'New question',
   noSourceTitle: 'Source not listed in the catalog',
+  memoryTitle: 'SANAD memory',
+  memoryLead:
+    'Everything SANAD is taught is stored here: facts, rules, corrections and feedback. Teaching is matched by normalized question and content, so the same memory is never stored twice.',
+  memoryCountLabel: 'memories stored',
+  memorySearchPlaceholder: 'Search the memory…',
+  memoryTeachTitle: 'Teach SANAD',
+  memoryTeachHint: 'Write the memory the way you want it used in an answer. A trigger question is optional but improves recall.',
+  memoryContentLabel: 'Memory',
+  memoryQuestionLabel: 'Trigger question',
+  memoryKindLabel: 'Kind',
+  memoryBranchLabel: 'Branch',
+  memorySave: 'Learn and save',
+  memorySaving: 'Saving…',
+  memorySaved: 'Saved to SANAD memory.',
+  memoryAlreadyKnown: 'SANAD already knows this — nothing was duplicated.',
+  memoryDelete: 'Delete',
+  memoryConfirmDelete: 'Confirm delete?',
+  memoryDeleted: 'Deleted from memory.',
+  memoryEmpty: 'No matching memories.',
+  memoryAllBranches: 'All branches',
+  memoryAllKinds: 'All kinds',
+  memoryFeedbackLabel: 'feedback',
+  memoryRecallsLabel: 'recalls',
+  memoryUses: (n) => (n === 1 ? 'used once' : `used ${n} times`),
+  memoryOptional: 'optional',
 };
 
 export const COPY: Record<Lang, Copy> = { ar, en };
@@ -343,10 +420,23 @@ const BRANCH_LABELS: Record<string, { ar: string; en: string }> = {
   hadith: { ar: 'الحديث وعلومه', en: 'Hadith' },
   sira: { ar: 'السيرة والتاريخ', en: 'History' },
   misc: { ar: 'عام / غير مصنّف', en: 'General' },
+  style: { ar: 'الأسلوب والشخصية', en: 'Style & behaviour' },
+};
+
+const MEMORY_KIND_LABELS: Record<string, { ar: string; en: string }> = {
+  fact: { ar: 'معلومة', en: 'Fact' },
+  qa: { ar: 'سؤال وجواب', en: 'Q&A' },
+  correction: { ar: 'تصحيح', en: 'Correction' },
+  rule: { ar: 'قاعدة', en: 'Rule' },
+  definition: { ar: 'تعريف', en: 'Definition' },
 };
 
 export function branchLabel(branch: string, lang: Lang): string {
   return BRANCH_LABELS[branch]?.[lang] ?? branch;
+}
+
+export function memoryKindLabel(kind: string, lang: Lang): string {
+  return MEMORY_KIND_LABELS[kind]?.[lang] ?? kind;
 }
 
 export function formatNumber(value: number, lang: Lang): string {

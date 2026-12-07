@@ -6,9 +6,10 @@ import AboutPage from './product/AboutPage';
 import AskPage from './product/AskPage';
 import DevPage from './product/DevPage';
 import LibraryPage from './product/LibraryPage';
+import MemoryPage from './product/MemoryPage';
 import { StatusDot } from './product/ui';
 
-type View = 'ask' | 'library' | 'about' | 'lab';
+type View = 'ask' | 'library' | 'memory' | 'about' | 'lab';
 
 const LANG_KEY = 'sanad-lang';
 const REPO_URL = 'https://github.com/omarahameds2010-lab/sanad-rag';
@@ -78,6 +79,7 @@ export default function App() {
   const navItems: { id: View; label: string }[] = [
     { id: 'ask', label: copy.navAsk },
     { id: 'library', label: copy.navLibrary },
+    { id: 'memory', label: copy.navMemory },
     { id: 'about', label: copy.navAbout },
     { id: 'lab', label: copy.navLab },
   ];
@@ -142,6 +144,7 @@ export default function App() {
           />
         )}
         {view === 'library' && <LibraryPage lang={lang} copy={copy} onAskSource={onAskSource} />}
+        {view === 'memory' && <MemoryPage settings={settings} lang={lang} copy={copy} />}
         {view === 'about' && <AboutPage lang={lang} copy={copy} />}
         {view === 'lab' && (
           <DevPage

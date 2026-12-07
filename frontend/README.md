@@ -19,9 +19,9 @@ proxy; the API key stays in the dev server or the production Nginx container.
 | Python | 3.11 or newer (for the SANAD API) |
 | Docker | Optional, for Qdrant and the production stack |
 
-The frontend itself only needs Node. A running SANAD API is required for Ask
-and Developer tools; the Library and About views use the generated catalog and
-do not call the API.
+The frontend itself only needs Node. A running SANAD API is required for Ask,
+Memory, and Developer tools; the Library and About views use the generated
+catalog and do not call the API.
 
 ## Quick start (Windows, Linux, macOS)
 
@@ -173,6 +173,11 @@ Qdrant collection (bge-m3, 1024 dimensions)
 - **Library** reads `src/data/sourceCatalog.ts`, generated from
   `data/knowledge/corpus_manifest.json`. It shows real source IDs, titles,
   branches, and character counts.
+- **Memory** reads `GET /learning/stats` and `GET /learned`, teaches with
+  `POST /learn`, and deletes with `DELETE /learned/{id}`. Deletion is
+  two-step in the UI (no `confirm()` dialog). Filters are server-side
+  (debounced, cancellable) and results are paged. The API key still never
+  reaches the browser: the same-origin proxy adds it.
 - **About** documents the method, limitations, and licensing.
 - **Developer tools** keeps the original lab views (ingest, evaluate,
   benchmark) for development; it is not part of the student-facing path.

@@ -102,3 +102,33 @@ export interface ApiError {
   message: string;
   retryable: boolean;
 }
+
+export interface LearnedMemory {
+  memory_id: string;
+  kind: string;
+  question?: string | null;
+  content: string;
+  source?: string | null;
+  branch?: string | null;
+  tags: string[];
+  status: string;
+  use_count: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+  duplicate?: boolean;
+}
+
+export interface MemoryListResponse {
+  items: LearnedMemory[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface LearningStats {
+  total_memories: number;
+  by_kind: Record<string, number>;
+  by_branch: Record<string, number>;
+  feedback_entries: number;
+  total_recalls: number;
+}

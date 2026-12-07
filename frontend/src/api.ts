@@ -7,6 +7,9 @@ import type {
   ExtractiveResponse,
   HealthResponse,
   IngestResponse,
+  LearnedMemory,
+  LearningStats,
+  MemoryListResponse,
   QueryResponse,
   RubricCriterion,
 } from './types';
@@ -264,6 +267,43 @@ export const api = {
 
   evaluateReport: (s: SanadSettings, runId: string) =>
     request<EvaluateReport>(s, `/evaluate/report?run_id=${encodeURIComponent(runId)}`),
+
+  learnedMemories: (
+    s: SanadSettings,
+    args: { kind?: string; branch?: string; query?: string; limit?: number; offset?: number } = {},
+  ) => {
+    const params = new URLSearchParams();
+    if (args.kind) params.set('kind', args.kind);
+    if (args.branch) params.set('branch', args.branch);
+    if (args.query) params.set('query', args.query);
+    params.set('limit', String(args.limit ?? 100));
+    params.set('offset', String(args.offset ?? 0));
+    return request<MemoryListResponse>(s, `/learned?${params.toString()}`);
+  },
+
+  learn: (
+    s: SanadSettings,
+    args: {
+      content: string;
+      question?: string;
+      kind?: string;
+      branch?: string;
+      tags?: string[];
+    },
+  ) =>
+    request<LearnedMemory>(s, '/learn', {
+      method: 'POST',
+      body: JSON.stringify(args),
+    }),
+
+  forgetMemory: (s: SanadSettings, memoryId: string) =>
+    request<{ memory_id: string; forgotten: boolean }>(
+      s,
+      `/learned/${encodeURIComponent(memoryId)}`,
+      { method: 'DELETE' },
+    ),
+
+  learningStats: (s: SanadSettings) => request<LearningStats>(s, '/learning/stats'),
 };
 
 export function formatApiError(e: unknown): string {
