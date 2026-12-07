@@ -14,6 +14,7 @@ retrieval precision and generation context quality.
 """
 
 from collections.abc import Callable
+from typing import Protocol, TypeVar
 
 from src.chunking.arabic_chunker import chunk_text as arabic_chunk_text
 from src.chunking.baseline_chunker import chunk_text as baseline_chunk_text
@@ -69,6 +70,7 @@ def ingest_document(
     embedding_model: EmbeddingModel,
     metadata: dict | None = None,
     chunker_type: str = "arabic",
+    chunk_dedup_hashes: set[str] | None = None,
 ) -> dict:
     """
     Runs the full ingestion path for one document and returns a summary
@@ -80,6 +82,11 @@ def ingest_document(
         embedding_model: embedding model to use
         metadata: optional metadata to attach to chunks
         chunker_type: "arabic", "baseline", "hierarchical", or "structured" strategy
+        chunk_dedup_hashes: optional mutable set of retrieval-normalized chunk
+            hashes shared across a bulk run. When provided, a chunk whose
+            hash is already present is not embedded or upserted (its hash is
+            added for the first occurrence). Chunk IDs keep the original
+            index so existing golden-dataset IDs never shift.
     """
     chunker = get_chunker(chunker_type)
     display_text = clean_for_display(raw_text)
@@ -93,7 +100,8 @@ def ingest_document(
     # children for high-precision retrieval
     if chunker_type == "hierarchical":
         return _ingest_hierarchical(
-            source_id, display_text, embedding_model, metadata, chunker_type
+            source_id, display_text, embedding_model, metadata, chunker_type,
+            chunk_dedup_hashes=chunk_dedup_hashes,
         )
 
     # Use appropriate chunker parameters based on type
@@ -110,13 +118,17 @@ def ingest_document(
             "chunker_type": chunker_type,
         }
 
+    # Keep original indices for chunk IDs (golden datasets depend on them),
+    # but drop exact duplicate content from a bulk run.
+    indexed_chunks = _dedupe_chunks(chunks, chunk_dedup_hashes)
+
     # Embed against the retrieval-normalized form (diacritics stripped,
     # variants unified) — but store the original display text in the
     # payload, since that's what gets shown/cited to the user.
-    normalized_texts = [normalize_for_retrieval(c.text) for c in chunks]
+    normalized_texts = [normalize_for_retrieval(c.text) for _, c in indexed_chunks]
     vectors = embedding_model.embed(normalized_texts)
 
-    chunk_ids = [f"{source_id}::{i}" for i in range(len(chunks))]
+    chunk_ids = [f"{source_id}::{i}" for i, _ in indexed_chunks]
     payloads = [
         {
             "source_id": source_id,
@@ -126,7 +138,7 @@ def ingest_document(
             "chunker_type": chunker_type,
             **chunk.metadata,
         }
-        for chunk in chunks
+        for _, chunk in indexed_chunks
     ]
 
     client = get_client()
@@ -136,7 +148,8 @@ def ingest_document(
     # the new text is shorter than the previous ingestion (e.g. re-ingesting
     # a corrected source), which silently corrupts retrieval and evaluation.
     delete_by_sources([source_id], collections=[collection])
-    upsert_chunks(client, chunk_ids, vectors, payloads, collection=collection)
+    if chunk_ids:
+        upsert_chunks(client, chunk_ids, vectors, payloads, collection=collection)
 
     # The BM25 cache is per-process; an in-process re-ingest must not keep
     # serving ranks from the old payloads.
@@ -147,15 +160,42 @@ def ingest_document(
     from src.evaluation.storage import record_ingested_document
 
     record_ingested_document(
-        source_id=source_id, n_chunks=len(chunks), embedding_model=embedding_model.name
+        source_id=source_id, n_chunks=len(chunk_ids), embedding_model=embedding_model.name
     )
 
     return {
         "source_id": source_id,
-        "n_chunks": len(chunks),
+        "n_chunks": len(chunk_ids),
         "embedding_model": embedding_model.name,
         "chunker_type": chunker_type,
     }
+
+
+class _ChunkLike(Protocol):
+    text: str
+
+
+ChunkT = TypeVar("ChunkT", bound=_ChunkLike)
+
+
+def _dedupe_chunks(chunks: list[ChunkT], seen: set[str] | None) -> list[tuple[int, ChunkT]]:
+    """Return (original_index, chunk) for the first occurrence of each
+    normalized chunk text. ``seen`` is updated in place so a batch can dedup
+    across documents; when None every chunk is kept."""
+    indexed = list(enumerate(chunks))
+    if seen is None:
+        return indexed
+
+    from src.ingestion.bulk import chunk_sha256
+
+    kept: list[tuple[int, ChunkT]] = []
+    for index, chunk in indexed:
+        digest = chunk_sha256(chunk.text)
+        if digest in seen:
+            continue
+        seen.add(digest)
+        kept.append((index, chunk))
+    return kept
 
 
 def _ingest_hierarchical(
@@ -164,6 +204,7 @@ def _ingest_hierarchical(
     embedding_model: EmbeddingModel,
     metadata: dict | None,
     chunker_type: str,
+    chunk_dedup_hashes: set[str] | None = None,
 ) -> dict:
     """
     Ingest using parent-child (hierarchical) chunking:
@@ -190,11 +231,15 @@ def _ingest_hierarchical(
             "chunker_type": chunker_type,
         }
 
+    # Dedup children across a bulk run. Child IDs come from the chunker, so
+    # skipping duplicates never renumbers the remaining children.
+    indexed_children = _dedupe_chunks(children, chunk_dedup_hashes)
+
     # ---- Index CHILD chunks in Qdrant (for retrieval) ----
-    child_normalized = [normalize_for_retrieval(c.text) for c in children]
+    child_normalized = [normalize_for_retrieval(c.text) for _, c in indexed_children]
     child_vectors = embedding_model.embed(child_normalized)
     
-    child_ids = [f"{source_id}::child::{c.child_id}" for c in children]
+    child_ids = [f"{source_id}::child::{c.child_id}" for _, c in indexed_children]
     child_payloads = [
         {
             "source_id": source_id,
@@ -210,14 +255,15 @@ def _ingest_hierarchical(
             "branch": child.metadata.get("branch", metadata.get("branch", infer_branch(source_id))),
             **child.metadata,
         }
-        for child in children
+        for _, child in indexed_children
     ]
 
     client = get_client()
     child_collection = collection_for_chunker(f"{chunker_type}_children", embedding_model.dimensions)
     ensure_collection(client, dims=embedding_model.dimensions, collection=child_collection)
     delete_by_sources([source_id], collections=[child_collection])
-    upsert_chunks(client, child_ids, child_vectors, child_payloads, collection=child_collection)
+    if child_ids:
+        upsert_chunks(client, child_ids, child_vectors, child_payloads, collection=child_collection)
 
     # ---- Store PARENT chunks in a separate collection (for context lookup) ----
     # Parents are NOT embedded for retrieval; they are looked up by parent_id
@@ -254,14 +300,14 @@ def _ingest_hierarchical(
     from src.evaluation.storage import record_ingested_document
 
     record_ingested_document(
-        source_id=source_id, n_chunks=len(children), embedding_model=embedding_model.name
+        source_id=source_id, n_chunks=len(indexed_children), embedding_model=embedding_model.name
     )
 
     return {
         "source_id": source_id,
-        "n_chunks": len(children),  # children are the retrievable units
+        "n_chunks": len(indexed_children),  # children are the retrievable units
         "n_parents": len(parents),
-        "n_children": len(children),
+        "n_children": len(indexed_children),
         "embedding_model": embedding_model.name,
         "chunker_type": chunker_type,
     }

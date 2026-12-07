@@ -27,3 +27,6 @@ data/knowledge/mega_libraries/*.txt
 # python scripts/sanad_safe_injector.py --dir raw/mega_libraries --dataset sanad-mega --prefix real_
 raw/mega_libraries/*.txt
 !raw/mega_libraries/.gitkeep
+
+# Bulk-ingestion runtime state (resume manifest, reject logs) - data, not code.
+data/ingestion/
