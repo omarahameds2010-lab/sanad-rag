@@ -140,6 +140,13 @@ def test_tokenize_maps_egyptian_colloquial():
     assert tokenize("إيه هي عاصمة مصر؟") == ["عصم", "مصر"]
 
 
+def test_tokenize_handles_common_colloquial_forms():
+    assert tokenize("ازاي أحسب مساحة الدايرة") == ["مسح", "داير"]
+    assert tokenize("عايز فلوس") == ["مال"]
+    assert tokenize("مين راح المدرسه؟") == ["ذهب", "مدرس"]
+    assert "كيف" not in tokenize("ازاي")
+
+
 def test_score_memory_exact_question(learning_db):
     memory = teach_memory(content="النحو علم يدرس أحكام الكلمة.", question="ما هو النحو؟")
     assert score_memory("ما هو النحو؟", memory) == 1.0
