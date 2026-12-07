@@ -1,15 +1,15 @@
-# Learning in SANAD
+﻿# Learning in SANAD
 
 SANAD learns through a **durable memory**, not through weight updates.
 There is no fine-tuning here: embedding and LLM weights are untouched.
 What changes is what SANAD can recall and put in front of the generator.
 
 ```
-teach / feedback ──► learned_memories (SQLite) ──► recall (Arabic matcher)
-                                                        │
-                                                        ▼
-                         /query  ──► generation context (before retrieved chunks)
-                         /query/extractive ──► learned_passages (separate field)
+teach / feedback â”€â”€â–º learned_memories (SQLite) â”€â”€â–º recall (Arabic matcher)
+                                                        â”‚
+                                                        â–¼
+                         /query  â”€â”€â–º generation context (before retrieved chunks)
+                         /query/extractive â”€â”€â–º learned_passages (separate field)
 ```
 
 ## Why memory instead of fine-tuning
@@ -31,10 +31,10 @@ row is traceable; a weight delta is not.
 Two SQLite tables in the same `data/sanad.db` used by the evaluation
 harness:
 
-- `learned_memories` — `memory_id`, `kind` (fact/qa/correction/rule/definition),
+- `learned_memories` â€” `memory_id`, `kind` (fact/qa/correction/rule/definition),
   optional trigger `question`, `content`, `source`, `branch`, `tags`,
   a unique `fingerprint`, usage counters and timestamps.
-- `answer_feedback` — the raw feedback log (`question`, `answer`, `rating`,
+- `answer_feedback` â€” the raw feedback log (`question`, `answer`, `rating`,
   `correction`, the promoted `memory_id`).
 
 Teaching is idempotent: the fingerprint is the SHA-256 of the normalized
@@ -44,8 +44,8 @@ Learning rules from feedback (deliberately conservative):
 
 - a **correction** always becomes a `correction` memory tied to the question;
 - a **positive rating without correction** promotes the answer to a `qa`
-  memory when it is substantial (≥ 20 chars);
-- a **negative rating without correction** is logged but teaches nothing —
+  memory when it is substantial (â‰¥ 20 chars);
+- a **negative rating without correction** is logged but teaches nothing â€”
   we know it was wrong, not what is right.
 
 ## Recall (`src/learning/recall.py`)
@@ -55,10 +55,10 @@ Matching is lexical and deterministic:
 1. normalize with the same Arabic normalization used for documents
    (diacritics stripped, alef/ya/ta-marbuta unified);
 2. tokenize, drop Arabic stopwords, map common Egyptian colloquial words to
-   MSA (`إيه` → `ما`, `ليه` → `لماذا`, `ازاي` → `كيف`, ...);
+   MSA (`Ø¥ÙŠÙ‡` â†’ `Ù…Ø§`, `Ù„ÙŠÙ‡` â†’ `Ù„Ù…Ø§Ø°Ø§`, `Ø§Ø²Ø§ÙŠ` â†’ `ÙƒÙŠÙ`, ...);
 3. light stemming: one definite-article prefix, one common
-   pronoun/plural suffix, then a consonant skeleton (`أحكام`/`حكم`,
-   `أعرب`/`إعراب` meet);
+   pronoun/plural suffix, then a consonant skeleton (`Ø£Ø­ÙƒØ§Ù…`/`Ø­ÙƒÙ…`,
+   `Ø£Ø¹Ø±Ø¨`/`Ø¥Ø¹Ø±Ø§Ø¨` meet);
 4. score by IDF-weighted coverage of the question tokens; an exact trigger
    question match is 1.0, a one-word question must appear in the trigger
    question (content-only matches are heavily discounted).
@@ -68,7 +68,7 @@ IDF is computed over the current bank on every recall, so rare words
 does not match a memory about Cairo just because both say "capital".
 
 **Known limit:** this is not root-based morphology. Words sharing
-consonants can over-match (`الفاعل` and `الفعل` both reduce to `فعل`).
+consonants can over-match (`Ø§Ù„ÙØ§Ø¹Ù„` and `Ø§Ù„ÙØ¹Ù„` both reduce to `ÙØ¹Ù„`).
 `min_score`, the branch filter and the trigger-question field are the
 guards. A semantic recall arm can be added later without changing the
 store.
@@ -125,10 +125,10 @@ Banks live in `data/learning/*.json` (or `.jsonl`):
 {
   "memories": [
     {
-      "question": "كم عدد سور القرآن الكريم؟",
-      "content": "عدد سور القرآن الكريم 114 سورة.",
+      "question": "ÙƒÙ… Ø¹Ø¯Ø¯ Ø³ÙˆØ± Ø§Ù„Ù‚Ø±Ø¢Ù† Ø§Ù„ÙƒØ±ÙŠÙ…ØŸ",
+      "content": "Ø¹Ø¯Ø¯ Ø³ÙˆØ± Ø§Ù„Ù‚Ø±Ø¢Ù† Ø§Ù„ÙƒØ±ÙŠÙ… 114 Ø³ÙˆØ±Ø©.",
       "branch": "quran",
-      "tags": ["علوم القرآن"]
+      "tags": ["Ø¹Ù„ÙˆÙ… Ø§Ù„Ù‚Ø±Ø¢Ù†"]
     }
   ]
 }
@@ -144,8 +144,10 @@ Load them offline (no API server needed):
 ```
 
 `sanad_core_knowledge.json`, `sanad_more_knowledge.json`,
-`sanad_tutor_knowledge.json` and `sanad_curriculum_knowledge.json` ship with
-420 verified entries across
+`sanad_tutor_knowledge.json`, `sanad_curriculum_knowledge.json`,
+`sanad_arabic_deep_knowledge.json`, `sanad_quran_hadith_deep.json`,
+`sanad_school_subjects.json` and `sanad_style_and_life.json` ship with
+649 verified entries across
 nahw/sarf/balagha/arood/quran/hadith/lugha/adab/sira/misc/style. Add files to
 `data/learning/` and re-run the script; duplicates are skipped.
 
