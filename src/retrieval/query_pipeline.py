@@ -153,7 +153,11 @@ def answer_question(
         if use_learned_memory
         else []
     )
-    context_chunks = learned_chunks + retrieved_chunks
+    # Style/behaviour rules go AFTER the documents on purpose: they are
+    # instructions, not evidence, and a dev extractive backend (FakeLLM)
+    # echoes the first chunk — it must never echo a style rule as an answer.
+    style_chunks = _style_context() if use_learned_memory else []
+    context_chunks = learned_chunks + retrieved_chunks + style_chunks
 
     generation_start = perf_counter()
     try:
@@ -217,6 +221,41 @@ def _learned_context(
             "is_learned": True,
         }
         for memory in memories
+    ]
+
+
+def _style_context(top_k: int = 5) -> list[dict]:
+    """Always-on style/behaviour rules taught under branch ``style``.
+
+    They are deliberately not recalled by similarity: a rule like "be firm
+    with a wrong fact" has no lexical overlap with the question, but it must
+    shape every answer. Appended after the evidence so they read as
+    instructions, and excluded from ``learned_memory_ids`` and from the
+    extractive evidence list (they are not sources).
+
+    Any failure returns []: style is an additive layer, never a reason to
+    fail a query.
+    """
+    try:
+        from src.learning.memory import list_memories
+
+        items = list_memories(branch="style", status="active", limit=top_k)["items"]
+    except Exception:
+        return []
+    return [
+        {
+            "chunk_id": f"learned::{memory['memory_id']}",
+            "memory_id": memory["memory_id"],
+            "source_id": "learned-style",
+            "branch": "style",
+            "raw_text": memory["content"],
+            "text": memory["content"],
+            "score": 1.0,
+            "fused_score": 1.0,
+            "is_learned": True,
+            "is_style": True,
+        }
+        for memory in items
     ]
 
 

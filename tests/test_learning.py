@@ -185,6 +185,51 @@ def test_answer_question_uses_learned_memory(isolated_qdrant, learning_db):
     assert all(not cid.startswith("learned::") for cid in result["retrieved_chunk_ids"])
 
 
+def test_style_rules_are_always_injected_after_evidence(isolated_qdrant, learning_db):
+    """branch='style' memories are behaviour, not evidence: they must be in
+    the LLM context of every answer, appended after the documents (so an
+    extractive dev backend never echoes a rule as the answer), without
+    appearing in learned_memory_ids or retrieved_chunk_ids."""
+    embedding_model = HashEmbedding(dims=32)
+    ingest_document(
+        source_id="doc-" + str(uuid.uuid4()),
+        raw_text="القاهرة عاصمة مصر.",
+        embedding_model=embedding_model,
+    )
+    style = teach_memory(
+        content="كن حازمًا مع المعلومة الخاطئة وصححها بوضوح.",
+        question="ما أسلوب سند؟",
+        kind="rule",
+        branch="style",
+    )
+
+    seen: dict = {}
+
+    class RecordingLLM(FakeLLM):
+        name = "recording-llm"
+
+        def generate(self, question, context_chunks):
+            seen["context"] = context_chunks
+            return super().generate(question, context_chunks)
+
+    result = answer_question(
+        question="ما عاصمة مصر؟",
+        embedding_model=embedding_model,
+        primary_llm=RecordingLLM(),
+        chunker_type="arabic",
+        use_learned_memory=True,
+    )
+
+    context = seen["context"]
+    assert context[-1]["memory_id"] == style["memory_id"]
+    assert context[-1]["is_style"] is True
+    assert context[0]["source_id"] != "learned-style"
+    assert style["memory_id"] not in result["learned_memory_ids"]
+    assert result["answer"] == "القاهرة عاصمة مصر."
+    # Not shown as extractive evidence either.
+    assert all(p["source_id"] != "learned-style" for p in recall_learned_passages("ما عاصمة مصر؟"))
+
+
 def test_answer_question_learning_is_opt_in(isolated_qdrant, learning_db):
     embedding_model = HashEmbedding(dims=32)
     ingest_document(

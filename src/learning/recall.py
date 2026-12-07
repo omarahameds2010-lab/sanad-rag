@@ -14,12 +14,13 @@ Matching steps (all documented because they are the actual algorithm):
 2. tokenize, drop Arabic stopwords, map common Egyptian colloquial words
    to their MSA equivalents;
 3. apply a conservative light stemmer (definite article + common
-   pronoun/plural suffixes);
-4. score = how much of the question is covered by the memory; exact
-   question matches short-circuit to 1.0.
+   pronoun/plural suffixes + consonant skeleton);
+4. score = how much of the question is covered by the memory, weighted by
+   IDF; exact question matches short-circuit to 1.0.
 
 Known limit: this is not root-based morphology. Unrelated words sharing a
-stem can over-match; ``min_score`` and the branch filter are the guards.
+consonant skeleton can over-match; ``min_score`` and the branch filter are
+the guards.
 """
 
 import math
@@ -82,11 +83,13 @@ def _light_stem(token: str) -> str:
         if token.endswith(suffix) and len(token) - len(suffix) >= 3:
             token = token[: -len(suffix)]
             break
-    # Root-ish fallback: Arabic often varies a medial alef (أعرب / إعراب,
-    # كتاب / كاتب). Removing only the medial alef unifies those forms while
-    # leaving words like "فرنسا" or "العربية" intact.
+    # Root-ish fallback: Arabic often varies its long vowels (أحكام / حكم,
+    # أعرب / إعراب). Reducing to the consonant skeleton unifies those forms;
+    # it also merges words sharing consonants (الفاعل / الفعل), which is the
+    # documented limit of this matcher. IDF weighting and min_score keep the
+    # collisions from dominating recall.
     if len(token) >= 4:
-        reduced = token[0] + token[1:].replace("ا", "")
+        reduced = token.replace("ا", "").replace("و", "").replace("ي", "")
         if len(reduced) >= 3:
             token = reduced
     return token
