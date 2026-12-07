@@ -57,7 +57,8 @@ Matching is lexical and deterministic:
 2. tokenize, drop Arabic stopwords, map common Egyptian colloquial words to
    MSA (`إيه` → `ما`, `ليه` → `لماذا`, `ازاي` → `كيف`, ...);
 3. light stemming: one definite-article prefix, one common
-   pronoun/plural suffix, and a medial-alef reduction (`أعرب`/`إعراب` meet);
+   pronoun/plural suffix, then a consonant skeleton (`أحكام`/`حكم`,
+   `أعرب`/`إعراب` meet);
 4. score by IDF-weighted coverage of the question tokens; an exact trigger
    question match is 1.0, a one-word question must appear in the trigger
    question (content-only matches are heavily discounted).
@@ -84,6 +85,19 @@ store.
   traceable to either an ingested source or a taught memory.
 - `source_ids` scoping disables learned memory: the caller asked for those
   documents only.
+
+### Style and behaviour rules
+
+Memories taught under the reserved branch `style` (kind `rule`) are
+**always** appended to the generation context of `/query`, after the
+documents, regardless of the question. They are instructions, not
+evidence: they never appear in `learned_memory_ids`, `retrieved_chunk_ids`
+or the extractive passages, and they are placed last so a dev extractive
+backend (FakeLLM echoes the first chunk) cannot echo a rule as an answer.
+This is how SANAD's tone (direct answer, firm correction of wrong facts,
+brief analysis, light humour when appropriate, no invention) is taught and
+edited like any other knowledge: `POST /learn` with `branch: "style"`.
+
 
 Learning is an additive layer: any recall failure returns an empty list
 rather than breaking the answer path.
@@ -129,9 +143,10 @@ Load them offline (no API server needed):
 .venv\Scripts\python scripts/teach_sanad.py --stats
 ```
 
-`sanad_core_knowledge.json` and `sanad_more_knowledge.json` ship with
-268 verified entries across
-nahw/sarf/balagha/arood/quran/hadith/lugha/adab/sira/misc. Add files to
+`sanad_core_knowledge.json`, `sanad_more_knowledge.json`,
+`sanad_tutor_knowledge.json` and `sanad_curriculum_knowledge.json` ship with
+420 verified entries across
+nahw/sarf/balagha/arood/quran/hadith/lugha/adab/sira/misc/style. Add files to
 `data/learning/` and re-run the script; duplicates are skipped.
 
 ## Honest limitations
