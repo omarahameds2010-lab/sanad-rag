@@ -40,6 +40,11 @@ ARABIC_STOPWORDS = frozenset(
         "لماذا", "ماذا", "هناك", "هنا", "ايضا", "فقط", "غير", "مثل", "كما",
         "عنه", "عنها", "فيه", "فيها", "منه", "منها", "له", "لها", "به",
         "بها", "مما", "لما",
+        # Question fillers students actually type: they carry intent, not
+        # content, and matching them against memories only adds noise.
+        "عايز", "عاوز", "عايزه", "عاوزه", "اعرف", "يعني", "احسب", "اشرح",
+        "وضح", "فسر", "ممكن", "لو", "سمحت", "فضلك", "بقى", "كمان", "تاني",
+        "لان", "مثل", "طب",
     }
 )
 
@@ -61,9 +66,15 @@ COLLOQUIAL_TO_MSA = {
     "بتاعه": "خاصة",
     "مش": "ليس",
     "لسه": "ما زال",
+    "زي": "مثل",
 }
 
 _TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
+
+# Seat-of-hamza spelling varies across the corpus and user input
+# (دائرة/دايرة, مسؤول/مسوول). Unify locally in the learning matcher only,
+# without touching the shared retrieval normalization.
+_HAMZA_VARIANTS = str.maketrans({"ئ": "ي", "ؤ": "و", "ء": ""})
 
 _PREFIXES = ("وال", "بال", "كال", "فال", "لل", "ال")
 _SUFFIXES = ("هما", "هم", "هن", "كما", "كم", "كن", "نا", "ها", "ون", "ين", "ات", "ان", "ه", "ي")
@@ -100,7 +111,7 @@ def tokenize(text: str) -> list[str]:
     normalized = normalize_for_retrieval(text or "")
     tokens: list[str] = []
     for raw in _TOKEN_RE.findall(normalized):
-        token = raw.lower()
+        token = raw.lower().translate(_HAMZA_VARIANTS)
         token = COLLOQUIAL_TO_MSA.get(token, token)
         if token in ARABIC_STOPWORDS:
             continue
