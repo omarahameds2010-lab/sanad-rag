@@ -13,8 +13,10 @@ from src.ingestion.bulk import (
     inspect_quality,
     load_state,
     mark_batch_rolled_back,
+    minhash_signature,
     rollback_batch,
     run_bulk,
+    signature_similarity,
 )
 from src.ingestion.pipeline import ingest_document
 
@@ -98,7 +100,43 @@ def test_document_dedup_on_rerun(tmp_path):
     assert calls == ["doc_v1"]  # embedded once, never twice
 
 
-def test_resume_after_interruption(tmp_path):
+def test_minhash_detects_near_duplicates():
+    variant = ARABIC_TEXT.replace(" ", "  ") + "\nسطر إضافي صغير."
+    unrelated = "الجبر فرع من الرياضيات يدرس المعادلات والمجهولات والمتباينات. " * 6
+
+    same = signature_similarity(minhash_signature(ARABIC_TEXT), minhash_signature(variant))
+    different = signature_similarity(
+        minhash_signature(ARABIC_TEXT), minhash_signature(unrelated)
+    )
+
+    assert same > 0.9
+    assert different < 0.3
+
+
+def test_run_bulk_rejects_near_duplicate_document(tmp_path):
+    original = write_doc(tmp_path, "original.txt", ARABIC_TEXT)
+    variant = write_doc(tmp_path, "variant.txt", ARABIC_TEXT.replace(" ", "  ") + "\nزيادة صغيرة.")
+    reject_log = tmp_path / "rejects.jsonl"
+
+    summary = run_bulk(
+        sources=[
+            {"source_id": "original_v1", "path": str(original)},
+            {"source_id": "variant_v1", "path": str(variant)},
+        ],
+        embedding_model=FakeEmbedding(),
+        batch_id="batch_1",
+        state_path=tmp_path / "state.json",
+        reject_log_path=reject_log,
+        ingest_fn=recording_ingest([]),
+    )
+
+    assert summary["ingested"] == 1
+    assert summary["rejected"] == 1
+    records = [json.loads(line) for line in reject_log.read_text(encoding="utf-8").splitlines()]
+    assert records[0]["reasons"] == ["near-duplicate-of:original_v1"]
+
+
+
     doc1 = write_doc(tmp_path, "one.txt", ARABIC_TEXT)
     doc2 = write_doc(tmp_path, "two.txt", ARABIC_TEXT + "\nنص إضافي مختلف تمامًا للمقارنة.")
     sources = [
@@ -115,6 +153,7 @@ def test_resume_after_interruption(tmp_path):
         state_path=state,
         reject_log_path=tmp_path / "rejects.jsonl",
         ingest_fn=recording_ingest(calls, fail_on="two_v1"),
+        near_duplicate_threshold=None,  # doc2 is intentionally similar to doc1
     )
     assert crashed["ingested"] == 1
     assert crashed["failed"] == 1
@@ -127,6 +166,7 @@ def test_resume_after_interruption(tmp_path):
         state_path=state,
         reject_log_path=tmp_path / "rejects.jsonl",
         ingest_fn=recording_ingest(calls),
+        near_duplicate_threshold=None,
     )
     assert resumed["skipped"] == 1  # one_v1 was not redone
     assert resumed["ingested"] == 1  # two_v1 retried

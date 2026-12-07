@@ -28,6 +28,9 @@ model, the chunker contract or existing payload fields.
 
 # Roll back one batch (requires exclusive access to the vector store)
 .\.venv\Scripts\python.exe scripts/ingest_bulk.py --rollback batch_20261207_150000
+
+# Isolated pilot: write to a throwaway Qdrant directory, never the live store
+.\.venv\Scripts\python.exe scripts/ingest_bulk.py --qdrant-path data/qdrant_pilot --limit 2
 ```
 
 `SANAD`'s embedding model and Qdrant target come from `EMBEDDING_MODEL` and
@@ -51,6 +54,13 @@ content hash, chunker and embedding model all match the stored record.
 ## Deduplication
 
 - **Document level:** the content hash in the state manifest.
+- **Near-duplicate documents:** a 64-permutation MinHash signature over
+  normalized word 5-shingles is stored per document; a new document whose
+  estimated Jaccard similarity is >= 0.90 to an ingested one is rejected as
+  `near-duplicate-of:<source_id>` (logged, never silently dropped). This
+  catches OCR/formatting variants that an exact hash misses. The comparison
+  is a linear scan over stored documents (fine for thousands; LSH banding is
+  the documented scale-up).
 - **Chunk level:** `ingest_document(..., chunk_dedup_hashes=...)` receives a
   set shared across the batch; a chunk whose retrieval-normalized hash was
   already seen is not embedded or upserted. Chunk IDs keep their original
@@ -84,12 +94,13 @@ report "ingested, not yet evaluated".
 
 ## Known limits
 
-- Near-duplicate detection (paraphrased or OCR-variant documents) is not
-  implemented yet; only exact content hashes are deduped.
+- Near-duplicate detection uses MinHash over word shingles with a linear
+  scan; very short documents have coarse signatures, and LSH banding is the
+  next step for hundreds of thousands of documents.
 - Quality filters are heuristic and conservative; they log and reject, never
   rewrite text.
 - The embedded Qdrant mode is single-process: stop the dev API server before
   running an ingestion that writes to `data/qdrant_local`, or use the Docker
-  Qdrant service.
+  Qdrant service, or `--qdrant-path` for an isolated pilot.
 - PDF/DOCX are not supported by this entry point; convert to UTF-8 text
   first.

@@ -48,6 +48,13 @@ MAX_REPLACEMENT_RATIO = 0.01
 MIN_NORMALIZED_UNIQUE_RATIO = 0.50
 MAX_TOP_LINE_RATIO = 0.10
 
+# Near-duplicate detection: word 5-shingles + 64 MinHash permutations.
+# Exact hashes miss OCR/formatting variants of the same book; Jaccard on
+# shingles catches them without pairwise full-text comparison.
+SHINGLE_SIZE = 5
+MINHASH_PERMUTATIONS = 64
+NEAR_DUPLICATE_THRESHOLD = 0.90
+
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
@@ -61,6 +68,71 @@ def chunk_sha256(text: str) -> str:
     """Hash of the retrieval-normalized chunk, so diacritic-only variants
     count as the same content for dedup."""
     return hashlib.sha256(normalize_for_retrieval(text).encode("utf-8")).hexdigest()
+
+
+def _shingles(text: str) -> set[str]:
+    tokens = normalize_for_retrieval(text).split()
+    if len(tokens) < SHINGLE_SIZE:
+        return {" ".join(tokens)} if tokens else set()
+    return {
+        " ".join(tokens[i : i + SHINGLE_SIZE])
+        for i in range(len(tokens) - SHINGLE_SIZE + 1)
+    }
+
+
+def minhash_signature(text: str, permutations: int = MINHASH_PERMUTATIONS) -> list[str]:
+    """MinHash signature (hex) of the normalized word shingles.
+
+    Stored in the state manifest; two documents are near-duplicates when
+    their signatures agree on enough positions (an unbiased estimate of
+    Jaccard similarity).
+    """
+    shingles = _shingles(text)
+    if not shingles:
+        return []
+    encoded = [s.encode("utf-8") for s in shingles]
+    signature: list[str] = []
+    for seed in range(permutations):
+        key = seed.to_bytes(2, "little")
+        signature.append(
+            min(
+                hashlib.blake2b(item, digest_size=8, key=key).digest()
+                for item in encoded
+            ).hex()
+        )
+    return signature
+
+
+def signature_similarity(a: list[str], b: list[str]) -> float:
+    if not a or not b or len(a) != len(b):
+        return 0.0
+    return sum(1 for x, y in zip(a, b) if x == y) / len(a)
+
+
+def find_near_duplicate(
+    signature: list[str],
+    state: dict,
+    threshold: float = NEAR_DUPLICATE_THRESHOLD,
+) -> str | None:
+    """Return the source_id of the most similar ingested document, if any.
+
+    Linear in the number of stored documents: fine for thousands, and the
+    documented limit is that a future LSH banding can replace it without
+    changing the manifest format.
+    """
+    if not signature:
+        return None
+    best_id, best_score = None, threshold
+    for source_id, record in state["documents"].items():
+        if record.get("status") != "ingested":
+            continue
+        stored = record.get("minhash")
+        if not stored:
+            continue
+        score = signature_similarity(signature, stored)
+        if score >= best_score:
+            best_id, best_score = source_id, score
+    return best_id
 
 
 def inspect_quality(
@@ -167,6 +239,7 @@ def run_bulk(
     max_documents: int | None = None,
     dry_run: bool = False,
     quality_kwargs: dict | None = None,
+    near_duplicate_threshold: float | None = NEAR_DUPLICATE_THRESHOLD,
 ) -> BulkSummary:
     """Ingest sources in order with checkpointing, dedup and a reject log.
 
@@ -262,6 +335,27 @@ def run_bulk(
             summary["rejected"] += 1
             continue
 
+        signature = minhash_signature(text) if near_duplicate_threshold else []
+        if near_duplicate_threshold:
+            duplicate_of = find_near_duplicate(signature, state, near_duplicate_threshold)
+            if duplicate_of:
+                record = {
+                    "source_id": source_id,
+                    "path": str(path),
+                    "sha256": digest,
+                    "chars": len(text),
+                    "status": "rejected",
+                    "reasons": [f"near-duplicate-of:{duplicate_of}"],
+                    "ingest_batch_id": batch_id,
+                    "updated_at": _now(),
+                }
+                state["documents"][source_id] = record
+                if not dry_run:
+                    append_reject(record, reject_log_path)
+                    save_state(state, state_path)
+                summary["rejected"] += 1
+                continue
+
         if dry_run:
             summary["ingested"] += 1
             summary["chunks"] += source.get("expected_chunks", 0)
@@ -304,6 +398,7 @@ def run_bulk(
             "chunker_type": chunker_type,
             "embedding_model": embedding_model.name,
             "ingest_batch_id": batch_id,
+            "minhash": signature,
             "updated_at": _now(),
         }
         save_state(state, state_path)  # checkpoint after every document

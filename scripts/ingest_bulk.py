@@ -20,6 +20,7 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -96,7 +97,18 @@ def main() -> int:
                         help="quality-check and plan only; write nothing")
     parser.add_argument("--rollback", default=None, metavar="BATCH_ID",
                         help="delete every point written by this batch, then exit")
+    parser.add_argument("--qdrant-path", default=None,
+                        help="use this local Qdrant directory instead of data/qdrant_local "
+                             "(isolated pilot; never the running server's store)")
     args = parser.parse_args()
+
+    if args.qdrant_path:
+        # Isolated pilot/test store: avoids the embedded-Qdrant file lock held
+        # by a running dev server and guarantees the real index is untouched.
+        os.environ["QDRANT_URL"] = "local"
+        from src.retrieval import vector_store
+
+        vector_store.DEFAULT_LOCAL_PATH = args.qdrant_path
 
     state_path = Path(args.state)
     reject_log = Path(args.reject_log)
