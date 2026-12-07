@@ -147,7 +147,7 @@ Load them offline (no API server needed):
 `sanad_tutor_knowledge.json`, `sanad_curriculum_knowledge.json`,
 `sanad_arabic_deep_knowledge.json`, `sanad_quran_hadith_deep.json`,
 `sanad_school_subjects.json` and `sanad_style_and_life.json` ship with
-1496 verified entries across
+1796 verified entries across
 nahw/sarf/balagha/arood/quran/hadith/lugha/adab/sira/misc/style. Add files to
 `data/learning/` and re-run the script; duplicates are skipped.
 
