@@ -117,12 +117,14 @@ def validate(item, seen: set[str]) -> tuple[dict | None, str]:
     }, "ok"
 
 
-def generate_batch(client, model: str, n: int, subject: str | None) -> list:
+def generate_batch(client, model: str, n: int, subject: str | None, topic: str | None = None) -> list:
     import re
 
     prompt = PROMPT.format(n=n, grades="، ".join(GRADES), forms="، ".join(FORMS))
     if subject:
         prompt += f"\nركز هذه الدفعة على مادة: {subject}."
+    if topic:
+        prompt += f"\nتركيز إجباري لهذه الدفعة: {topic}."
     response = client.models.generate_content(model=model, contents=prompt)
     text = response.text or ""
     items = []
@@ -150,6 +152,8 @@ def main() -> int:
     parser.add_argument("--batch", type=int, default=10,
                         help="questions requested per model call")
     parser.add_argument("--subject", choices=SUBJECTS, default=None)
+    parser.add_argument("--topic", default=None,
+                        help="extra focus instruction for this run (e.g. 'الممنوع من الصرف')")
     parser.add_argument("--quota-nahw", type=int, default=2000)
     parser.add_argument("--quota-balagha", type=int, default=500)
     parser.add_argument("--quota-nusus", type=int, default=500)
@@ -191,7 +195,7 @@ def main() -> int:
                 for subject, branch in BRANCH.items():
                     if item.get("branch") == branch:
                         counts[subject] += 1
-    while len(seen) < args.target and (args.limit is None or new_count < args.limit):
+    while (new_count < args.limit) if args.limit is not None else (len(seen) < args.target):
         if args.subject:
             subject = args.subject
         else:
@@ -200,7 +204,7 @@ def main() -> int:
                 break
             subject = max(remaining, key=lambda s: remaining[s])
         try:
-            candidates = generate_batch(client, model, args.batch, subject)
+            candidates = generate_batch(client, model, args.batch, subject, args.topic)
         except Exception as exc:  # network/quota: back off and retry
             log(f"  generation error: {type(exc).__name__}: {exc} (retrying in 20s)")
             time.sleep(20)
