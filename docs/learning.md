@@ -108,7 +108,7 @@ All endpoints require `X-API-Key` like the rest of the API.
 
 | Endpoint | Method | Purpose |
 |---|---|---|
-| `/learn` | POST | teach one memory (`content`, optional `question`, `kind`, `branch`, `tags`) |
+| `/learn` | POST | teach one memory (`content`, optional `question`, `kind`, `branch`, `tags`, `scope`) |
 | `/learn/bulk` | POST | teach up to 500 entries; invalid rows are counted, not fatal |
 | `/learned` | GET | list memories (`kind`, `branch`, `query`, `limit`, `offset`) |
 | `/learned/{memory_id}` | GET | read one memory |
@@ -116,6 +116,34 @@ All endpoints require `X-API-Key` like the rest of the API.
 | `/feedback` | POST | rate an answer (-1/0/1) and optionally correct it |
 | `/recall` | POST | inspect what would be recalled for a question |
 | `/learning/stats` | GET | totals by kind/branch + feedback counts |
+| `/chat` | POST | grounded conversational answer (see `docs/multi_tenant_chat.md`) |
+
+## Multi-tenant memory
+
+Every memory and feedback row carries a tenant:
+
+- `tenant_id` (`TEXT NOT NULL DEFAULT 'default'`), `user_id` (nullable)
+  and `scope` (`private` | `tenant` | `shared`) on `learned_memories`;
+  `tenant_id`/`user_id` on `answer_feedback`.
+- Old databases are upgraded in place on the next connection
+  (`PRAGMA table_info` + `ALTER TABLE`); existing rows read as tenant
+  `default`, scope `private`, and keep their original fingerprint, so nothing
+  is lost and re-teaching old facts stays idempotent.
+- The table's `UNIQUE(fingerprint)` predates tenancy and cannot be dropped
+  without rebuilding the table, so the tenant is folded into the hash for
+  non-default tenants: the same fact can exist in two tenants, and still
+  deduplicates inside one.
+- Reads always filter by tenant. Inside a tenant, `recall` returns the
+  caller's private memories + `tenant`/`shared` memories + pre-scoping rows
+  (`user_id IS NULL`); another user's private memory is never returned.
+- Style rules (`branch = "style"`) are scoped the same way. Tag a rule
+  `role:student` or `role:teacher` to target one role; untagged rules apply
+  to everyone, and a rule tagged for another role is ignored.
+
+Callers set the scope with `X-Tenant-Id` / `X-User-Id` headers (or the
+`tenant_id`/`user_id` body fields on POST requests). Without them the call
+stays on the `default` tenant, exactly like before tenancy. Values are
+length-checked (≤100 chars) and sanitized.
 
 ## Teaching banks
 
