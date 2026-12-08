@@ -114,6 +114,9 @@ def answer_question(
     branch: str | None = None,
     use_learned_memory: bool = False,
     learned_top_k: int = 3,
+    tenant_id: str = "default",
+    user_id: str | None = None,
+    user_role: str | None = None,
 ) -> dict:
     """
     Returns a dict matching the /query response contract in
@@ -149,14 +152,28 @@ def answer_question(
     )
 
     learned_chunks = (
-        _learned_context(question, branch, source_ids, learned_top_k)
+        _learned_context(
+            question,
+            branch,
+            source_ids,
+            learned_top_k,
+            tenant_id=tenant_id,
+            user_id=user_id,
+            user_role=user_role,
+        )
         if use_learned_memory
         else []
     )
     # Style/behaviour rules go AFTER the documents on purpose: they are
     # instructions, not evidence, and a dev extractive backend (FakeLLM)
     # echoes the first chunk — it must never echo a style rule as an answer.
-    style_chunks = _style_context() if use_learned_memory else []
+    style_chunks = (
+        _style_context(
+            tenant_id=tenant_id, user_id=user_id, user_role=user_role
+        )
+        if use_learned_memory
+        else []
+    )
     context_chunks = learned_chunks + retrieved_chunks + style_chunks
 
     generation_start = perf_counter()
@@ -192,6 +209,9 @@ def _learned_context(
     branch: str | None,
     source_ids: list[str] | None,
     top_k: int,
+    tenant_id: str = "default",
+    user_id: str | None = None,
+    user_role: str | None = None,
 ) -> list[dict]:
     """Recall learned memories as LLM context chunks.
 
@@ -205,7 +225,14 @@ def _learned_context(
     try:
         from src.learning.recall import recall_memories
 
-        memories = recall_memories(question, top_k=top_k, branch=branch)
+        memories = recall_memories(
+            question,
+            top_k=top_k,
+            branch=branch,
+            tenant_id=tenant_id,
+            user_id=user_id,
+            user_role=user_role,
+        )
     except Exception:
         return []
     return [
@@ -224,7 +251,12 @@ def _learned_context(
     ]
 
 
-def _style_context(top_k: int = 5) -> list[dict]:
+def _style_context(
+    top_k: int = 5,
+    tenant_id: str = "default",
+    user_id: str | None = None,
+    user_role: str | None = None,
+) -> list[dict]:
     """Always-on style/behaviour rules taught under branch ``style``.
 
     They are deliberately not recalled by similarity: a rule like "be firm
@@ -233,13 +265,25 @@ def _style_context(top_k: int = 5) -> list[dict]:
     instructions, and excluded from ``learned_memory_ids`` and from the
     extractive evidence list (they are not sources).
 
+    Scoped like every memory read: the caller's tenant only, then the
+    caller's visible rules; role-tagged rules (``role:student`` /
+    ``role:teacher``) come first with global style as the fallback.
+
     Any failure returns []: style is an additive layer, never a reason to
     fail a query.
     """
     try:
         from src.learning.memory import list_memories
+        from src.learning.recall import memory_visible_to, style_rank
 
-        items = list_memories(branch="style", status="active", limit=top_k)["items"]
+        items = list_memories(
+            branch="style",
+            status="active",
+            limit=max(top_k * 4, 20),
+            tenant_id=tenant_id,
+        )["items"]
+        items = [m for m in items if memory_visible_to(m, user_id)]
+        items = style_rank(items, user_role)[:top_k]
     except Exception:
         return []
     return [
@@ -264,6 +308,9 @@ def recall_learned_passages(
     top_k: int = 3,
     branch: str | None = None,
     source_ids: list[str] | None = None,
+    tenant_id: str = "default",
+    user_id: str | None = None,
+    user_role: str | None = None,
 ) -> list[dict]:
     """Learned memories formatted as extractive passages (no LLM).
 
@@ -271,7 +318,15 @@ def recall_learned_passages(
     them in their own field so a citation can always be traced back to
     either an ingested source or a taught memory, never confused.
     """
-    chunks = _learned_context(question, branch, source_ids, top_k)
+    chunks = _learned_context(
+        question,
+        branch,
+        source_ids,
+        top_k,
+        tenant_id=tenant_id,
+        user_id=user_id,
+        user_role=user_role,
+    )
     return [
         {
             "chunk_id": chunk["chunk_id"],
