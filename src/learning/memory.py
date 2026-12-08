@@ -15,6 +15,11 @@ Two tables:
 
 Deduplication is by fingerprint (normalized question + content), so teaching
 the same thing twice (e.g. re-running the teaching script) is idempotent.
+
+Tenancy: every memory and feedback row carries ``tenant_id`` (``'default'``
+for data written before scoping), an optional ``user_id`` and a ``scope``
+(``private`` | ``tenant`` | ``shared``). Reads always filter by tenant; old
+databases are upgraded in place without dropping rows.
 """
 
 import hashlib
@@ -30,9 +35,18 @@ from src.ingestion.normalize import normalize_for_retrieval
 
 DEFAULT_DB_PATH = Path("data/sanad.db")
 
+# Every memory belongs to a tenant. 'default' keeps pre-scoping databases (and
+# header-less dev calls) readable exactly as before.
+DEFAULT_TENANT_ID = "default"
+MAX_SCOPE_ID_LENGTH = 100
+
 # A deliberately small, closed vocabulary: free-form kinds would make the
 # stats meaningless ("fact", "Fact", "معلومة" ... all different).
 MEMORY_KINDS = ("fact", "qa", "correction", "rule", "definition")
+
+# Who may read a memory inside its tenant: its owner, the whole tenant, or
+# every tenant (shared teaching material).
+MEMORY_SCOPES = ("private", "tenant", "shared")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS learned_memories (
@@ -48,7 +62,10 @@ CREATE TABLE IF NOT EXISTS learned_memories (
     use_count INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
-    last_used_at TEXT
+    last_used_at TEXT,
+    tenant_id TEXT NOT NULL DEFAULT 'default',
+    user_id TEXT,
+    scope TEXT NOT NULL DEFAULT 'private'
 );
 
 CREATE INDEX IF NOT EXISTS idx_learned_memories_status
@@ -63,8 +80,32 @@ CREATE TABLE IF NOT EXISTS answer_feedback (
     rating INTEGER NOT NULL,
     correction TEXT,
     memory_id TEXT,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    tenant_id TEXT NOT NULL DEFAULT 'default',
+    user_id TEXT
 );
+"""
+
+# Columns added after the first release. Old databases are upgraded in place
+# (PRAGMA table_info + ALTER TABLE), never rebuilt: the rows are user data.
+LEARNING_COLUMNS = {
+    "learned_memories": (
+        ("tenant_id", "TEXT NOT NULL DEFAULT 'default'"),
+        ("user_id", "TEXT"),
+        ("scope", "TEXT NOT NULL DEFAULT 'private'"),
+    ),
+    "answer_feedback": (
+        ("tenant_id", "TEXT NOT NULL DEFAULT 'default'"),
+        ("user_id", "TEXT"),
+    ),
+}
+
+# Created after the column upgrade: an old table has no tenant columns yet.
+TENANT_INDEXES = """
+CREATE INDEX IF NOT EXISTS idx_learned_memories_tenant_status
+    ON learned_memories(tenant_id, status);
+CREATE INDEX IF NOT EXISTS idx_learned_memories_tenant_user
+    ON learned_memories(tenant_id, user_id);
 """
 
 
@@ -85,11 +126,22 @@ def get_connection(db_path: Path | None = None):
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    _ensure_learning_columns(conn)
+    conn.executescript(TENANT_INDEXES)
     try:
         yield conn
         conn.commit()
     finally:
         conn.close()
+
+
+def _ensure_learning_columns(conn: sqlite3.Connection) -> None:
+    """Upgrade an old database in place, the way evaluation storage does."""
+    for table, columns in LEARNING_COLUMNS.items():
+        existing = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        for name, coltype in columns:
+            if name not in existing:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {coltype}")
 
 
 def init_learning_db(db_path: Path | None = None) -> None:
@@ -101,9 +153,46 @@ def _now() -> str:
     return datetime.now(UTC).isoformat()
 
 
-def _fingerprint(question: str | None, content: str) -> str:
+def _fingerprint(
+    question: str | None,
+    content: str,
+    tenant_id: str = DEFAULT_TENANT_ID,
+) -> str:
+    """Stable dedup key.
+
+    The table's UNIQUE index predates tenancy and cannot be dropped without
+    rebuilding the table, so the tenant is folded into the hash instead: the
+    same fact taught in two tenants gets two different fingerprints, while
+    the 'default' tenant keeps the exact historical value (old rows stay
+    idempotent).
+    """
     payload = f"{normalize_for_retrieval(question or '')}\n{normalize_for_retrieval(content)}"
+    if tenant_id and tenant_id != DEFAULT_TENANT_ID:
+        payload = f"tenant:{tenant_id}\n{payload}"
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _clean_tenant_id(tenant_id: str | None) -> str:
+    value = (tenant_id or "").strip() or DEFAULT_TENANT_ID
+    if len(value) > MAX_SCOPE_ID_LENGTH:
+        raise ValueError(
+            f"tenant_id must be at most {MAX_SCOPE_ID_LENGTH} characters"
+        )
+    return value
+
+
+def _clean_user_id(user_id: str | None) -> str | None:
+    value = (user_id or "").strip()
+    if len(value) > MAX_SCOPE_ID_LENGTH:
+        raise ValueError(f"user_id must be at most {MAX_SCOPE_ID_LENGTH} characters")
+    return value or None
+
+
+def _clean_scope(scope: str | None) -> str:
+    value = (scope or "private").strip() or "private"
+    if value not in MEMORY_SCOPES:
+        raise ValueError(f"scope must be one of {MEMORY_SCOPES}, got {value!r}")
+    return value
 
 
 def _row_to_memory(row: sqlite3.Row) -> dict:
@@ -132,23 +221,34 @@ def teach_memory(
     branch: str | None = None,
     tags: list[str] | None = None,
     db_path: Path | None = None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+    user_id: str | None = None,
+    scope: str = "private",
 ) -> dict:
     """Teach SANAD one memory. Idempotent by normalized question+content.
 
     Returns the stored memory (with ``duplicate=True`` when it already
     existed). On a duplicate we only fill in missing metadata (branch/tags)
     instead of overwriting the original content.
+
+    ``tenant_id``/``user_id``/``scope`` are keyword-only so every existing
+    call keeps working; the tenant is part of the dedup fingerprint.
     """
     content = _validate_teach_inputs(content, kind)
     question = (question or "").strip() or None
     branch = (branch or "").strip() or None
     tags = [t.strip() for t in (tags or []) if t and t.strip()]
-    fingerprint = _fingerprint(question, content)
+    tenant_id = _clean_tenant_id(tenant_id)
+    user_id = _clean_user_id(user_id)
+    scope = _clean_scope(scope)
+    fingerprint = _fingerprint(question, content, tenant_id)
     now = _now()
 
     with get_connection(db_path) as conn:
         existing = conn.execute(
-            "SELECT * FROM learned_memories WHERE fingerprint = ?", (fingerprint,)
+            "SELECT * FROM learned_memories WHERE fingerprint = ? AND tenant_id = ?",
+            (fingerprint, tenant_id),
         ).fetchone()
         if existing is not None:
             memory = _row_to_memory(existing)
@@ -172,8 +272,9 @@ def teach_memory(
         conn.execute(
             """INSERT INTO learned_memories
                (memory_id, kind, question, content, source, branch, tags,
-                fingerprint, status, use_count, created_at, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', 0, ?, ?)""",
+                fingerprint, status, use_count, created_at, updated_at,
+                tenant_id, user_id, scope)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', 0, ?, ?, ?, ?, ?)""",
             (
                 memory_id,
                 kind,
@@ -185,6 +286,9 @@ def teach_memory(
                 fingerprint,
                 now,
                 now,
+                tenant_id,
+                user_id,
+                scope,
             ),
         )
         row = conn.execute(
@@ -215,6 +319,10 @@ def teach_many(
     source: str = "teaching-bank",
     branch: str | None = None,
     db_path: Path | None = None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+    user_id: str | None = None,
+    scope: str = "private",
 ) -> TeachSummary:
     """Teach a list of entries (dicts with content/question/kind/tags/branch).
 
@@ -238,6 +346,9 @@ def teach_many(
                 branch=entry.get("branch", branch),
                 tags=entry.get("tags"),
                 db_path=db_path,
+                tenant_id=tenant_id,
+                user_id=user_id,
+                scope=scope,
             )
         except (ValueError, TypeError, AttributeError) as exc:
             summary["invalid"] += 1
@@ -252,10 +363,17 @@ def teach_many(
     return summary
 
 
-def get_memory(memory_id: str, db_path: Path | None = None) -> dict | None:
+def get_memory(
+    memory_id: str,
+    db_path: Path | None = None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+) -> dict | None:
+    tenant_id = _clean_tenant_id(tenant_id)
     with get_connection(db_path) as conn:
         row = conn.execute(
-            "SELECT * FROM learned_memories WHERE memory_id = ?", (memory_id,)
+            "SELECT * FROM learned_memories WHERE memory_id = ? AND tenant_id = ?",
+            (memory_id, tenant_id),
         ).fetchone()
         return _row_to_memory(row) if row else None
 
@@ -268,10 +386,20 @@ def list_memories(
     limit: int = 100,
     offset: int = 0,
     db_path: Path | None = None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+    user_id: str | None = None,
 ) -> dict:
-    """Paged listing with the same filters the API exposes."""
-    clauses = ["status = ?"]
-    params: list = [status]
+    """Paged listing with the same filters the API exposes.
+
+    Always tenant-scoped; ``user_id`` narrows it to one owner when given.
+    """
+    tenant_id = _clean_tenant_id(tenant_id)
+    clauses = ["status = ?", "tenant_id = ?"]
+    params: list = [status, tenant_id]
+    if user_id:
+        clauses.append("user_id = ?")
+        params.append(_clean_user_id(user_id))
     if kind:
         clauses.append("kind = ?")
         params.append(kind)
@@ -304,24 +432,37 @@ def list_memories(
     }
 
 
-def forget_memory(memory_id: str, db_path: Path | None = None) -> bool:
+def forget_memory(
+    memory_id: str,
+    db_path: Path | None = None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+) -> bool:
     """Hard-delete one memory. Returns False when it never existed."""
+    tenant_id = _clean_tenant_id(tenant_id)
     with get_connection(db_path) as conn:
         cursor = conn.execute(
-            "DELETE FROM learned_memories WHERE memory_id = ?", (memory_id,)
+            "DELETE FROM learned_memories WHERE memory_id = ? AND tenant_id = ?",
+            (memory_id, tenant_id),
         )
         return cursor.rowcount > 0
 
 
-def mark_memories_used(memory_ids: list[str], db_path: Path | None = None) -> None:
+def mark_memories_used(
+    memory_ids: list[str],
+    db_path: Path | None = None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+) -> None:
     if not memory_ids:
         return
+    tenant_id = _clean_tenant_id(tenant_id)
     now = _now()
     with get_connection(db_path) as conn:
         conn.executemany(
             "UPDATE learned_memories SET use_count = use_count + 1, last_used_at = ? "
-            "WHERE memory_id = ?",
-            [(now, memory_id) for memory_id in memory_ids],
+            "WHERE memory_id = ? AND tenant_id = ?",
+            [(now, memory_id, tenant_id) for memory_id in memory_ids],
         )
 
 
@@ -331,6 +472,9 @@ def record_feedback(
     answer: str | None = None,
     correction: str | None = None,
     db_path: Path | None = None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+    user_id: str | None = None,
 ) -> dict:
     """Log feedback and learn from it.
 
@@ -349,6 +493,8 @@ def record_feedback(
         raise ValueError("question must not be empty")
     answer = (answer or "").strip() or None
     correction = (correction or "").strip() or None
+    tenant_id = _clean_tenant_id(tenant_id)
+    user_id = _clean_user_id(user_id)
 
     memory_id = None
     if correction:
@@ -358,6 +504,8 @@ def record_feedback(
             kind="correction",
             source="feedback",
             db_path=db_path,
+            tenant_id=tenant_id,
+            user_id=user_id,
         )
         memory_id = memory["memory_id"]
     elif rating > 0 and answer and len(answer) >= 20:
@@ -367,6 +515,8 @@ def record_feedback(
             kind="qa",
             source="feedback",
             db_path=db_path,
+            tenant_id=tenant_id,
+            user_id=user_id,
         )
         memory_id = memory["memory_id"]
 
@@ -374,35 +524,63 @@ def record_feedback(
     with get_connection(db_path) as conn:
         conn.execute(
             """INSERT INTO answer_feedback
-               (feedback_id, question, answer, rating, correction, memory_id, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?)""",
-            (feedback_id, question, answer, rating, correction, memory_id, _now()),
+               (feedback_id, question, answer, rating, correction, memory_id,
+                created_at, tenant_id, user_id)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                feedback_id,
+                question,
+                answer,
+                rating,
+                correction,
+                memory_id,
+                _now(),
+                tenant_id,
+                user_id,
+            ),
         )
     return {"feedback_id": feedback_id, "memory_id": memory_id, "learned": memory_id is not None}
 
 
-def memory_stats(db_path: Path | None = None) -> dict:
+def memory_stats(
+    db_path: Path | None = None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+) -> dict:
+    """Counts inside one tenant (never another tenant's rows)."""
+    tenant_id = _clean_tenant_id(tenant_id)
     with get_connection(db_path) as conn:
         total = conn.execute(
-            "SELECT COUNT(*) FROM learned_memories WHERE status = 'active'"
+            "SELECT COUNT(*) FROM learned_memories "
+            "WHERE status = 'active' AND tenant_id = ?",
+            (tenant_id,),
         ).fetchone()[0]
         by_kind = {
             row["kind"]: row["n"]
             for row in conn.execute(
                 "SELECT kind, COUNT(*) AS n FROM learned_memories "
-                "WHERE status = 'active' GROUP BY kind ORDER BY n DESC"
+                "WHERE status = 'active' AND tenant_id = ? "
+                "GROUP BY kind ORDER BY n DESC",
+                (tenant_id,),
             )
         }
         by_branch = {
             (row["branch"] or "unassigned"): row["n"]
             for row in conn.execute(
                 "SELECT branch, COUNT(*) AS n FROM learned_memories "
-                "WHERE status = 'active' GROUP BY branch ORDER BY n DESC"
+                "WHERE status = 'active' AND tenant_id = ? "
+                "GROUP BY branch ORDER BY n DESC",
+                (tenant_id,),
             )
         }
-        feedback = conn.execute("SELECT COUNT(*) FROM answer_feedback").fetchone()[0]
+        feedback = conn.execute(
+            "SELECT COUNT(*) FROM answer_feedback WHERE tenant_id = ?",
+            (tenant_id,),
+        ).fetchone()[0]
         used = conn.execute(
-            "SELECT COALESCE(SUM(use_count), 0) FROM learned_memories"
+            "SELECT COALESCE(SUM(use_count), 0) FROM learned_memories "
+            "WHERE tenant_id = ?",
+            (tenant_id,),
         ).fetchone()[0]
     return {
         "total_memories": total,
