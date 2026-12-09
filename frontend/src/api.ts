@@ -5,6 +5,7 @@ import type {
   EvaluateRunResponse,
   EvaluationResponse,
   ExtractiveResponse,
+  FeedbackListResponse,
   HealthResponse,
   IngestResponse,
   LearnedMemory,
@@ -304,6 +305,19 @@ export const api = {
     ),
 
   learningStats: (s: SanadSettings) => request<LearningStats>(s, '/learning/stats'),
+
+  feedback: (
+    s: SanadSettings,
+    args: { question: string; answer?: string; rating: number; correction?: string },
+  ) =>
+    request<{ feedback_id: string; memory_id?: string | null; learned: boolean }>(
+      s,
+      '/feedback',
+      { method: 'POST', body: JSON.stringify(args) },
+    ),
+
+  recentFeedback: (s: SanadSettings, limit = 50) =>
+    request<FeedbackListResponse>(s, `/feedback?limit=${limit}`),
 };
 
 export function formatApiError(e: unknown): string {

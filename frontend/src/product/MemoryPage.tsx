@@ -2,7 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, formatApiError, type SanadSettings } from '../api';
 import type { Copy, Lang } from '../i18n';
 import { branchLabel, formatNumber, memoryKindLabel } from '../i18n';
-import type { LearnedMemory, LearningStats } from '../types';
+import type {
+  FeedbackEntry,
+  FeedbackListResponse,
+  LearnedMemory,
+  LearningStats,
+  MemoryListResponse,
+} from '../types';
 import { SearchIcon, SparkIcon } from './Icons';
 import { BranchBadge } from './ui';
 
@@ -50,6 +56,10 @@ export default function MemoryPage({ settings, lang, copy }: MemoryPageProps) {
 
   // Two-step delete: the id awaiting confirmation (no browser confirm()).
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [correctionFor, setCorrectionFor] = useState<string | null>(null);
+  const [correction, setCorrection] = useState('');
+  const [feedbackNotice, setFeedbackNotice] = useState('');
+  const [feedbackItems, setFeedbackItems] = useState<FeedbackEntry[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const refreshStats = useCallback(async () => {
@@ -63,6 +73,21 @@ export default function MemoryPage({ settings, lang, copy }: MemoryPageProps) {
   useEffect(() => {
     refreshStats();
   }, [refreshStats, refreshKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .recentFeedback(settings, 30)
+      .then((response) => {
+        if (!cancelled) setFeedbackItems(response.items);
+      })
+      .catch(() => {
+        if (!cancelled) setFeedbackItems([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [settings, refreshKey]);
 
   // Debounced, cancellable list fetch: a fast-typed query must not let an
   // older response overwrite a newer one.
@@ -389,6 +414,43 @@ export default function MemoryPage({ settings, lang, copy }: MemoryPageProps) {
           )}
         </section>
       </div>
+
+      <section className="card memory-review">
+        <h2>{lang === 'ar' ? 'مراجعة التقييمات' : 'Feedback review'}</h2>
+        <p className="desc">
+          {lang === 'ar'
+            ? 'آخر التقييمات والتصحيحات الواردة من الطلبة والمدرسين. التصحيح يدخل الذاكرة فورًا.'
+            : 'Latest ratings and corrections. A correction enters memory immediately.'}
+        </p>
+        {feedbackItems.length === 0 ? (
+          <p className="desc">{lang === 'ar' ? 'لا توجد تقييمات بعد.' : 'No feedback yet.'}</p>
+        ) : (
+          <table className="memory-review__table">
+            <thead>
+              <tr>
+                <th>{lang === 'ar' ? 'التقييم' : 'Rating'}</th>
+                <th>{lang === 'ar' ? 'السؤال' : 'Question'}</th>
+                <th>{lang === 'ar' ? 'النتيجة' : 'Outcome'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {feedbackItems.map((entry) => (
+                <tr key={entry.feedback_id}>
+                  <td>{entry.rating > 0 ? '👍' : entry.rating < 0 ? '👎' : '•'}</td>
+                  <td>{entry.question}</td>
+                  <td>
+                    {entry.memory_id ? (
+                      <span className="mono" dir="ltr">{entry.memory_id}</span>
+                    ) : (
+                      entry.correction || '—'
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
     </div>
   );
 }

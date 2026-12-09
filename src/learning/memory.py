@@ -542,6 +542,24 @@ def record_feedback(
     return {"feedback_id": feedback_id, "memory_id": memory_id, "learned": memory_id is not None}
 
 
+def list_feedback(
+    limit: int = 50,
+    db_path: Path | None = None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+) -> list[dict]:
+    """Recent feedback rows inside one tenant (never another tenant's)."""
+    tenant_id = _clean_tenant_id(tenant_id)
+    limit = max(1, min(int(limit), 500))
+    with get_connection(db_path) as conn:
+        rows = conn.execute(
+            "SELECT * FROM answer_feedback WHERE tenant_id = ? "
+            "ORDER BY created_at DESC LIMIT ?",
+            (tenant_id, limit),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
 def memory_stats(
     db_path: Path | None = None,
     *,

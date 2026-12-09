@@ -16,6 +16,7 @@ from src.learning.memory import (
     MEMORY_KINDS,
     forget_memory,
     get_memory,
+    list_feedback,
     list_memories,
     memory_stats,
     record_feedback,
@@ -307,6 +308,22 @@ def feedback(
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.get("/feedback")
+def recent_feedback(
+    api_key: str = Depends(verify_api_key),
+    x_tenant_id: str | None = Header(default=None, alias="X-Tenant-Id"),
+    x_user_id: str | None = Header(default=None, alias="X-User-Id"),
+    limit: int = Query(default=50, ge=1, le=500),
+):
+    """Recent feedback inside the caller's tenant, newest first.
+
+    Feeds the review table in the memory page: a teacher can see ratings and
+    corrections without querying the database directly.
+    """
+    tenant_id, _ = _scope(None, None, x_tenant_id, x_user_id)
+    return {"items": list_feedback(limit=limit, tenant_id=tenant_id)}
 
 
 @router.post("/recall")

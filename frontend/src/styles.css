@@ -2764,3 +2764,48 @@ pre.json {
     position: static;
   }
 }
+
+.memory-rate {
+  margin-inline-end: 8px;
+  font-size: 0.9rem;
+}
+
+.memory-correction {
+  display: flex;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+
+.memory-correction input {
+  flex: 1;
+}
+
+.memory-correction .button {
+  min-height: 38px;
+  padding: 6px 14px;
+}
+
+.memory-review {
+  margin-block-start: 22px;
+}
+
+.memory-review__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+}
+
+.memory-review__table th,
+.memory-review__table td {
+  padding: 8px 10px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.memory-review__table th {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
