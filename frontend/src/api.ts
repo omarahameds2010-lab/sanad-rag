@@ -304,6 +304,16 @@ export const api = {
     ),
 
   learningStats: (s: SanadSettings) => request<LearningStats>(s, '/learning/stats'),
+
+  feedback: (
+    s: SanadSettings,
+    args: { question: string; answer?: string; rating: number; correction?: string },
+  ) =>
+    request<{ feedback_id: string; memory_id?: string | null; learned: boolean }>(
+      s,
+      '/feedback',
+      { method: 'POST', body: JSON.stringify(args) },
+    ),
 };
 
 export function formatApiError(e: unknown): string {

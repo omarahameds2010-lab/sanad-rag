@@ -50,6 +50,9 @@ export default function MemoryPage({ settings, lang, copy }: MemoryPageProps) {
 
   // Two-step delete: the id awaiting confirmation (no browser confirm()).
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [correctionFor, setCorrectionFor] = useState<string | null>(null);
+  const [correction, setCorrection] = useState('');
+  const [feedbackNotice, setFeedbackNotice] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
 
   const refreshStats = useCallback(async () => {
@@ -122,6 +125,27 @@ export default function MemoryPage({ settings, lang, copy }: MemoryPageProps) {
       setFormError(formatApiError(requestError));
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function sendFeedback(memory: LearnedMemory, rating: number, correctionText?: string) {
+    try {
+      const result = await api.feedback(settings, {
+        question: memory.question ?? memory.content,
+        answer: memory.content,
+        rating,
+        correction: correctionText?.trim() || undefined,
+      });
+      setFeedbackNotice(
+        result.learned
+          ? lang === 'ar' ? 'تم التقييم وتعلّم سند منه.' : 'Rated; SANAD learned from it.'
+          : lang === 'ar' ? 'تم إرسال التقييم.' : 'Feedback sent.',
+      );
+      setCorrectionFor(null);
+      setCorrection('');
+      setRefreshKey((n) => n + 1);
+    } catch (requestError) {
+      setError(formatApiError(requestError));
     }
   }
 
@@ -298,6 +322,8 @@ export default function MemoryPage({ settings, lang, copy }: MemoryPageProps) {
             </div>
           </div>
 
+          {feedbackNotice && <div className="notice">{feedbackNotice}</div>}
+
           {error && (
             <div className="error" role="alert">
               {error}
@@ -323,6 +349,12 @@ export default function MemoryPage({ settings, lang, copy }: MemoryPageProps) {
                     {memory.memory_id}
                   </span>
                   <span className="memory-card__actions">
+                    <button type="button" className="text-button memory-rate" onClick={() => sendFeedback(memory, 1)} title={lang === 'ar' ? 'أفادتني' : 'Helpful'}>
+                      👍
+                    </button>
+                    <button type="button" className="text-button memory-rate" onClick={() => setCorrectionFor(correctionFor === memory.memory_id ? null : memory.memory_id)} title={lang === 'ar' ? 'غير صحيحة' : 'Not correct'}>
+                      👎
+                    </button>
                     {confirmingId === memory.memory_id ? (
                       <button
                         type="button"
@@ -359,6 +391,24 @@ export default function MemoryPage({ settings, lang, copy }: MemoryPageProps) {
                     </span>
                   ))}
                 </div>
+                {correctionFor === memory.memory_id && (
+                  <div className="memory-correction">
+                    <input
+                      type="text"
+                      value={correction}
+                      onChange={(event) => setCorrection(event.target.value)}
+                      placeholder={lang === 'ar' ? 'اكتب التصحيح وسيتعلمه سند…' : 'Write the correction; SANAD will learn it…'}
+                    />
+                    <button
+                      type="button"
+                      className="button button--accent"
+                      disabled={!correction.trim()}
+                      onClick={() => sendFeedback(memory, -1, correction)}
+                    >
+                      {lang === 'ar' ? 'أرسل' : 'Send'}
+                    </button>
+                  </div>
+                )}
               </article>
             ))}
           </div>
