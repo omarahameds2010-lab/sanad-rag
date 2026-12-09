@@ -202,11 +202,13 @@ class EvaluateRunResponse(BaseModel):
 # Security: Input validation middleware
 # ---------------------------------------------------------------------------
 
+from src.api.chat_runtime import router as chat_runtime_router
 from src.api.evaluation_runtime import router as evaluation_runtime_router
 from src.api.learning_runtime import router as learning_runtime_router
 
 app.include_router(evaluation_runtime_router)
 app.include_router(learning_runtime_router)
+app.include_router(chat_runtime_router)
 
 @app.middleware("http")
 async def validate_input_middleware(request: Request, call_next):

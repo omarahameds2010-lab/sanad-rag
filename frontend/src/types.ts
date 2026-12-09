@@ -132,3 +132,17 @@ export interface LearningStats {
   feedback_entries: number;
   total_recalls: number;
 }
+
+export interface FeedbackEntry {
+  feedback_id: string;
+  question: string;
+  answer?: string | null;
+  rating: number;
+  correction?: string | null;
+  memory_id?: string | null;
+  created_at: string;
+}
+
+export interface FeedbackListResponse {
+  items: FeedbackEntry[];
+}

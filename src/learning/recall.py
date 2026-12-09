@@ -27,7 +27,7 @@ import math
 import re
 
 from src.ingestion.normalize import normalize_for_retrieval
-from src.learning.memory import list_memories, mark_memories_used
+from src.learning.memory import DEFAULT_TENANT_ID, list_memories, mark_memories_used
 
 # Common Arabic function words. Removing them stops "ما هو ..." from
 # matching every memory that happens to contain "ما" or "هو".
@@ -268,6 +268,50 @@ def _weighted_score(
     return coverage
 
 
+def memory_visible_to(memory: dict, user_id: str | None) -> bool:
+    """Read rule inside one tenant.
+
+    A caller with no user id sees the whole tenant (legacy/dev behavior).
+    A caller with one sees their own private memories, tenant-scoped and
+    shared memories, and rows written before user scoping existed
+    (``user_id IS NULL``). Another user's private memory is never visible.
+    """
+    if not user_id:
+        return True
+    if memory.get("scope") in ("tenant", "shared"):
+        return True
+    owner = memory.get("user_id")
+    return owner is None or owner == user_id
+
+
+def style_rank(memories: list[dict], user_role: str | None) -> list[dict]:
+    """Applicable style rules: role-specific first, global as the fallback.
+
+    The role is stored as a tag (``role:student`` / ``role:teacher``) so no
+    schema change is needed. A rule tagged for another role is not
+    applicable at all; an untagged rule applies to everyone.
+    """
+
+    def roles_of(memory: dict) -> set[str]:
+        return {
+            tag.split(":", 1)[1]
+            for tag in (memory.get("tags") or [])
+            if tag.startswith("role:") and ":" in tag
+        }
+
+    applicable = [
+        memory
+        for memory in memories
+        if not roles_of(memory) or (user_role is not None and user_role in roles_of(memory))
+    ]
+
+    def key(memory: dict) -> tuple:
+        role_specific = bool(user_role and f"role:{user_role}" in (memory.get("tags") or []))
+        return (0 if role_specific else 1, memory.get("created_at") or "")
+
+    return sorted(applicable, key=key)
+
+
 def recall_memories(
     question: str,
     top_k: int = 3,
@@ -275,18 +319,28 @@ def recall_memories(
     branch: str | None = None,
     mark_used: bool = False,
     db_path=None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+    user_id: str | None = None,
+    user_role: str | None = None,
 ) -> list[dict]:
     """Return the learned memories most relevant to ``question``.
 
-    An empty list is the normal answer when nothing was taught or nothing
-    matches strongly enough; callers must treat learning as an optional
-    layer, never as a reason to fail a query.
+    Always tenant-scoped (the hard isolation boundary); inside the tenant it
+    applies ``memory_visible_to`` so a student never reads a classmate's
+    private memory. An empty list is the normal answer when nothing was
+    taught or nothing matches strongly enough; callers must treat learning
+    as an optional layer, never as a reason to fail a query.
     """
     if not (question or "").strip():
         return []
 
-    listing = list_memories(branch=branch, status="active", limit=5000, db_path=db_path)
-    memories = listing["items"]
+    listing = list_memories(
+        branch=branch, status="active", limit=5000, db_path=db_path, tenant_id=tenant_id
+    )
+    memories = [m for m in listing["items"] if memory_visible_to(m, user_id)]
+    if branch == "style":
+        memories = style_rank(memories, user_role)
     if not memories:
         return []
 
@@ -313,7 +367,11 @@ def recall_memories(
     recalled = scored[: max(1, int(top_k))]
     if mark_used and recalled:
         try:
-            mark_memories_used([m["memory_id"] for m in recalled], db_path=db_path)
+            mark_memories_used(
+                [m["memory_id"] for m in recalled],
+                db_path=db_path,
+                tenant_id=tenant_id,
+            )
         except Exception:
             # Usage counters are observability, not correctness: a locked DB
             # must never turn a successful recall into a failed query.
