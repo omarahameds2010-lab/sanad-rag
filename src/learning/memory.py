@@ -5,13 +5,16 @@ stable, so raw SQL is more transparent than an ORM, and the connection is
 self-initializing so scripts/tests never depend on the API having started
 first.
 
-Two tables:
+Three tables:
 - ``learned_memories``: what SANAD has been taught (facts, Q&A, corrections,
   rules, definitions), with provenance, branch, tags and usage counters.
 - ``answer_feedback``: the raw feedback log. A correction is also promoted
   into ``learned_memories`` so the next answer can use it; the log keeps the
   original question/answer pair for audit even if the memory is later
   deleted.
+- ``memory_embeddings``: optional float32 vectors per (memory, model), used
+  by semantic recall. Keyed by memory_id and always joined back to
+  ``learned_memories`` so a tenant can never read another tenant's vectors.
 
 Deduplication is by fingerprint (normalized question + content), so teaching
 the same thing twice (e.g. re-running the teaching script) is idempotent.
@@ -26,6 +29,7 @@ import hashlib
 import json
 import sqlite3
 import uuid
+from array import array
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -84,6 +88,17 @@ CREATE TABLE IF NOT EXISTS answer_feedback (
     tenant_id TEXT NOT NULL DEFAULT 'default',
     user_id TEXT
 );
+
+CREATE TABLE IF NOT EXISTS memory_embeddings (
+    memory_id TEXT NOT NULL,
+    model TEXT NOT NULL,
+    dims INTEGER NOT NULL,
+    vector BLOB NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (memory_id, model)
+);
+CREATE INDEX IF NOT EXISTS idx_memory_embeddings_model
+    ON memory_embeddings(model);
 """
 
 # Columns added after the first release. Old databases are upgraded in place
@@ -438,14 +453,144 @@ def forget_memory(
     *,
     tenant_id: str = DEFAULT_TENANT_ID,
 ) -> bool:
-    """Hard-delete one memory. Returns False when it never existed."""
+    """Hard-delete one memory and its embeddings. Returns False when it never existed."""
     tenant_id = _clean_tenant_id(tenant_id)
     with get_connection(db_path) as conn:
         cursor = conn.execute(
             "DELETE FROM learned_memories WHERE memory_id = ? AND tenant_id = ?",
             (memory_id, tenant_id),
         )
+        if cursor.rowcount > 0:
+            # memory_id is globally unique, so this cannot touch another
+            # tenant's vectors; it only runs after a successful scoped delete.
+            conn.execute(
+                "DELETE FROM memory_embeddings WHERE memory_id = ?", (memory_id,)
+            )
         return cursor.rowcount > 0
+
+
+# ---------------------------------------------------------------------------
+# Optional memory embeddings (semantic recall)
+# ---------------------------------------------------------------------------
+# Vectors live in their own table so the learned-memory schema (and every old
+# database) stays untouched: the table is created on demand by SCHEMA.
+# They are float32 bytes in the machine's native order, written and read by
+# the same process type, which is enough for a local SQLite file.
+
+
+def _vector_to_blob(vector: list[float]) -> bytes:
+    return array("f", (float(value) for value in vector)).tobytes()
+
+
+def _blob_to_vector(blob: bytes) -> list[float]:
+    values = array("f")
+    values.frombytes(blob)
+    return [float(value) for value in values]
+
+
+def upsert_memory_embedding(
+    memory_id: str,
+    model: str,
+    vector: list[float],
+    db_path: Path | None = None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+) -> bool:
+    """Store (or replace) one embedding for a memory visible to the tenant.
+
+    Returns False when the memory does not exist in that tenant: a caller can
+    never attach a vector to somebody else's memory id. ``model`` is the
+    embedding model name, part of the key so two models can coexist.
+    """
+    tenant_id = _clean_tenant_id(tenant_id)
+    model = (model or "").strip()
+    if not model:
+        raise ValueError("embedding model name must not be empty")
+    values = [float(value) for value in vector]
+    if not values:
+        raise ValueError("embedding vector must not be empty")
+
+    with get_connection(db_path) as conn:
+        visible = conn.execute(
+            "SELECT 1 FROM learned_memories WHERE memory_id = ? AND tenant_id = ?",
+            (memory_id, tenant_id),
+        ).fetchone()
+        if visible is None:
+            return False
+        conn.execute(
+            """INSERT INTO memory_embeddings
+               (memory_id, model, dims, vector, updated_at)
+               VALUES (?, ?, ?, ?, ?)
+               ON CONFLICT(memory_id, model) DO UPDATE SET
+                   dims = excluded.dims,
+                   vector = excluded.vector,
+                   updated_at = excluded.updated_at""",
+            (memory_id, model, len(values), _vector_to_blob(values), _now()),
+        )
+        return True
+
+
+def get_memory_embeddings(
+    model: str,
+    memory_ids: list[str] | None = None,
+    db_path: Path | None = None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+) -> dict[str, list[float]]:
+    """Read embeddings for one model, restricted to a tenant's memories.
+
+    The JOIN on ``learned_memories.tenant_id`` is the isolation boundary: a
+    memory id from another tenant returns nothing even if its vector exists.
+    ``memory_ids=None`` reads every embedding of that model in the tenant;
+    an explicit empty list reads nothing.
+    """
+    tenant_id = _clean_tenant_id(tenant_id)
+    clauses = ["e.model = ?", "m.tenant_id = ?"]
+    params: list = [model, tenant_id]
+    if memory_ids is not None:
+        ids = [str(memory_id) for memory_id in memory_ids]
+        if not ids:
+            return {}
+        placeholders = ", ".join("?" for _ in ids)
+        clauses.append(f"m.memory_id IN ({placeholders})")
+        params.extend(ids)
+    where = " AND ".join(clauses)
+    with get_connection(db_path) as conn:
+        rows = conn.execute(
+            "SELECT e.memory_id, e.vector FROM memory_embeddings e "
+            "JOIN learned_memories m ON m.memory_id = e.memory_id "
+            f"WHERE {where}",
+            params,
+        ).fetchall()
+    return {row["memory_id"]: _blob_to_vector(row["vector"]) for row in rows}
+
+
+def delete_memory_embeddings(
+    memory_id: str,
+    model: str | None = None,
+    db_path: Path | None = None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+) -> int:
+    """Delete a memory's embeddings (all models, or one) inside a tenant.
+
+    Only rows whose memory is visible to the tenant are deleted; returns the
+    number of deleted vectors.
+    """
+    tenant_id = _clean_tenant_id(tenant_id)
+    sql = (
+        "DELETE FROM memory_embeddings WHERE memory_id = ? "
+        "AND memory_id IN ("
+        "SELECT memory_id FROM learned_memories WHERE memory_id = ? AND tenant_id = ?"
+        ")"
+    )
+    params: list = [memory_id, memory_id, tenant_id]
+    if model is not None:
+        sql += " AND model = ?"
+        params.append(model)
+    with get_connection(db_path) as conn:
+        cursor = conn.execute(sql, params)
+        return cursor.rowcount
 
 
 def mark_memories_used(
