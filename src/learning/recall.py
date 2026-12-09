@@ -1,12 +1,17 @@
 """Arabic-aware recall: match a question to learned memories.
 
-Why lexical matching instead of a second vector index:
+Why lexical matching as the always-available arm:
 - memories are short and corrected by humans, so exact word overlap is
   already a strong signal;
 - it is deterministic and testable, needs no model load, and works on the
   same machine where the embedding model may not be available;
 - the embedding index stays reserved for the document corpus, so learning
   cannot silently corrupt retrieval evaluation.
+
+An optional semantic arm can be enabled by passing an ``EmbeddingModel``;
+it only uses embeddings that were explicitly backfilled for that model and
+silently falls back to lexical matching on any failure. The lexical arm is
+never removed.
 
 Matching steps (all documented because they are the actual algorithm):
 1. normalize with the same function used for document retrieval
@@ -25,9 +30,18 @@ the guards.
 
 import math
 import re
+from typing import TYPE_CHECKING
 
 from src.ingestion.normalize import normalize_for_retrieval
-from src.learning.memory import DEFAULT_TENANT_ID, list_memories, mark_memories_used
+from src.learning.memory import (
+    DEFAULT_TENANT_ID,
+    get_memory_embeddings,
+    list_memories,
+    mark_memories_used,
+)
+
+if TYPE_CHECKING:
+    from src.embeddings.base import EmbeddingModel
 
 # Common Arabic function words. Removing them stops "ما هو ..." from
 # matching every memory that happens to contain "ما" or "هو".
@@ -312,6 +326,51 @@ def style_rank(memories: list[dict], user_role: str | None) -> list[dict]:
     return sorted(applicable, key=key)
 
 
+def _cosine_scores(
+    query_vector: list[float],
+    memory_vectors: dict[str, list[float]],
+) -> dict[str, float]:
+    """Cosine similarity of one query against each memory vector.
+
+    Uses NumPy when it is installed (it is a Qdrant dependency in practice)
+    and plain Python otherwise, so semantic recall never becomes a hard
+    dependency. Vectors whose dimension differs from the query's are skipped:
+    they were written by another model/size and a dot product across them
+    would be meaningless rather than merely inaccurate.
+    """
+    query = [float(value) for value in query_vector]
+    query_norm = math.sqrt(sum(value * value for value in query))
+    if not query_norm:
+        return {}
+
+    scores: dict[str, float] = {}
+    try:
+        import numpy as np
+    except Exception:  # NumPy is optional acceleration, not a requirement.
+        np = None
+
+    if np is not None:
+        query_array = np.asarray(query, dtype="float32")
+        for memory_id, vector in memory_vectors.items():
+            array = np.asarray(vector, dtype="float32")
+            if array.shape != query_array.shape:
+                continue
+            denominator = query_norm * float(np.linalg.norm(array))
+            if denominator:
+                scores[memory_id] = float(np.dot(query_array, array) / denominator)
+        return scores
+
+    for memory_id, vector in memory_vectors.items():
+        if len(vector) != len(query):
+            continue
+        values = [float(value) for value in vector]
+        norm = math.sqrt(sum(value * value for value in values))
+        if not norm:
+            continue
+        scores[memory_id] = sum(a * b for a, b in zip(query, values)) / (query_norm * norm)
+    return scores
+
+
 def recall_memories(
     question: str,
     top_k: int = 3,
@@ -323,6 +382,8 @@ def recall_memories(
     tenant_id: str = DEFAULT_TENANT_ID,
     user_id: str | None = None,
     user_role: str | None = None,
+    embedding_model: "EmbeddingModel | None" = None,
+    semantic_weight: float = 0.5,
 ) -> list[dict]:
     """Return the learned memories most relevant to ``question``.
 
@@ -331,6 +392,12 @@ def recall_memories(
     private memory. An empty list is the normal answer when nothing was
     taught or nothing matches strongly enough; callers must treat learning
     as an optional layer, never as a reason to fail a query.
+
+    ``embedding_model`` enables the optional semantic arm: the question is
+    embedded once and blended with the lexical score for memories that have a
+    stored vector for that exact model. Any failure (no stored embeddings,
+    no NumPy, dimension mismatch, model exception) quietly keeps the lexical
+    score. ``semantic_weight`` is the semantic share of the blend (0..1).
     """
     if not (question or "").strip():
         return []
@@ -343,6 +410,25 @@ def recall_memories(
         memories = style_rank(memories, user_role)
     if not memories:
         return []
+
+    semantic_scores: dict[str, float] = {}
+    weight = min(max(float(semantic_weight), 0.0), 1.0)
+    if embedding_model is not None and weight > 0:
+        try:
+            stored = get_memory_embeddings(
+                embedding_model.name,
+                [memory["memory_id"] for memory in memories],
+                db_path=db_path,
+                tenant_id=tenant_id,
+            )
+            if stored:
+                # Embed once, after the cheap check that this model actually
+                # has vectors here: loading/encoding for nothing is the cost
+                # we most want to avoid on the answer path.
+                question_vector = embedding_model.embed_query(question)
+                semantic_scores = _cosine_scores(question_vector, stored)
+        except Exception:  # Learning must never break answering.
+            semantic_scores = {}
 
     idf = _idf_weights(memories)
     # Unseen question tokens are maximally rare: never let them count as a
@@ -360,6 +446,11 @@ def recall_memories(
             score = 0.98
         else:
             score = _weighted_score(question_tokens, memory, idf, default_weight)
+        if semantic_scores:
+            semantic = min(max(semantic_scores.get(memory["memory_id"], 0.0), 0.0), 1.0)
+            # Weighted blend, floored by the lexical score: turning semantics
+            # on can promote a memory, never demote one that already matched.
+            score = max(score, (1.0 - weight) * score + weight * semantic)
         if score >= min_score:
             scored.append({**memory, "score": round(score, 4)})
 

@@ -160,6 +160,7 @@ def answer_question(
             tenant_id=tenant_id,
             user_id=user_id,
             user_role=user_role,
+            embedding_model=embedding_model,
         )
         if use_learned_memory
         else []
@@ -212,13 +213,16 @@ def _learned_context(
     tenant_id: str = "default",
     user_id: str | None = None,
     user_role: str | None = None,
+    embedding_model: EmbeddingModel | None = None,
 ) -> list[dict]:
     """Recall learned memories as LLM context chunks.
 
     Skipped when the caller restricts retrieval to explicit source_ids: the
     user asked for those documents only, and a memory is not one of them.
-    Any failure returns [] on purpose — learning is an additive layer and
-    must never break the answer path.
+    ``embedding_model`` enables semantic recall for memories that were
+    backfilled for that model; recall falls back to lexical matching when the
+    model is None or anything goes wrong. Any failure returns [] on purpose —
+    learning is an additive layer and must never break the answer path.
     """
     if source_ids:
         return []
@@ -232,6 +236,7 @@ def _learned_context(
             tenant_id=tenant_id,
             user_id=user_id,
             user_role=user_role,
+            embedding_model=embedding_model,
         )
     except Exception:
         return []
@@ -311,6 +316,7 @@ def recall_learned_passages(
     tenant_id: str = "default",
     user_id: str | None = None,
     user_role: str | None = None,
+    embedding_model: EmbeddingModel | None = None,
 ) -> list[dict]:
     """Learned memories formatted as extractive passages (no LLM).
 
@@ -326,6 +332,7 @@ def recall_learned_passages(
         tenant_id=tenant_id,
         user_id=user_id,
         user_role=user_role,
+        embedding_model=embedding_model,
     )
     return [
         {

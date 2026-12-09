@@ -382,6 +382,7 @@ def query_extractive(
             top_k=3,
             branch=request.branch,
             source_ids=request.source_ids,
+            embedding_model=embedding_model,
         )
         if request.use_learned_memory
         else []
