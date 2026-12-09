@@ -70,8 +70,46 @@ does not match a memory about Cairo just because both say "capital".
 **Known limit:** this is not root-based morphology. Words sharing
 consonants can over-match (`Ø§Ù„ÙØ§Ø¹Ù„` and `Ø§Ù„ÙØ¹Ù„` both reduce to `ÙØ¹Ù„`).
 `min_score`, the branch filter and the trigger-question field are the
-guards. A semantic recall arm can be added later without changing the
-store.
+guards. See *Semantic recall (optional)* below for the embedding arm.
+
+### Semantic recall (optional)
+
+Lexical recall always runs and stays the fallback. When an `EmbeddingModel`
+is passed to `recall_memories(..., embedding_model=model)`, SANAD also
+embeds the question once and compares it with the memories that have a
+stored vector for that exact model name:
+
+- vectors live in `memory_embeddings` (`memory_id`, `model`, `dims`,
+  float32 `vector` BLOB, `updated_at`), keyed by `(memory_id, model)` and
+  always joined back to `learned_memories`, so a tenant can never read
+  another tenant's vectors; forgetting a memory deletes its vectors;
+- the semantic score is a cosine similarity computed over the same
+  tenant/branch-filtered candidates (capped at 5000) as the lexical arm;
+- fusion is `max(lexical, (1 - semantic_weight) * lexical + semantic_weight
+  * semantic)` with `semantic_weight` defaulting to 0.5, then the usual
+  `min_score` filter. At the default weight a semantic-only match
+  contributes half its cosine: raise `semantic_weight` (or lower
+  `min_score`) when pure-semantic matches should pass. Enabling semantics
+  can only promote a memory, never demote one that already matched.
+
+Vectors are **not** created automatically. Run the backfill after teaching
+new memories (and after changing the embedding model):
+
+```
+.venv/Scripts/python scripts/backfill_memory_embeddings.py --dry-run
+.venv/Scripts/python scripts/backfill_memory_embeddings.py
+.venv/Scripts/python scripts/backfill_memory_embeddings.py --batch-size 64 --limit 500
+```
+
+The backfill is idempotent and resumable: it skips memories that already
+have a current vector for the same model and dimensions.
+
+**Limits:** vectors are stored per model name, so changing the embedding
+model requires re-running the backfill (old rows are ignored, never
+reused); vectors of a different dimension are skipped; NumPy is used when
+available and plain Python otherwise; and any failure in the semantic arm
+(no stored embeddings, model error, missing dependency) silently falls
+back to lexical recall. Learning must never break answering.
 
 ## Integration points
 
