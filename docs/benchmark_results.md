@@ -46,3 +46,38 @@ EMBEDDING_MODEL=bge-m3 QDRANT_URL=http://localhost:6333 \
 ```
 
 The 23-source row used the manifest at commit `1588f34`; that corpus is a subset of the current 39-source manifest, and the `run_id` remains the canonical trace. Run 2 is kept as the pre-heritage baseline; Run 3 is the current release row.
+
+## Run 4 - 61-question golden set: precision experiments (2026-12-10)
+
+Same 61 questions (`data/golden_dataset/sanad_library_golden.json`), same 71,124-point `sanad_chunks_arabic_1024` collection (Docker Qdrant), `BAAI/bge-m3`, Arabic chunker, retrieval-only, top-k=5, no query expansion. The recorded baseline (Precision@5 0.1902, Recall@5 0.8689) is reproduced exactly by `repro-baseline`. The reranker row uses the locally cached `BAAI/bge-reranker-base` (no model download); every row ran with `HF_HUB_OFFLINE=1`.
+
+| Timestamp | Config | Chunker | Reranker | Embedding | LLM | N | Precision@k | Recall@k | p50 latency (s) | p95 latency (s) | Dev-only? | run_id |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-10T21:00:25.519234+00:00 | repro-baseline | arabic | none | BAAI/bge-m3 | none (retrieval-only) | 61 | 0.1902 | 0.8689 | 0.2414 | 0.3574 | False | 0ffa6fff-11f3-4cea-bb92-543ad3fa2ce0 |
+| 2026-12-10T21:01:30.384214+00:00 | rerank-bge-reranker-base | arabic | BAAI/bge-reranker-base | BAAI/bge-m3 | none (retrieval-only) | 61 | 0.1639 | 0.7705 | 0.3138 | 0.3994 | False | 528007c7-59cb-4d71-9314-51b6b40e2849 |
+| 2026-12-10T21:03:33.501688+00:00 | rrf-1-1-recheck | arabic | none | BAAI/bge-m3 | none (retrieval-only) | 61 | 0.1902 | 0.8689 | 0.2429 | 0.3735 | False | c22c81b5-dd26-4f01-a54c-a6836505b633 |
+| 2026-12-10T21:04:21.902529+00:00 | rrf-sem2-kw1 | arabic | none | BAAI/bge-m3 | none (retrieval-only) | 61 | 0.1443 | 0.6475 | 0.2277 | 0.3181 | False | e07d8e6b-ee5b-4bea-b2cd-8aea211a01af |
+| 2026-12-10T21:05:11.931007+00:00 | rrf-sem1-kw2 | arabic | none | BAAI/bge-m3 | none (retrieval-only) | 61 | 0.1934 | 0.8852 | 0.2182 | 0.3171 | False | 4f9831d1-c55d-4b35-9041-4118d22c9ead |
+| 2026-12-10T21:06:05.086209+00:00 | rrf-sem1-kw3 | arabic | none | BAAI/bge-m3 | none (retrieval-only) | 61 | 0.1934 | 0.8852 | 0.2319 | 0.3003 | False | 2680912a-65c2-4095-82df-6dbd239d5916 |
+
+**Arms and methods (all rows measured, none hand-typed):**
+
+- **Baseline** - equal-weight RRF (semantic rank + BM25 rank, damping k=60), no reranker. Reproduced at 0.1902 / 0.8689; `rrf-1-1-recheck` confirms the weighted-RRF code with default weights (1.0, 1.0) is behavior-identical.
+- **A. Reranking always on** - `CrossEncoderReranker` (`BAAI/bge-reranker-base`) over the top-10 RRF candidates, cut to 5. **Rejected:** Precision@5 fell 0.1902 -> 0.1639 and Recall@5 fell 0.8689 -> 0.7705. On this corpus the cross-encoder demotes chunks that the hybrid ranking had right.
+- **B1. RRF 2:1 semantic:keyword** - `--semantic-weight 2 --keyword-weight 1`. **Rejected:** 0.1443 / 0.6475, far below baseline.
+- **B2. RRF 1:2 semantic:keyword** - `--semantic-weight 1 --keyword-weight 2`. **Adopted:** Precision@5 0.1902 -> 0.1934 and Recall@5 0.8689 -> 0.8852 (recall improved, so the halt rule "recall drops by at most 0.02" is satisfied with room to spare).
+- **B3. RRF 1:3 (exploratory)** - identical metrics to 1:2 (0.1934 / 0.8852); the gain plateaus, so 1:2 is kept as the smallest winning weight.
+
+**Reading:** the golden set labels one relevant chunk for 56 of 61 questions and two for the other 5, so the arithmetic Precision@5 ceiling is (56*0.2 + 5*0.4)/61 = 0.2164; 0.1934 is close to it, which is why the absolute precision gain is small (12% of the remaining headroom). The direction is consistent: BM25 matters more than the semantic half for these exact-term Arabic questions, and down-weighting the semantic ranking (1:2) helps. This is a single 61-question set, so the 0.0032 precision gain should be treated as a small, measured effect rather than a large one.
+
+**Arm C (chunking variants) - deferred, not run.** Golden `relevant_chunk_ids` are `{source_id}::{i}` indices that depend on the exact chunking. The golden file stores no per-ID evidence text (only chunk IDs and reference answers), so a deterministic remap could only be checked by containment against the old chunk text - circular, not an independent relevance re-verification - and re-chunking would mutate the shared 71k-point collection used for every other row. Deferred until the golden IDs are re-derived with evidence spans.
+
+**Reproduce the adopted arm:**
+
+```bash
+EMBEDDING_MODEL=bge-m3 QDRANT_URL=http://localhost:6333 \
+  python scripts/run_evaluation.py \
+  --golden data/golden_dataset/sanad_library_golden.json \
+  --config rrf-sem1-kw2 --retrieval-only --no-ingest \
+  --semantic-weight 1 --keyword-weight 2
+```
