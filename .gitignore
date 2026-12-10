@@ -30,3 +30,6 @@ raw/mega_libraries/*.txt
 
 # Bulk-ingestion runtime state (resume manifest, reject logs) - data, not code.
 data/ingestion/
+
+# Chunking-experiment artifacts (raw runs) - reproducible via scripts/chunking_experiment.py.
+data/experiments/
