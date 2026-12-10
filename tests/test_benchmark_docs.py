@@ -10,12 +10,35 @@ from pathlib import Path
 DOC = Path(__file__).parent.parent / "docs" / "benchmark_results.md"
 
 
-def _table_lines() -> list[str]:
+def _table_blocks() -> list[list[str]]:
     lines = DOC.read_text(encoding="utf-8").splitlines()
+    blocks: list[list[str]] = []
+    current: list[str] = []
+    for line in lines:
+        if line.startswith("|"):
+            current.append(line)
+        elif current:
+            blocks.append(current)
+            current = []
+    if current:
+        blocks.append(current)
+    return blocks
+
+
+def _table_lines() -> list[str]:
+    """Rows of the canonical harness table(s) only.
+
+    Experiment sections (e.g. the chunking arm table in Run 5) carry their own
+    schema on purpose - chunk size, remap outcome, decision - so they are not
+    forced into the 13-column harness schema. Only tables whose header is the
+    canonical ``| Timestamp | ...`` row are checked here.
+    """
     return [
         line
-        for line in lines
-        if line.startswith("|") and set(line) - {"|", "-"} != set()
+        for block in _table_blocks()
+        if block[0].startswith("| Timestamp")
+        for line in block
+        if set(line) - {"|", "-"} != set()
     ]
 
 

@@ -37,6 +37,15 @@ from src.retrieval.vector_store import (
 # so a top-level "from src.evaluation.storage import ..." here would fail
 # depending on import order (ImportError: partially initialized module).
 
+# Default chunk size for ingestion, adopted from the controlled chunking
+# experiment (61-question golden set, isolated Qdrant per arm): the 1000-char
+# arm beat the 800-char arm on Precision@5 (0.2164 vs 0.2131) with Recall@5
+# dropping only 0.0082 (0.9836 -> 0.9754), inside the 0.02 halt tolerance.
+# LEGACY_MAX_CHUNK_CHARS keeps the pre-experiment behavior reachable; it is
+# also the size the golden dataset's stored chunk IDs were labeled at.
+DEFAULT_MAX_CHUNK_CHARS = 1000
+LEGACY_MAX_CHUNK_CHARS = 800
+
 
 def get_chunker(chunker_type: str = "arabic") -> Callable:
     """
@@ -71,6 +80,7 @@ def ingest_document(
     metadata: dict | None = None,
     chunker_type: str = "arabic",
     chunk_dedup_hashes: set[str] | None = None,
+    max_chunk_chars: int = DEFAULT_MAX_CHUNK_CHARS,
 ) -> dict:
     """
     Runs the full ingestion path for one document and returns a summary
@@ -87,6 +97,10 @@ def ingest_document(
             hash is already present is not embedded or upserted (its hash is
             added for the first occurrence). Chunk IDs keep the original
             index so existing golden-dataset IDs never shift.
+        max_chunk_chars: character budget per chunk for the flat chunkers
+            (arabic/baseline/structured). Hierarchical chunking keeps its own
+            parent/child sizes. Defaults to DEFAULT_MAX_CHUNK_CHARS (1000);
+            pass LEGACY_MAX_CHUNK_CHARS (800) for the pre-experiment behavior.
     """
     chunker = get_chunker(chunker_type)
     display_text = clean_for_display(raw_text)
@@ -106,9 +120,19 @@ def ingest_document(
 
     # Use appropriate chunker parameters based on type
     if chunker_type == "baseline":
-        chunks = chunker(display_text, max_chunk_chars=800, overlap_chars=100, metadata=metadata)
+        chunks = chunker(
+            display_text,
+            max_chunk_chars=max_chunk_chars,
+            overlap_chars=100,
+            metadata=metadata,
+        )
     else:
-        chunks = chunker(display_text, max_chunk_chars=800, overlap_sentences=1, metadata=metadata)
+        chunks = chunker(
+            display_text,
+            max_chunk_chars=max_chunk_chars,
+            overlap_sentences=1,
+            metadata=metadata,
+        )
 
     if not chunks:
         return {

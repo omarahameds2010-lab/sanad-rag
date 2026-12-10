@@ -81,3 +81,19 @@ EMBEDDING_MODEL=bge-m3 QDRANT_URL=http://localhost:6333 \
   --config rrf-sem1-kw2 --retrieval-only --no-ingest \
   --semantic-weight 1 --keyword-weight 2
 ```
+
+## Run 5 - controlled chunking experiment (2026-12-10)
+
+Method: same 61-question golden set, `BAAI/bge-m3`, Arabic chunker (1-sentence overlap), retrieval-only, top-k=5, no reranker, no query expansion. Each arm re-ingests only the 13 golden source documents into its own **isolated temporary Qdrant directory** - the shared Docker collection was never touched - and the golden `relevant_chunk_ids` are recomputed per arm from the stored verbatim evidence with `scripts/remap_golden_ids.py`. Halt rule: adopt only if Precision@5 improves and Recall@5 drops at most 0.02 versus the 800-char arm re-measured in the same isolated setup.
+
+Live 71k-point collection baseline for context (not used for the halt rule): Precision@5 0.1902, Recall@5 0.8689, p50 0.234s, p95 0.382s.
+
+| Chunk size | Method | N | Precision@5 | Recall@5 | p50 latency (s) | p95 latency (s) | Remap changed | Remap failed | run_id | Decision |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 500 | arabic chunker 500 chars / 1 overlap sentence, bge-m3, no reranker, no expansion, top_k=5 | - | - | - | - | - | 49 | 1 | - | skipped (remap failed) |
+| 650 | arabic chunker 650 chars / 1 overlap sentence, bge-m3, no reranker, no expansion, top_k=5 | - | - | - | - | - | 41 | 1 | - | skipped (remap failed) |
+| 800 | arabic chunker 800 chars / 1 overlap sentence, bge-m3, no reranker, no expansion, top_k=5 | 61 | 0.2131 | 0.9836 | 0.0269 | 0.0303 | 0 | 0 | 834eaf6c-0a09-4010-ab5d-c52a228e01fa | baseline |
+| 1000 | arabic chunker 1000 chars / 1 overlap sentence, bge-m3, no reranker, no expansion, top_k=5 | 61 | 0.2164 | 0.9754 | 0.0237 | 0.0268 | 38 | 0 | 215c6247-d8b3-4a56-b076-8680b1ca7597 | **adopted** |
+
+**Decision: adopted 1000 chars** (Precision@5 0.2131 -> 0.2164, Recall@5 0.9836 -> 0.9754).
+Note: a single 61-question set; treat small gains as measured effects, not as broad evidence.

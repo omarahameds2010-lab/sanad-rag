@@ -7,7 +7,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pytest
 
 from src.embeddings.base import HashEmbedding
-from src.ingestion.pipeline import ingest_document
+from src.ingestion.pipeline import (
+    DEFAULT_MAX_CHUNK_CHARS,
+    LEGACY_MAX_CHUNK_CHARS,
+    ingest_document,
+)
 from src.retrieval.vector_store import collection_for_chunker, get_client, search
 
 ARABIC_SAMPLE = (
@@ -98,6 +102,37 @@ def test_reingest_shorter_text_replaces_stale_chunks(isolated_qdrant_path):
     )
     assert second["n_chunks"] == 1
     assert _count_source(collection, source_id) == 1
+
+
+def test_chunk_size_defaults_match_the_adopted_experiment_arm():
+    """scripts/chunking_experiment.py adopted 1000 over 800 on the golden set:
+    Precision@5 0.2164 vs 0.2131, Recall@5 0.9754 vs 0.9836 (drop 0.0082).
+    Changing these numbers requires a new recorded experiment."""
+    assert DEFAULT_MAX_CHUNK_CHARS == 1000
+    assert LEGACY_MAX_CHUNK_CHARS == 800
+
+
+def test_ingest_document_honours_max_chunk_chars(isolated_qdrant_path):
+    embedding_model = HashEmbedding(dims=32)
+    long_text = "\n".join([ARABIC_SAMPLE] * 20)
+    small = ingest_document(
+        source_id="chunk-size-small-" + uuid.uuid4().hex,
+        raw_text=long_text,
+        embedding_model=embedding_model,
+        max_chunk_chars=200,
+    )
+    legacy = ingest_document(
+        source_id="chunk-size-legacy-" + uuid.uuid4().hex,
+        raw_text=long_text,
+        embedding_model=embedding_model,
+        max_chunk_chars=LEGACY_MAX_CHUNK_CHARS,
+    )
+    default = ingest_document(
+        source_id="chunk-size-default-" + uuid.uuid4().hex,
+        raw_text=long_text,
+        embedding_model=embedding_model,
+    )
+    assert small["n_chunks"] > legacy["n_chunks"] >= default["n_chunks"]
 
 
 def test_hierarchical_reingest_replaces_children_and_parents(isolated_qdrant_path):

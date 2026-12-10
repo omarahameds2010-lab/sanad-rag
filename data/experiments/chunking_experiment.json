@@ -1,0 +1,72 @@
+{
+  "timestamp": "2026-12-10T21:46:37.030084+00:00",
+  "embedding_model": "BAAI/bge-m3",
+  "top_k": 5,
+  "baseline_size": 800,
+  "recall_tolerance": 0.02,
+  "live_baseline_for_context": {
+    "precision_at_k": 0.1902,
+    "recall_at_k": 0.8689,
+    "p50_latency_seconds": 0.234,
+    "p95_latency_seconds": 0.382
+  },
+  "arms": [
+    {
+      "max_chunk_chars": 500,
+      "remap": {
+        "changed": 49,
+        "ambiguous": 5,
+        "failed": 1
+      },
+      "skipped": "remap failed for at least one question"
+    },
+    {
+      "max_chunk_chars": 650,
+      "remap": {
+        "changed": 41,
+        "ambiguous": 5,
+        "failed": 1
+      },
+      "skipped": "remap failed for at least one question"
+    },
+    {
+      "max_chunk_chars": 800,
+      "remap": {
+        "changed": 0,
+        "ambiguous": 5,
+        "failed": 0
+      },
+      "ingest_seconds": 17.2,
+      "n_chunks": 494,
+      "metrics": {
+        "n_examples": 61,
+        "precision_at_k": 0.2131,
+        "recall_at_k": 0.9836,
+        "p50_latency_seconds": 0.0269,
+        "p95_latency_seconds": 0.0303,
+        "embedding_model": "BAAI/bge-m3",
+        "run_id": "834eaf6c-0a09-4010-ab5d-c52a228e01fa"
+      }
+    },
+    {
+      "max_chunk_chars": 1000,
+      "remap": {
+        "changed": 38,
+        "ambiguous": 6,
+        "failed": 0
+      },
+      "ingest_seconds": 16.9,
+      "n_chunks": 389,
+      "metrics": {
+        "n_examples": 61,
+        "precision_at_k": 0.2164,
+        "recall_at_k": 0.9754,
+        "p50_latency_seconds": 0.0237,
+        "p95_latency_seconds": 0.0268,
+        "embedding_model": "BAAI/bge-m3",
+        "run_id": "215c6247-d8b3-4a56-b076-8680b1ca7597"
+      }
+    }
+  ],
+  "adopted_size": 1000
+}

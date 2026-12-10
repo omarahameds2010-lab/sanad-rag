@@ -38,6 +38,8 @@ from src.chunking.baseline_chunker import chunk_text as baseline_chunk_text  # n
 from src.chunking.structured_chunker import chunk_text as structured_chunk_text  # noqa: E402
 from src.ingestion.normalize import clean_for_display  # noqa: E402
 
+# Golden chunk IDs were labeled with the 800-char chunker, so this default is
+# tied to the dataset, not to the ingestion default (src.ingestion.pipeline).
 DEFAULT_MAX_CHUNK_CHARS = 800
 DEFAULT_OVERLAP_SENTENCES = 1
 # src/ingestion/pipeline.py uses a fixed 100-character overlap for the baseline.
