@@ -5,6 +5,12 @@ and really contains the evidence for its ``reference_answer``. Chunk IDs are
 produced by the ingestion pipeline as ``{source_id}::{chunk_index}`` using the
 Arabic chunker with ``max_chunk_chars=800, overlap_sentences=1``; this test
 re-runs that exact chunking and checks every question against it.
+
+Each question also stores verbatim ``evidence`` passages quoted from its
+referenced chunks. Those passages are what makes the set re-chunkable: the
+remap tool (``scripts/remap_golden_ids.py``) relocates them after changing
+chunker parameters, so the final test here checks that remapping under the
+unchanged configuration reproduces the stored chunk IDs exactly.
 """
 
 import json
@@ -14,8 +20,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
 import pytest
+from remap_golden_ids import remap_dataset
 
 from src.chunking.arabic_chunker import chunk_text
 from src.ingestion.normalize import ARABIC_DIACRITICS, clean_for_display
@@ -39,6 +47,21 @@ STOPWORDS = {
 # At least this share of the reference answer's content words must be found
 # verbatim in the referenced chunks. Paraphrase is allowed; drift is not.
 MIN_EVIDENCE_COVERAGE = 0.8
+
+_GOLDEN_CACHE: dict[Path, dict] = {}
+_SOURCES_CACHE: dict[Path, dict[str, list[str]]] = {}
+
+
+def _load_golden(golden_path: Path) -> dict:
+    if golden_path not in _GOLDEN_CACHE:
+        _GOLDEN_CACHE[golden_path] = json.loads(golden_path.read_text(encoding="utf-8"))
+    return _GOLDEN_CACHE[golden_path]
+
+
+def _cached_sources(golden_path: Path) -> dict[str, list[str]]:
+    if golden_path not in _SOURCES_CACHE:
+        _SOURCES_CACHE[golden_path] = _chunked_sources(_load_golden(golden_path))
+    return _SOURCES_CACHE[golden_path]
 
 
 def _normalize(text: str) -> str:
@@ -102,4 +125,46 @@ def test_every_relevant_chunk_id_exists_and_supports_its_answer(golden_path):
         assert coverage >= MIN_EVIDENCE_COVERAGE, (
             f"{qid}: reference_answer evidence coverage {coverage:.0%} < "
             f"{MIN_EVIDENCE_COVERAGE:.0%}; missing from {relevant_ids}: {missing}"
+        )
+
+
+@pytest.mark.parametrize("golden_path", GOLDEN_FILES, ids=lambda p: p.stem)
+def test_every_question_stores_verbatim_evidence(golden_path):
+    golden_data = _load_golden(golden_path)
+    for question in golden_data["questions"]:
+        qid = question["id"]
+        evidence = question.get("evidence")
+        assert isinstance(evidence, list) and evidence, f"{qid}: missing non-empty evidence list"
+        for passage in evidence:
+            assert isinstance(passage, str) and passage.strip(), f"{qid}: empty evidence passage"
+
+
+@pytest.mark.parametrize("golden_path", GOLDEN_FILES, ids=lambda p: p.stem)
+def test_every_evidence_is_verbatim_in_a_referenced_chunk(golden_path):
+    golden_data = _load_golden(golden_path)
+    sources = _cached_sources(golden_path)
+    for question in golden_data["questions"]:
+        qid = question["id"]
+        referenced = []
+        for chunk_id in question["relevant_chunk_ids"]:
+            source_id, _, index = chunk_id.partition("::")
+            referenced.append(sources[source_id][int(index)])
+        for passage in question["evidence"]:
+            assert any(passage in chunk for chunk in referenced), (
+                f"{qid}: evidence is not a verbatim substring of any referenced chunk: {passage!r}"
+            )
+
+
+@pytest.mark.parametrize("golden_path", GOLDEN_FILES, ids=lambda p: p.stem)
+def test_remap_reproduces_stored_ids_on_unchanged_chunking(golden_path):
+    golden_data = _load_golden(golden_path)
+    report = remap_dataset(golden_data)
+    failures = {result.question_id: result.errors for result in report.failures}
+    assert not failures, f"{golden_path.name}: remap failed: {failures}"
+    by_id = {result.question_id: result for result in report.results}
+    for question in golden_data["questions"]:
+        result = by_id[question["id"]]
+        assert result.new_ids == question["relevant_chunk_ids"], (
+            f"{question['id']}: remapped {result.new_ids} != "
+            f"stored {question['relevant_chunk_ids']}"
         )
