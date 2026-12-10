@@ -59,6 +59,8 @@ def run_evaluation(
     fallback_llm: LLMClient | None = None,
     ingest_sources: bool = True,
     warmup: bool = False,
+    semantic_weight: float = 1.0,
+    keyword_weight: float = 1.0,
 ) -> dict:
     """
     Runs every question in the golden dataset through the real query
@@ -116,6 +118,8 @@ def run_evaluation(
             reranker=reranker,
             chunker_type=chunker_type,
             enable_query_expansion=enable_query_expansion,
+            semantic_weight=semantic_weight,
+            keyword_weight=keyword_weight,
         )
 
     retrieval_results = []
@@ -128,6 +132,8 @@ def run_evaluation(
                 reranker=reranker,
                 chunker_type=chunker_type,
                 enable_query_expansion=enable_query_expansion,
+                semantic_weight=semantic_weight,
+                keyword_weight=keyword_weight,
             )
             retrieval_results.append(
                 RetrievalResult(
@@ -146,6 +152,8 @@ def run_evaluation(
                 reranker=reranker,
                 chunker_type=chunker_type,
                 enable_query_expansion=enable_query_expansion,
+                semantic_weight=semantic_weight,
+                keyword_weight=keyword_weight,
             )
             retrieval_results.append(
                 RetrievalResult(

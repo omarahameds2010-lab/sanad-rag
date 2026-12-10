@@ -26,6 +26,8 @@ def retrieve_passages(
     enable_query_expansion: bool = False,
     source_ids: list[str] | None = None,
     branch: str | None = None,
+    semantic_weight: float = 1.0,
+    keyword_weight: float = 1.0,
 ) -> tuple[list[dict], float]:
     """Retrieval-only half of the query path (no LLM involved).
 
@@ -34,6 +36,10 @@ def retrieve_passages(
 
     source_ids / branch scope retrieval to Explorer sub-filters; both
     handle None as "search everything" (backward compatible).
+
+    semantic_weight / keyword_weight scale the RRF contributions of the
+    semantic and BM25 rankings in the standard hybrid path (default 1/1 is
+    classic equal-weight RRF).
     """
     from src.retrieval.vector_store import build_scope_filter
 
@@ -91,6 +97,7 @@ def retrieve_passages(
             retrieved_chunks = hybrid_retrieve(
                 question_vector, normalized_question, top_k=retrieve_k, collection=collection,
                 query_filter=query_filter, payload_filter=payload_filter,
+                semantic_weight=semantic_weight, keyword_weight=keyword_weight,
             )
 
             # Apply reranking if provided
@@ -117,6 +124,8 @@ def answer_question(
     tenant_id: str = "default",
     user_id: str | None = None,
     user_role: str | None = None,
+    semantic_weight: float = 1.0,
+    keyword_weight: float = 1.0,
 ) -> dict:
     """
     Returns a dict matching the /query response contract in
@@ -149,6 +158,8 @@ def answer_question(
         enable_query_expansion=enable_query_expansion,
         source_ids=source_ids,
         branch=branch,
+        semantic_weight=semantic_weight,
+        keyword_weight=keyword_weight,
     )
 
     learned_chunks = (

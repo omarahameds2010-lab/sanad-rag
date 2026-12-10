@@ -122,6 +122,18 @@ def main():
         action="store_true",
         help="Skip the single untimed warm-up retrieval (default: warm up).",
     )
+    parser.add_argument(
+        "--semantic-weight",
+        type=float,
+        default=1.0,
+        help="RRF weight for the semantic ranking (default 1.0 = equal).",
+    )
+    parser.add_argument(
+        "--keyword-weight",
+        type=float,
+        default=1.0,
+        help="RRF weight for the BM25 ranking (default 1.0 = equal).",
+    )
     args = parser.parse_args()
 
     metrics = run_evaluation(
@@ -134,6 +146,8 @@ def main():
         enable_reranking=args.rerank,
         ingest_sources=not args.no_ingest,
         warmup=not args.no_warmup,
+        semantic_weight=args.semantic_weight,
+        keyword_weight=args.keyword_weight,
     )
 
     if not args.no_append:
