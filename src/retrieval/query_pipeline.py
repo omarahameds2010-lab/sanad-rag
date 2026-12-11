@@ -10,7 +10,8 @@ from time import perf_counter
 from typing import Any
 
 from src.embeddings.base import EmbeddingModel
-from src.generation.llm_client import LLMClient
+from src.generation.citation_guard import GuardResult, guard_citations
+from src.generation.llm_client import GenerationResult, LLMClient
 from src.ingestion.normalize import normalize_for_retrieval
 from src.retrieval.hybrid import hybrid_retrieve
 from src.retrieval.reranker import Reranker
@@ -130,7 +131,8 @@ def answer_question(
     """
     Returns a dict matching the /query response contract in
     docs/architecture.md §4: {answer, cited_chunk_ids, retrieval_ms,
-    generation_ms}.
+    generation_ms}, plus the additive citation-guard fields
+    ``citations_repaired`` and ``unknown_cited_ids``.
 
     Args:
         question: user's question
@@ -189,6 +191,7 @@ def answer_question(
     context_chunks = learned_chunks + retrieved_chunks + style_chunks
 
     generation_start = perf_counter()
+    fallback_used = False
     try:
         result = primary_llm.generate(question, context_chunks)
         used_model = primary_llm.name
@@ -199,11 +202,27 @@ def answer_question(
             raise
         result = fallback_llm.generate(question, context_chunks)
         used_model = f"{fallback_llm.name} (fallback, primary failed: {primary_error})"
+        fallback_used = True
+
+    # Citation Guard: style rules are instructions, never evidence, so only
+    # learned memories and retrieved documents are citable.
+    evidence_chunks = learned_chunks + retrieved_chunks
+    result, guard, used_model = _guarded_generation(
+        question=question,
+        context_chunks=context_chunks,
+        evidence_chunks=evidence_chunks,
+        result=result,
+        used_model=used_model,
+        fallback_llm=fallback_llm,
+        fallback_used=fallback_used,
+    )
     generation_ms = (perf_counter() - generation_start) * 1000
 
     return {
         "answer": result.answer,
-        "cited_chunk_ids": result.cited_chunk_ids,
+        "cited_chunk_ids": guard.cited_ids,
+        "citations_repaired": guard.repaired,
+        "unknown_cited_ids": guard.unknown_ids,
         "retrieved_chunk_ids": [c["chunk_id"] for c in retrieved_chunks],
         "learned_memory_ids": [c["memory_id"] for c in learned_chunks],
         "retrieval_ms": round(retrieval_ms, 2),
@@ -214,6 +233,53 @@ def answer_question(
         "chunker_type": chunker_type,
         "query_expansion_enabled": enable_query_expansion,
     }
+
+
+def _guarded_generation(
+    question: str,
+    context_chunks: list[dict],
+    evidence_chunks: list[dict],
+    result: GenerationResult,
+    used_model: str,
+    fallback_llm: LLMClient | None,
+    fallback_used: bool,
+) -> tuple[GenerationResult, GuardResult, str]:
+    """Guard citations, retrying once with the fallback per the documented policy.
+
+    Retry only when every citation was unknown, the context is non-empty and
+    a fallback exists that did not already produce this answer. A retry is
+    kept only if it grounds at least one citation; otherwise the original
+    guarded answer (with ``ok=False``) is returned.
+    """
+    guard = guard_citations(result.answer, result.cited_chunk_ids, evidence_chunks)
+    every_citation_unknown = bool(guard.unknown_ids) and not guard.cited_ids
+    if not (
+        every_citation_unknown
+        and evidence_chunks
+        and fallback_llm is not None
+        and not fallback_used
+    ):
+        return result, guard, used_model
+
+    try:
+        retry = fallback_llm.generate(question, context_chunks)
+    except Exception:
+        return result, guard, used_model
+
+    retry_guard = guard_citations(retry.answer, retry.cited_chunk_ids, evidence_chunks)
+    if not (retry_guard.ok or retry_guard.cited_ids):
+        guard.notes.append(
+            f"fallback retry '{fallback_llm.name}' produced no valid citations"
+        )
+        return result, guard, used_model
+
+    retry_guard.notes.insert(
+        0,
+        f"regenerated once with fallback '{fallback_llm.name}' "
+        "because no citation matched the context",
+    )
+    retry_guard.repaired = True
+    return retry, retry_guard, f"{fallback_llm.name} (fallback, citation retry)"
 
 
 def _learned_context(

@@ -139,6 +139,8 @@ class QueryResponse(BaseModel):
     branch: str | None = None
     source_ids: list[str] | None = None
     learned_memory_ids: list[str] = []
+    citations_repaired: bool = False
+    unknown_cited_ids: list[str] = []
 
 
 class ExtractiveRequest(BaseModel):
@@ -330,6 +332,8 @@ def query(
         "branch": request.branch,
         "source_ids": request.source_ids,
         "learned_memory_ids": result.get("learned_memory_ids", []),
+        "citations_repaired": result.get("citations_repaired", False),
+        "unknown_cited_ids": result.get("unknown_cited_ids", []),
     }
 
 

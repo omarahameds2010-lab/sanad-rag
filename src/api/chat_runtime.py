@@ -41,6 +41,11 @@ class ChatResponse(BaseModel):
     model_used: str
     retrieval_ms: float
     generation_ms: float
+    # Additive citation-guard fields; omitted from the JSON while at their
+    # defaults (response_model_exclude_defaults) so the existing /chat
+    # contract stays byte-compatible when nothing was repaired.
+    citations_repaired: bool = False
+    unknown_cited_ids: list[str] = []
 
 
 def _scope_value(
@@ -57,7 +62,7 @@ def _scope_value(
     return value or default
 
 
-@router.post("/chat", response_model=ChatResponse)
+@router.post("/chat", response_model=ChatResponse, response_model_exclude_defaults=True)
 def chat(
     request: ChatRequest,
     api_key: str = Depends(verify_api_key),
@@ -108,4 +113,6 @@ def chat(
         model_used=result["model_used"],
         retrieval_ms=result["retrieval_ms"],
         generation_ms=result["generation_ms"],
+        citations_repaired=result.get("citations_repaired", False),
+        unknown_cited_ids=result.get("unknown_cited_ids", []),
     )
