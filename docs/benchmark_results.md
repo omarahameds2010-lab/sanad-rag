@@ -97,3 +97,13 @@ Live 71k-point collection baseline for context (not used for the halt rule): Pre
 
 **Decision: adopted 1000 chars** (Precision@5 0.2131 -> 0.2164, Recall@5 0.9836 -> 0.9754).
 Note: a single 61-question set; treat small gains as measured effects, not as broad evidence.
+
+## Run 6 - Benchmark v1 (2026-12-11)
+
+Method: SANAD Benchmark v1 (`docs/BENCHMARK_V1.md`), 319 questions over 18 golden sources (544 chunks), `BAAI/bge-m3`, Arabic chunker (800 chars / 1-sentence overlap), retrieval-only, top-k=5, no reranker, no query expansion, one warm-up query. Ingested into an **isolated temporary Qdrant directory** -- the shared Docker collection was never touched -- and scored with `scripts/run_benchmark_v1.py`; the `run_id` links to the stored row in `data/sanad.db`.
+
+| Timestamp | Config | Chunker | Reranker | Embedding | LLM | N | Precision@k | Recall@k | p50 latency (s) | p95 latency (s) | Dev-only? | run_id |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-11T20:30:13.807838+00:00 | benchmark-v1 | arabic | none | BAAI/bge-m3 | none (retrieval-only) | 319 | 0.1931 | 0.9498 | 0.0238 | 0.0252 | False | ce0b9435-8162-42a2-a3d3-ba8f443a8838 |
+
+**Reading:** 319 questions, 5 of them with more than one labeled chunk (overlap or duplicated source text), so Precision@5 is bounded by the label design and Recall@5 is the more informative metric. This is the first Benchmark v1 run: the set is larger and more branch-diverse than the 61-question set, so its numbers supersede the old rows as the benchmark reference rather than contradicting them.
