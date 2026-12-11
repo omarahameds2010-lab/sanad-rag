@@ -1,0 +1,3114 @@
+{
+  "version": 1,
+  "method": "Each question stores a locator (source_id, chunk, sentence range) instead of hand-typed chunk IDs. scripts/build_benchmark_v1.py re-chunks every source exactly like ingestion (Arabic chunker, 800 chars, 1-sentence overlap -- the configuration the golden IDs are frozen at), slices the evidence verbatim, and locates it to compute relevant_chunk_ids. Append-only: existing questions are never modified.",
+  "chunking": {
+    "chunker": "arabic",
+    "max_chunk_chars": 800,
+    "overlap_sentences": 1
+  },
+  "added_sources": [
+    "alfiyya_study_v1",
+    "balagha_v1",
+    "diwan_selections_v1",
+    "duaa_quran_bank_v1",
+    "fiqh_lugha_v1"
+  ],
+  "questions": [
+    {
+      "id": "sira_b01",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 0,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "في أي عام ولد النبي محمد صلى الله عليه وسلم؟",
+      "reference_answer": "ولد عام الفيل الموافق 571 ميلادية في مكة المكرمة."
+    },
+    {
+      "id": "sira_b02",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 0,
+      "sentences": [
+        2,
+        2
+      ],
+      "question": "كم كان عمر النبي حين ماتت أمه؟",
+      "reference_answer": "كان ابن ست سنين."
+    },
+    {
+      "id": "sira_b03",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 0,
+      "sentences": [
+        3,
+        3
+      ],
+      "question": "من كفل النبي بعد وفاة جده عبد المطلب؟",
+      "reference_answer": "كفله عمه أبو طالب."
+    },
+    {
+      "id": "sira_b04",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 0,
+      "sentences": [
+        9,
+        9
+      ],
+      "question": "كم استمرت الدعوة السرية وأين كانت؟",
+      "reference_answer": "استمرت ثلاث سنوات في دار الأرقم."
+    },
+    {
+      "id": "sira_b05",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 0,
+      "sentences": [
+        12,
+        12
+      ],
+      "question": "أين كانت أول هجرة للمسلمين المضطهدين؟",
+      "reference_answer": "كانت الهجرة إلى الحبشة الملاذ الأول لهم."
+    },
+    {
+      "id": "sira_b06",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 1,
+      "sentences": [
+        4,
+        4
+      ],
+      "question": "كم كان عدد الحاضرين في بيعة العقبة الثانية؟",
+      "reference_answer": "كانوا ثلاثة وسبعين رجلا وامرأتين."
+    },
+    {
+      "id": "sira_b07",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 1,
+      "sentences": [
+        6,
+        6
+      ],
+      "question": "أين اختبأ النبي وأبو بكر أثناء الهجرة؟",
+      "reference_answer": "اختبأ معه في غار ثور."
+    },
+    {
+      "id": "sira_b08",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 1,
+      "sentences": [
+        10,
+        10
+      ],
+      "question": "ما أول عمل للنبي بعد الهجرة إلى المدينة؟",
+      "reference_answer": "بنى المسجد النبوي."
+    },
+    {
+      "id": "sira_b09",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 1,
+      "sentences": [
+        12,
+        12
+      ],
+      "question": "في أي شهر وسنة كانت غزوة بدر الكبرى؟",
+      "reference_answer": "في رمضان من السنة الثانية."
+    },
+    {
+      "id": "sira_b10",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 1,
+      "sentences": [
+        13,
+        13
+      ],
+      "question": "كم كان عدد المسلمين في بدر؟",
+      "reference_answer": "ثلاثمائة وثلاثة عشر رجلا."
+    },
+    {
+      "id": "sira_b11",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 2,
+      "sentences": [
+        4,
+        4
+      ],
+      "question": "ماذا قال النبي لأهل مكة يوم الفتح؟",
+      "reference_answer": "قال: اذهبوا فأنتم الطلقاء."
+    },
+    {
+      "id": "sira_b12",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 2,
+      "sentences": [
+        12,
+        12
+      ],
+      "question": "في عهد أي خليفة جمع القرآن بمشورة عمر؟",
+      "reference_answer": "جمع القرآن في عهد أبي بكر بمشورة عمر."
+    },
+    {
+      "id": "sira_b13",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 2,
+      "sentences": [
+        15,
+        15
+      ],
+      "question": "في عهد أي خليفة بدأ التقويم الهجري؟",
+      "reference_answer": "بدأ في عهد عمر بمشورة الصحابة."
+    },
+    {
+      "id": "sira_b14",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 3,
+      "sentences": [
+        5,
+        5
+      ],
+      "question": "لماذا تنازل الحسن بن علي عن الخلافة؟",
+      "reference_answer": "تنازل عن الخلافة حقنا لدماء المسلمين."
+    },
+    {
+      "id": "sira_b15",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 4,
+      "sentences": [
+        7,
+        7
+      ],
+      "question": "ما معيار الفضل بين البشر كما ورد في خطبة حجة الوداع؟",
+      "reference_answer": "لا فضل لعربي على أعجمي إلا بالتقوى."
+    },
+    {
+      "id": "sira_b16",
+      "branch": "sira",
+      "source_id": "seera_nabaweya_v1",
+      "chunk": 5,
+      "sentences": [
+        9,
+        9
+      ],
+      "question": "من صاحبة الرأي السديد يوم الحديبية من زوجات النبي؟",
+      "reference_answer": "أم سلمة."
+    },
+    {
+      "id": "adab_b01",
+      "branch": "adab",
+      "source_id": "taabeer_v1",
+      "chunk": 0,
+      "sentences": [
+        4,
+        4
+      ],
+      "question": "ما عناصر الموضوع الجيد الثلاثة في التعبير الكتابي؟",
+      "reference_answer": "المقدمة والعرض والخاتمة."
+    },
+    {
+      "id": "adab_b02",
+      "branch": "adab",
+      "source_id": "taabeer_v1",
+      "chunk": 0,
+      "sentences": [
+        8,
+        11
+      ],
+      "question": "اذكر الخطوات الأربع الأولى لكتابة الموضوع.",
+      "reference_answer": "فهم الموضوع وتحديد المطلوب، ثم جمع الأفكار والمعلومات، ثم ترتيب الأفكار من العام إلى الخاص أو من الأهم إلى المهم، ثم كتابة المقدمة والعرض والخاتمة."
+    },
+    {
+      "id": "adab_b03",
+      "branch": "adab",
+      "source_id": "taabeer_v1",
+      "chunk": 1,
+      "sentences": [
+        17,
+        19
+      ],
+      "question": "ما نوعا المقال وما عناصره؟",
+      "reference_answer": "المقال نوعان: ذاتي وموضوعي، وعناصره: العنوان الجذاب والمقدمة والعرض والخاتمة."
+    },
+    {
+      "id": "adab_b04",
+      "branch": "adab",
+      "source_id": "taabeer_v1",
+      "chunk": 2,
+      "sentences": [
+        5,
+        8
+      ],
+      "question": "ما نوعا الرسالة وبماذا تبدأ الرسالة الرسمية؟",
+      "reference_answer": "الرسالة نوعان: رسمية وغير رسمية، والرسمية تبدأ بالتحية والتعريف بالمرسل ثم الغرض ثم الخاتمة والتوقيع."
+    },
+    {
+      "id": "adab_b05",
+      "branch": "adab",
+      "source_id": "taabeer_v1",
+      "chunk": 2,
+      "sentences": [
+        9,
+        12
+      ],
+      "question": "ما عناصر التقرير وما الذي يميزه؟",
+      "reference_answer": "عناصره: العنوان والمقدمة والعرض والنتائج والتوصيات، ويتميز بالدقة والموضوعية والترتيب المنطقي."
+    },
+    {
+      "id": "adab_b06",
+      "branch": "adab",
+      "source_id": "taabeer_v1",
+      "chunk": 3,
+      "sentences": [
+        12,
+        16
+      ],
+      "question": "اذكر ثلاث جمل افتتاحية جيدة من النص.",
+      "reference_answer": "إن العلم هو أساس تقدم الأمم ورقيها، والعمل عبادة وشرف، والوطن أغلى ما يملك الإنسان."
+    },
+    {
+      "id": "adab_b07",
+      "branch": "adab",
+      "source_id": "taabeer_v1",
+      "chunk": 4,
+      "sentences": [
+        14,
+        14
+      ],
+      "question": "ما الخاطرة؟",
+      "reference_answer": "نص أدبي قصير يعبر عن شعور لحظي."
+    },
+    {
+      "id": "adab_b08",
+      "branch": "adab",
+      "source_id": "taabeer_v1",
+      "chunk": 4,
+      "sentences": [
+        15,
+        15
+      ],
+      "question": "ما عناصر القصة القصيرة؟",
+      "reference_answer": "الشخصيات والأحداث والزمان والمكان والعقدة والحل."
+    },
+    {
+      "id": "adab_b09",
+      "branch": "adab",
+      "source_id": "taabeer_v1",
+      "chunk": 5,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ما الذي يصوره الوصف المعنوي؟ مع مثال.",
+      "reference_answer": "يصور المشاعر والأخلاق مثل: المعلم صبور حكيم."
+    },
+    {
+      "id": "adab_b10",
+      "branch": "adab",
+      "source_id": "taabeer_v1",
+      "chunk": 5,
+      "sentences": [
+        2,
+        2
+      ],
+      "question": "ما أدوات الوصف؟",
+      "reference_answer": "التشبيه والاستعارة والكناية والصور البيانية."
+    },
+    {
+      "id": "arood_b01",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 0,
+      "sentences": [
+        2,
+        2
+      ],
+      "question": "لماذا سمي علم العروض بهذا الاسم؟",
+      "reference_answer": "لأن الشعر يعرض عليه ليعرف صحيحه من مكسوره."
+    },
+    {
+      "id": "arood_b02",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 0,
+      "sentences": [
+        5,
+        5
+      ],
+      "question": "ما الفرق بين العروض والضرب في البيت الشعري؟",
+      "reference_answer": "العروض آخر تفعيلة في الصدر والضرب آخر تفعيلة في العجز."
+    },
+    {
+      "id": "arood_b03",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 0,
+      "sentences": [
+        6,
+        6
+      ],
+      "question": "ما الحشو في البيت الشعري؟",
+      "reference_answer": "ما عدا العروض والضرب من تفعيلات البيت."
+    },
+    {
+      "id": "arood_b04",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 0,
+      "sentences": [
+        7,
+        7
+      ],
+      "question": "كم عدد التفعيلات العروضية؟ اذكرها.",
+      "reference_answer": "عشر: فعولن وفاعلن ومفاعيلن ومستفعلن وفاعلاتن ومتفاعلن ومفاعلتن ومفعولات وفاع لاتن ومتفعلن."
+    },
+    {
+      "id": "arood_b05",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 0,
+      "sentences": [
+        8,
+        8
+      ],
+      "question": "ما السبب الخفيف؟",
+      "reference_answer": "حرفان ثانيهما ساكن مثل لم."
+    },
+    {
+      "id": "arood_b06",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 0,
+      "sentences": [
+        9,
+        9
+      ],
+      "question": "ما السبب الثقيل؟",
+      "reference_answer": "حرفان متحركان مثل لك."
+    },
+    {
+      "id": "arood_b07",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 0,
+      "sentences": [
+        10,
+        10
+      ],
+      "question": "ما الوتد المجموع؟",
+      "reference_answer": "متحركان فساكن مثل نعم."
+    },
+    {
+      "id": "arood_b08",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 0,
+      "sentences": [
+        11,
+        11
+      ],
+      "question": "ما الوتد المفروق؟",
+      "reference_answer": "متحركان بينهما ساكن مثل قال."
+    },
+    {
+      "id": "arood_b09",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 0,
+      "sentences": [
+        12,
+        12
+      ],
+      "question": "ما الفاصلة الصغرى؟",
+      "reference_answer": "ثلاثة متحركات فساكن مثل عملت."
+    },
+    {
+      "id": "arood_b10",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 1,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ما تفعيلات البحر الطويل؟",
+      "reference_answer": "فعولن مفاعيلن فعولن مفاعيلن في كل شطر."
+    },
+    {
+      "id": "arood_b11",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 1,
+      "sentences": [
+        5,
+        5
+      ],
+      "question": "ما تفعيلات البحر البسيط؟",
+      "reference_answer": "مستفعلن فاعلن مستفعلن فعلن في كل شطر."
+    },
+    {
+      "id": "arood_b12",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 1,
+      "sentences": [
+        7,
+        7
+      ],
+      "question": "ما تفعيلات البحر الوافر؟",
+      "reference_answer": "مفاعلتن مفاعلتن فعولن في كل شطر."
+    },
+    {
+      "id": "arood_b13",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 2,
+      "sentences": [
+        2,
+        2
+      ],
+      "question": "لماذا وصف الرجز بأنه حمار الشعر؟",
+      "reference_answer": "لسهولة النظم عليه وكثرة استعماله في المتون."
+    },
+    {
+      "id": "arood_b14",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 2,
+      "sentences": [
+        3,
+        3
+      ],
+      "question": "ما تفعيلات البحر الرمل؟",
+      "reference_answer": "فاعلاتن فاعلاتن فاعلاتن في كل شطر."
+    },
+    {
+      "id": "arood_b15",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 3,
+      "sentences": [
+        8,
+        9
+      ],
+      "question": "ما الزحاف وما الفرق بينه وبين العلة؟",
+      "reference_answer": "الزحاف تغيير يلحق ثواني الأسباب ولا يلزم في كل الأبيات، والعلل تغيير يلحق الأعاريض والضروب ويلزم غالبا."
+    },
+    {
+      "id": "arood_b16",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 4,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ما القبض في العروض؟",
+      "reference_answer": "حذف الخامس الساكن مثل مفاعيلن تصبح مفاعيل."
+    },
+    {
+      "id": "arood_b17",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 4,
+      "sentences": [
+        6,
+        6
+      ],
+      "question": "ما الترفيل؟",
+      "reference_answer": "زيادة سبب خفيف مثل فاعلن تصبح فاعلاتن."
+    },
+    {
+      "id": "arood_b18",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 5,
+      "sentences": [
+        3,
+        3
+      ],
+      "question": "كم حروف القافية؟ اذكرها.",
+      "reference_answer": "ستة: الروي والردف والدخيل والتأسيس والوصل والخروج."
+    },
+    {
+      "id": "arood_b19",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 5,
+      "sentences": [
+        4,
+        4
+      ],
+      "question": "ما الروي؟",
+      "reference_answer": "الحرف الذي تبنى عليه القصيدة ويلتزم في كل الأبيات."
+    },
+    {
+      "id": "arood_b20",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 5,
+      "sentences": [
+        5,
+        5
+      ],
+      "question": "ما الردف؟",
+      "reference_answer": "ألف أو واو أو ياء قبل الروي مثل قال وقيل ويقول."
+    },
+    {
+      "id": "arood_b21",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 5,
+      "sentences": [
+        10,
+        10
+      ],
+      "question": "ما الإقواء من عيوب القافية؟",
+      "reference_answer": "اختلاف حركة الروي رفعا وجرا."
+    },
+    {
+      "id": "arood_b22",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 5,
+      "sentences": [
+        12,
+        12
+      ],
+      "question": "ما الإكفاء؟",
+      "reference_answer": "اختلاف الروي بحروف متقاربة."
+    },
+    {
+      "id": "arood_b23",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 7,
+      "sentences": [
+        5,
+        5
+      ],
+      "question": "ما الشعر الحر؟",
+      "reference_answer": "تحرر من وحدة الوزن والقافية مع الحفاظ على التفعيلة."
+    },
+    {
+      "id": "arood_b24",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 7,
+      "sentences": [
+        7,
+        7
+      ],
+      "question": "ما أول قصيدة تفعيلة ومن كتبها ومتى؟",
+      "reference_answer": "قصيدة الكوليرا لنازك الملائكة سنة 1947."
+    },
+    {
+      "id": "arood_b25",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 7,
+      "sentences": [
+        9,
+        9
+      ],
+      "question": "علام يعتمد شعر التفعيلة؟",
+      "reference_answer": "يعتمد تفعيلة واحدة تتكرر دون التزام بعددها."
+    },
+    {
+      "id": "arood_b26",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 7,
+      "sentences": [
+        10,
+        10
+      ],
+      "question": "ما قصيدة النثر؟",
+      "reference_answer": "تحررت من الوزن تماما واعتمدت الإيقاع الداخلي."
+    },
+    {
+      "id": "arood_b27",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 8,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "لماذا يخلط الدارسون بين البحر الطويل والمتقارب؟",
+      "reference_answer": "لاشتراك فعولن فيهما."
+    },
+    {
+      "id": "arood_b28",
+      "branch": "arood",
+      "source_id": "arood_qawafi_v1",
+      "chunk": 8,
+      "sentences": [
+        4,
+        5
+      ],
+      "question": "ما الحل عند الخلط بين الكامل والرجز؟",
+      "reference_answer": "رد التفعيلة لأصلها قبل الحكم."
+    },
+    {
+      "id": "adab_b11",
+      "branch": "adab",
+      "source_id": "muallaqat_study_v1",
+      "chunk": 0,
+      "sentences": [
+        4,
+        4
+      ],
+      "question": "من أصحاب المعلقات السبع؟",
+      "reference_answer": "امرؤ القيس وطرفة وزهير ولبيد وعمرو بن كلثوم وعنترة والحارث بن حلزة."
+    },
+    {
+      "id": "adab_b12",
+      "branch": "adab",
+      "source_id": "muallaqat_study_v1",
+      "chunk": 0,
+      "sentences": [
+        7,
+        7
+      ],
+      "question": "ما عادة المطلع الجاهلي؟",
+      "reference_answer": "الوقوف على الأطلال والبكاء."
+    },
+    {
+      "id": "adab_b13",
+      "branch": "adab",
+      "source_id": "muallaqat_study_v1",
+      "chunk": 0,
+      "sentences": [
+        10,
+        11
+      ],
+      "question": "بم شبه امرؤ القيس الليل وما نوع التشبيه؟",
+      "reference_answer": "تشبيه تمثيلي لصورة الليل بصورة الموج."
+    },
+    {
+      "id": "adab_b14",
+      "branch": "adab",
+      "source_id": "muallaqat_study_v1",
+      "chunk": 1,
+      "sentences": [
+        11,
+        11
+      ],
+      "question": "لماذا وصف زهير بأنه شاعر الحوليات؟",
+      "reference_answer": "لأنه ينقح القصيدة سنة كاملة."
+    },
+    {
+      "id": "adab_b15",
+      "branch": "adab",
+      "source_id": "muallaqat_study_v1",
+      "chunk": 2,
+      "sentences": [
+        4,
+        4
+      ],
+      "question": "ماذا فعل لبيد بعد إسلامه؟",
+      "reference_answer": "أسلم وحسن إسلامه وترك الشعر."
+    },
+    {
+      "id": "adab_b16",
+      "branch": "adab",
+      "source_id": "muallaqat_study_v1",
+      "chunk": 3,
+      "sentences": [
+        9,
+        11
+      ],
+      "question": "ما بناء القصيدة الجاهلية في الغالب؟",
+      "reference_answer": "البدء بالوقوف على الأطلال والبكاء غالبا، ثم وصف الرحلة والراحلة بإسهاب، ثم الغرض الرئيسي: مدح أو فخر أو هجاء."
+    },
+    {
+      "id": "adab_b17",
+      "branch": "adab",
+      "source_id": "muallaqat_study_v1",
+      "chunk": 4,
+      "sentences": [
+        7,
+        7
+      ],
+      "question": "اربط كل شاعر من شعراء المعلقات بغرضه الأشهر.",
+      "reference_answer": "امرؤ القيس للغزل وطرفة للحكمة وزهير للمدح ولبيد للزهد وعمرو للفخر وعنترة للحب والحرب والحارث للاعتذار."
+    },
+    {
+      "id": "adab_b18",
+      "branch": "adab",
+      "source_id": "muallaqat_study_v1",
+      "chunk": 5,
+      "sentences": [
+        2,
+        3
+      ],
+      "question": "ما أصدق كلمة قالها شاعر بشهادة النبي؟",
+      "reference_answer": "قول لبيد: ألا كل شيء ما خلا الله باطل."
+    },
+    {
+      "id": "adab_b19",
+      "branch": "adab",
+      "source_id": "muallaqat_study_v1",
+      "chunk": 5,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ما الحوليات؟",
+      "reference_answer": "قصائد زهير ينقحها سنة كاملة قبل إذاعتها."
+    },
+    {
+      "id": "balagha_b01",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 0,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ما مقتضى الحال في علم المعاني؟",
+      "reference_answer": "الظرف المحيط بالكلام من مخاطب ومقام."
+    },
+    {
+      "id": "balagha_b02",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 0,
+      "sentences": [
+        6,
+        6
+      ],
+      "question": "اذكر أدوات التوكيد.",
+      "reference_answer": "إن وأن ولام الابتداء ونونا التوكيد وقد وحروف التنبيه."
+    },
+    {
+      "id": "balagha_b03",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 0,
+      "sentences": [
+        10,
+        10
+      ],
+      "question": "ما أضرب الخبر الثلاثة؟",
+      "reference_answer": "ابتدائي وطلبي وإنكاري."
+    },
+    {
+      "id": "balagha_b04",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 0,
+      "sentences": [
+        11,
+        11
+      ],
+      "question": "ما أنواع الإنشاء الطلبي؟",
+      "reference_answer": "الأمر والنهي والاستفهام والتمني والنداء."
+    },
+    {
+      "id": "balagha_b05",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 1,
+      "sentences": [
+        0,
+        3
+      ],
+      "question": "ما صيغ الأمر الأربع؟",
+      "reference_answer": "فعل الأمر، والمضارع المقرون بلام الأمر، واسم فعل الأمر، والمصدر النائب عن الفعل."
+    },
+    {
+      "id": "balagha_b06",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 1,
+      "sentences": [
+        4,
+        6
+      ],
+      "question": "اذكر ثلاثة من أغراض الأمر البلاغية مع أمثلة.",
+      "reference_answer": "الدعاء مثل رب اغفر لي، والالتماس مثل انظر إلى هذا، والتهديد مثل اعملوا ما شئتم."
+    },
+    {
+      "id": "balagha_b07",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 2,
+      "sentences": [
+        7,
+        7
+      ],
+      "question": "ما أدوات التمني؟",
+      "reference_answer": "ليت ولعل وهل ولو."
+    },
+    {
+      "id": "balagha_b08",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 2,
+      "sentences": [
+        8,
+        8
+      ],
+      "question": "ما أدوات النداء؟",
+      "reference_answer": "الهمزة ويا وهيا وآ وأيا."
+    },
+    {
+      "id": "balagha_b09",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 3,
+      "sentences": [
+        9,
+        10
+      ],
+      "question": "ما نوعا الإيجاز؟",
+      "reference_answer": "إيجاز قصر وهو تقليل اللفظ مع كثرة المعنى، وإيجاز حذف وهو حذف كلمة أو جملة لدلالة السياق."
+    },
+    {
+      "id": "balagha_b10",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 3,
+      "sentences": [
+        11,
+        13
+      ],
+      "question": "اذكر غرضين من أغراض الإطناب مع مثال لكل منهما.",
+      "reference_answer": "التوكيد مثل اقرأ باسم ربك الذي خلق خلق الإنسان من علق، والتذييل مثل واتقوا الله ويعلمكم الله."
+    },
+    {
+      "id": "balagha_b11",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 4,
+      "sentences": [
+        12,
+        12
+      ],
+      "question": "ما التشبيه البليغ؟",
+      "reference_answer": "الذي يحذف منه الوجه والأداة معا وهو أبلغها."
+    },
+    {
+      "id": "balagha_b12",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 4,
+      "sentences": [
+        12,
+        13
+      ],
+      "question": "ما التشبيه التمثيلي؟",
+      "reference_answer": "وجه الشبه فيه صورة منتزعة من متعدد مثل كمثل الحمار يحمل أسفارا."
+    },
+    {
+      "id": "balagha_b13",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 5,
+      "sentences": [
+        4,
+        4
+      ],
+      "question": "ما سر جمال التشبيه؟",
+      "reference_answer": "التوضيح والتقريب والتصوير والمبالغة."
+    },
+    {
+      "id": "balagha_b14",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 5,
+      "sentences": [
+        5,
+        8
+      ],
+      "question": "اذكر أنواع الاستعارة الواردة في النص مع مثال لكل نوع.",
+      "reference_answer": "التصريحية مثل رأيت بحرا يجود بعلمه، والمكنية مثل هجم المرض عليه، والتمثيلية مثل لكل جواد كبوة، والعنادية مثل أراك تقدم رجلا وتؤخر أخرى."
+    },
+    {
+      "id": "balagha_b15",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 6,
+      "sentences": [
+        1,
+        3
+      ],
+      "question": "ما الكناية عن صفة؟ مع مثال.",
+      "reference_answer": "لا يصرح فيها بالموصوف ولا الصفة معا بل بلازمها، مثل: فلان لا يمد يده أي بخيل."
+    },
+    {
+      "id": "balagha_b16",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 6,
+      "sentences": [
+        4,
+        5
+      ],
+      "question": "مثل للكناية عن موصوف.",
+      "reference_answer": "الضاد كناية عن اللغة العربية، وأبناء النيل كناية عن المصريين."
+    },
+    {
+      "id": "balagha_b17",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 6,
+      "sentences": [
+        8,
+        8
+      ],
+      "question": "ما سر جمال الكناية؟",
+      "reference_answer": "الإتيان بالمعنى مصحوبا بالدليل والإيجاز والتجميل."
+    },
+    {
+      "id": "balagha_b18",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 7,
+      "sentences": [
+        9,
+        10
+      ],
+      "question": "ما نوعا الطباق؟",
+      "reference_answer": "الطباق الإيجاب بين متضادين، وطباق السلب بين مثبت ومنفي."
+    },
+    {
+      "id": "balagha_b19",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 8,
+      "sentences": [
+        3,
+        4
+      ],
+      "question": "ما الالتفات؟",
+      "reference_answer": "من الغيبة إلى الخطاب أو من الخطاب إلى الغيبة أو من التكلم إلى غيره لأغراض بلاغية."
+    },
+    {
+      "id": "balagha_b20",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 9,
+      "sentences": [
+        2,
+        3
+      ],
+      "question": "ما نوعا الجناس التام؟",
+      "reference_answer": "الجناس التام المستوفي والجناس التام المماثل."
+    },
+    {
+      "id": "balagha_b21",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 10,
+      "sentences": [
+        6,
+        10
+      ],
+      "question": "حلل بلاغيا قول شوقي: قم للمعلم وفه التبجيلا كاد المعلم أن يكون رسولا.",
+      "reference_answer": "قم فعل أمر غرضه النصح والإرشاد والحث، وفه التبجيلا أمر يفيد التعظيم والإجلال، وكاد تفيد المقاربة فالمعلم قارب منزلة الرسول ولم يبلغها، وتشبيه المعلم بالرسول تشبيه بليغ يفيد التعظيم."
+    },
+    {
+      "id": "balagha_b22",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 11,
+      "sentences": [
+        2,
+        6
+      ],
+      "question": "حلل بلاغيا قول حافظ: أنا البحر في أحشائه الدر كامن.",
+      "reference_answer": "تشبيه اللغة بالبحر والعلوم بالدر تشبيه بليغ، وفي أحشائه كناية عن العمق والاتساع، والاستفهام في فهل سألوا الغواص غرضه التعجب واللوم، والغواص كناية عن العالم الباحث."
+    },
+    {
+      "id": "balagha_b23",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 12,
+      "sentences": [
+        6,
+        8
+      ],
+      "question": "حلل بلاغيا قول العقاد: العلم نور يضيء العقول.",
+      "reference_answer": "تشبيه العلم بالنور تشبيه بليغ يفيد التوضيح، ويضيء العقول استعارة مكنية."
+    },
+    {
+      "id": "balagha_b24",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 13,
+      "sentences": [
+        2,
+        3
+      ],
+      "question": "ما الخطأ الأول من الأخطاء البلاغية الشائعة وما الصواب فيه؟",
+      "reference_answer": "الخلط بين التشبيه والاستعارة في التحديد، والصواب: إن ذكر الطرفان فتشبيه وإن حذف أحدهما فاستعارة."
+    },
+    {
+      "id": "balagha_b25",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 13,
+      "sentences": [
+        10,
+        11
+      ],
+      "question": "ما الفرق بين الطباق والمقابلة؟",
+      "reference_answer": "الطباق بين لفظين والمقابلة بين معنيين فأكثر."
+    },
+    {
+      "id": "balagha_b26",
+      "branch": "balagha",
+      "source_id": "balagha_deep_v1",
+      "chunk": 14,
+      "sentences": [
+        4,
+        4
+      ],
+      "question": "ما منهجية الإجابة عن سؤال بلاغي؟",
+      "reference_answer": "حدد النوع ثم الأركان ثم المعنى ثم سر الجمال ثم الغرض."
+    },
+    {
+      "id": "balagha_b27",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 0,
+      "sentences": [
+        6,
+        7
+      ],
+      "question": "حدد أركان التشبيه في: العلم كالنور.",
+      "reference_answer": "المشبه العلم والمشبه به النور والأداة الكاف ووجه الشبه الإضاءة والهداية."
+    },
+    {
+      "id": "balagha_b28",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 0,
+      "sentences": [
+        8,
+        9
+      ],
+      "question": "بين نوع الاستعارة في: رأيت أسدا يخطب.",
+      "reference_answer": "استعارة تصريحية صرح فيها بالمشبه به وهو الأسد والمقصود رجل شجاع."
+    },
+    {
+      "id": "balagha_b29",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 1,
+      "sentences": [
+        1,
+        2
+      ],
+      "question": "بين الكناية وسر جمالها في: فلان طويل النجاد.",
+      "reference_answer": "كناية عن صفة طول القامة وسر جمالها الإتيان بالمعنى مصحوبا بالدليل."
+    },
+    {
+      "id": "balagha_b30",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 2,
+      "sentences": [
+        1,
+        2
+      ],
+      "question": "استخرج مقابلة من: فليضحكوا قليلا وليبكوا كثيرا.",
+      "reference_answer": "مقابلة بين يضحكوا قليلا ويبكوا كثيرا وسر جمالها التوضيح والتأكيد."
+    },
+    {
+      "id": "balagha_b31",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 2,
+      "sentences": [
+        3,
+        4
+      ],
+      "question": "بين الجناس ونوعه في: صليت المغرب في المغرب.",
+      "reference_answer": "جناس تام بين المغرب الصلاة والمغرب البلد وسر جماله الإيقاع الموسيقي."
+    },
+    {
+      "id": "balagha_b32",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 2,
+      "sentences": [
+        9,
+        10
+      ],
+      "question": "بين التورية في: والنهر يشبه مبردا فلأجل ذا يجلو الصدى.",
+      "reference_answer": "تورية في كلمة الصدى فالمعنى القريب الصوت والبعيد صدأ الحديد."
+    },
+    {
+      "id": "balagha_b33",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 3,
+      "sentences": [
+        0,
+        1
+      ],
+      "question": "ما الغرض البلاغي للأمر في: رب اغفر لي؟",
+      "reference_answer": "الغرض الدعاء لأن الأمر موجه من الأدنى إلى الأعلى."
+    },
+    {
+      "id": "balagha_b34",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 3,
+      "sentences": [
+        4,
+        5
+      ],
+      "question": "ما الغرض البلاغي للاستفهام في: هل جزاء الإحسان إلا الإحسان؟",
+      "reference_answer": "الغرض النفي أي ما جزاء الإحسان إلا الإحسان."
+    },
+    {
+      "id": "balagha_b35",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 3,
+      "sentences": [
+        10,
+        11
+      ],
+      "question": "ما نوع الإنشاء في: اكتب الدرس؟",
+      "reference_answer": "إنشاء طلبي أمر غرضه الإلزام أو النصح حسب السياق."
+    },
+    {
+      "id": "balagha_b36",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 4,
+      "sentences": [
+        1,
+        2
+      ],
+      "question": "بين وسيلة القصر في: إنما العلم نور.",
+      "reference_answer": "القصر بإنما والمقصور عليه كون العلم نورا."
+    },
+    {
+      "id": "balagha_b37",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 6,
+      "sentences": [
+        5,
+        7
+      ],
+      "question": "فرق بين المقال الذاتي والموضوعي.",
+      "reference_answer": "الذاتي يغلب عليه الشعور مثل مقالات العقاد، والموضوعي يغلب عليه العقل مثل المقالات العلمية."
+    },
+    {
+      "id": "balagha_b38",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 8,
+      "sentences": [
+        8,
+        10
+      ],
+      "question": "قارن بين التشبيه البليغ والاستعارة.",
+      "reference_answer": "البليغ يذكر فيه الطرفان بلا أداة مثل محمد أسد، والاستعارة يحذف أحدها مثل رأيت أسدا."
+    },
+    {
+      "id": "balagha_b39",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 8,
+      "sentences": [
+        11,
+        13
+      ],
+      "question": "قارن بين الطباق والمقابلة.",
+      "reference_answer": "الطباق بين لفظين متضادين، والمقابلة بين معنيين متقابلين أو أكثر."
+    },
+    {
+      "id": "balagha_b40",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 9,
+      "sentences": [
+        0,
+        1
+      ],
+      "question": "علل تسمية الاستعارة المكنية بهذا الاسم.",
+      "reference_answer": "لأن المشبه به مكنون أي مستتر محذوف ورمز له بلازمه."
+    },
+    {
+      "id": "balagha_b41",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 10,
+      "sentences": [
+        1,
+        2
+      ],
+      "question": "عدد أركان التشبيه.",
+      "reference_answer": "أربعة وهي المشبه والمشبه به ووجه الشبه والأداة."
+    },
+    {
+      "id": "balagha_b42",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 10,
+      "sentences": [
+        9,
+        11
+      ],
+      "question": "ما الفرق بين الخبر والإنشاء؟",
+      "reference_answer": "الخبر يحتمل الصدق والكذب مثل نجح الطالب، والإنشاء لا يحتملهما مثل اكتب الدرس."
+    },
+    {
+      "id": "balagha_b43",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 11,
+      "sentences": [
+        15,
+        16
+      ],
+      "question": "صحح الخطأ: محمد كالأسد استعارة.",
+      "reference_answer": "الصواب تشبيه لذكر الطرفين والأداة."
+    },
+    {
+      "id": "balagha_b44",
+      "branch": "balagha",
+      "source_id": "exam_bank_balagha_v1",
+      "chunk": 12,
+      "sentences": [
+        1,
+        2
+      ],
+      "question": "صحح الخطأ: ضحكت الأيام تشبيه.",
+      "reference_answer": "الصواب استعارة مكنية لحذف المشبه به."
+    },
+    {
+      "id": "quran_b01",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 0,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ما معنى الفلق؟",
+      "reference_answer": "الصبح الذي يفلق الظلام في سورة الفلق."
+    },
+    {
+      "id": "quran_b02",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 0,
+      "sentences": [
+        2,
+        2
+      ],
+      "question": "ما معنى الغاسق؟",
+      "reference_answer": "الليل الشديد الظلمة في سورة الفلق."
+    },
+    {
+      "id": "quran_b03",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 0,
+      "sentences": [
+        8,
+        8
+      ],
+      "question": "ما معنى الخناس؟",
+      "reference_answer": "الذي يخنس أي يختفي بعد الوسوسة."
+    },
+    {
+      "id": "quran_b04",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 0,
+      "sentences": [
+        11,
+        11
+      ],
+      "question": "ما معنى الكوثر؟",
+      "reference_answer": "الخير الكثير ونهر في الجنة في سورة الكوثر."
+    },
+    {
+      "id": "quran_b05",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 0,
+      "sentences": [
+        13,
+        13
+      ],
+      "question": "ما معنى الأبتر؟",
+      "reference_answer": "المنقطع الذي لا عقب له في سورة الكوثر."
+    },
+    {
+      "id": "quran_b06",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 1,
+      "sentences": [
+        2,
+        2
+      ],
+      "question": "من المراد بحمالة الحطب؟",
+      "reference_answer": "ناقلة الشوك للإيذاء وهي أم جميل."
+    },
+    {
+      "id": "quran_b07",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 1,
+      "sentences": [
+        4,
+        4
+      ],
+      "question": "ما معنى أبابيل؟",
+      "reference_answer": "جماعات متتابعة من الطير في سورة الفيل."
+    },
+    {
+      "id": "quran_b08",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 1,
+      "sentences": [
+        5,
+        5
+      ],
+      "question": "ما معنى سجيل؟",
+      "reference_answer": "طين متحجر في سورة الفيل."
+    },
+    {
+      "id": "quran_b09",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 1,
+      "sentences": [
+        11,
+        11
+      ],
+      "question": "ما معنى الماعون؟",
+      "reference_answer": "المعونة والزكاة والمتاع في سورة الماعون."
+    },
+    {
+      "id": "quran_b10",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 1,
+      "sentences": [
+        15,
+        16
+      ],
+      "question": "ما الفرق بين الهمزة واللمزة؟",
+      "reference_answer": "الهمزة الطعان في الناس بالقول، واللمزة الطعان بالإشارة والعين."
+    },
+    {
+      "id": "quran_b11",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 2,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ما معنى الموقدة؟",
+      "reference_answer": "المستعرة المشتعلة في سورة الهمزة."
+    },
+    {
+      "id": "quran_b12",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 2,
+      "sentences": [
+        3,
+        3
+      ],
+      "question": "ما معنى مؤصدة؟",
+      "reference_answer": "مطبقة مغلقة في سورة الهمزة."
+    },
+    {
+      "id": "quran_b13",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 2,
+      "sentences": [
+        11,
+        12
+      ],
+      "question": "ما الفرق بين علم اليقين وعين اليقين؟",
+      "reference_answer": "علم اليقين العلم المؤكد، وعين اليقين المشاهدة المؤكدة."
+    },
+    {
+      "id": "quran_b14",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 4,
+      "sentences": [
+        10,
+        10
+      ],
+      "question": "بم وصف القرآن ليلة القدر؟",
+      "reference_answer": "خير من ألف شهر في العبادة."
+    },
+    {
+      "id": "quran_b15",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 5,
+      "sentences": [
+        3,
+        3
+      ],
+      "question": "ما معنى الناصية؟",
+      "reference_answer": "مقدمة الرأس في سورة العلق."
+    },
+    {
+      "id": "quran_b16",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 5,
+      "sentences": [
+        6,
+        6
+      ],
+      "question": "ما معنى طور سينين؟",
+      "reference_answer": "جبل الطور الذي كلم الله عليه موسى."
+    },
+    {
+      "id": "quran_b17",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 7,
+      "sentences": [
+        5,
+        5
+      ],
+      "question": "ما معنى الغاشية؟",
+      "reference_answer": "القيامة تغشى الناس في سورة الغاشية."
+    },
+    {
+      "id": "quran_b18",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 7,
+      "sentences": [
+        6,
+        6
+      ],
+      "question": "ما معنى الضريع؟",
+      "reference_answer": "طعام أهل النار لا يسمن في سورة الغاشية."
+    },
+    {
+      "id": "quran_b19",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 8,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ما الشفع والوتر؟",
+      "reference_answer": "الزوج والفرد في سورة الفجر."
+    },
+    {
+      "id": "quran_b20",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 9,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ما معنى إطعام في يوم ذي مسغبة؟",
+      "reference_answer": "إطعام وقت المجاعة في سورة البلد."
+    },
+    {
+      "id": "quran_b21",
+      "branch": "quran",
+      "source_id": "quran_vocab_v1",
+      "chunk": 10,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "لماذا كذبت ثمود نبيها؟",
+      "reference_answer": "سبب تكذيبهم الطغيان في سورة الشمس."
+    },
+    {
+      "id": "quran_b22",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 0,
+      "sentences": [
+        8,
+        8
+      ],
+      "question": "مم يستعيذ النبي في سورة الناس؟",
+      "reference_answer": "برب الناس وملكهم وإلههم من شر الشيطان الموسوس الذي يختفي بعد الوسوسة من الجن والبشر."
+    },
+    {
+      "id": "quran_b23",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 0,
+      "sentences": [
+        17,
+        17
+      ],
+      "question": "بم أمر الله نبيه في سورة الفلق؟",
+      "reference_answer": "الاستعاذة برب الصبح من كل المخلوقات المؤذية ومن ظلمة الليل ومن السحر ومن الحسد."
+    },
+    {
+      "id": "quran_b24",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 1,
+      "sentences": [
+        3,
+        3
+      ],
+      "question": "ماذا تنفي سورة الإخلاص وماذا تثبت؟",
+      "reference_answer": "تنفي الولد والوالد والمثيل عن الله وتثبت صمديته أي قصده في الحوائج."
+    },
+    {
+      "id": "quran_b25",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 1,
+      "sentences": [
+        12,
+        13
+      ],
+      "question": "لماذا عذب أبو لهب وامرأته في سورة المسد؟",
+      "reference_answer": "هلاك أبي لهب عدو الدعوة وامرأته ناقلة الحطب للإيذاء، والمسد الليف المفتول يصور عذابهما."
+    },
+    {
+      "id": "quran_b26",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 1,
+      "sentences": [
+        20,
+        21
+      ],
+      "question": "لماذا أمر الله بالتسبيح والاستغفار عند النصر؟",
+      "reference_answer": "لأن النصر نعمة تستوجب الشكر لا الكبر."
+    },
+    {
+      "id": "quran_b27",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 2,
+      "sentences": [
+        9,
+        10
+      ],
+      "question": "لماذا تكرر النفي في سورة الكافرون؟",
+      "reference_answer": "للتأكيد على استحالة اللقاء بين التوحيد والشرك."
+    },
+    {
+      "id": "quran_b28",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 2,
+      "sentences": [
+        17,
+        18
+      ],
+      "question": "ما تفسير سورة الكوثر؟",
+      "reference_answer": "عطاء الله لنبيه نهر الكوثر في الجنة، والأمر بالصلاة والنحر شكرا."
+    },
+    {
+      "id": "quran_b29",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 3,
+      "sentences": [
+        22,
+        23
+      ],
+      "question": "كيف حمى الله بيته من جيش أبرهة؟",
+      "reference_answer": "بالطير الأبابيل والحجارة المسجلة فصاروا كورق الزرع المأكول."
+    },
+    {
+      "id": "quran_b30",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 5,
+      "sentences": [
+        10,
+        11
+      ],
+      "question": "بم ذم الله التكاثر وبم وعد في سورة التكاثر؟",
+      "reference_answer": "ذم الانشغال بالمفاخرة بالكثرة حتى الموت، والوعيد برؤية الجحيم والسؤال عن النعيم."
+    },
+    {
+      "id": "quran_b31",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 5,
+      "sentences": [
+        26,
+        27
+      ],
+      "question": "ما التفسير الإجمالي لسورة القارعة؟",
+      "reference_answer": "أهوال القيامة: تطاير الناس كالفراش ودك الجبال كالصوف، ثم وزن الأعمال فريق في عيشة راضية وفريق في الهاوية."
+    },
+    {
+      "id": "quran_b32",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 6,
+      "sentences": [
+        13,
+        13
+      ],
+      "question": "على ماذا أقسم الله في سورة العاديات؟",
+      "reference_answer": "قسم بالخيل المجاهدة على جحود الإنسان لنعم ربه وشدة حبه للمال."
+    },
+    {
+      "id": "quran_b33",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 7,
+      "sentences": [
+        9,
+        9
+      ],
+      "question": "ما تفسير سورة القدر؟",
+      "reference_answer": "نزول القرآن في ليلة مباركة خير من عبادة ألف شهر، وتنزل الملائكة بالرحمات، وهي سلام حتى الفجر."
+    },
+    {
+      "id": "quran_b34",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 8,
+      "sentences": [
+        14,
+        14
+      ],
+      "question": "ما البشارة المكررة في سورة الشرح؟",
+      "reference_answer": "بشارة مكررة بأن مع العسر يسرا."
+    },
+    {
+      "id": "quran_b35",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 9,
+      "sentences": [
+        8,
+        10
+      ],
+      "question": "لماذا نزلت سورة الضحى وما دروسها العملية؟",
+      "reference_answer": "نزلت تسلية للنبي بعد فتور الوحي، والدروس: الشكر العملي لليتيم والسائل، والتحدث بالنعم شكر لا فخر."
+    },
+    {
+      "id": "quran_b36",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 10,
+      "sentences": [
+        24,
+        25
+      ],
+      "question": "على ماذا أقسم الله في سورة الشمس وما قصتها؟",
+      "reference_answer": "أحد عشر قسما على فلاح من زكى نفسه وخيبة من دساها، ثم قصة ثمود كنموذج للمكذبين: عقر الناقة فدمدم عليهم."
+    },
+    {
+      "id": "quran_b37",
+      "branch": "quran",
+      "source_id": "juzamma_tafsir_v1",
+      "chunk": 14,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "لماذا وصفت آية الكرسي بأنها أعظم آية؟",
+      "reference_answer": "لاشتمالها على توحيد الألوهية والحياة والقيومية ونفي السنة والنوم وملكية السماوات والأرض وحصر الشفاعة بإذنه وإحاطة العلم وسعة الكرسي ونفي المشقة والعظمة المطلقة."
+    },
+    {
+      "id": "nahw_b01",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 0,
+      "sentences": [
+        0,
+        1
+      ],
+      "question": "أعرب كلمة العلم في جملة: العلم نور.",
+      "reference_answer": "العلم مبتدأ مرفوع وعلامة رفعه الضمة الظاهرة."
+    },
+    {
+      "id": "nahw_b02",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 0,
+      "sentences": [
+        4,
+        5
+      ],
+      "question": "استخرج الفاعل من جملة: شرح المعلم الدرس.",
+      "reference_answer": "الفاعل كلمة المعلم مرفوع بالضمة."
+    },
+    {
+      "id": "nahw_b03",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 0,
+      "sentences": [
+        6,
+        7
+      ],
+      "question": "استخرج المفعول به من جملة: قرأ الطالب الكتاب.",
+      "reference_answer": "المفعول به كلمة الكتاب منصوب بالفتحة."
+    },
+    {
+      "id": "nahw_b04",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 0,
+      "sentences": [
+        10,
+        11
+      ],
+      "question": "ما إعراب كلمة المعلمين في جملة: كافأ المدير المعلمين؟",
+      "reference_answer": "مفعول به منصوب وعلامة نصبه الياء لأنه جمع مذكر سالم."
+    },
+    {
+      "id": "nahw_b05",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 1,
+      "sentences": [
+        1,
+        2
+      ],
+      "question": "أدخل كان على جملة: الجو جميل.",
+      "reference_answer": "كان الجو جميلا فالجو اسم كان مرفوع وجميلا خبر كان منصوب."
+    },
+    {
+      "id": "nahw_b06",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 1,
+      "sentences": [
+        3,
+        4
+      ],
+      "question": "أدخل إن على جملة: الصدق فضيلة.",
+      "reference_answer": "إن الصدق فضيلة فالصدق اسم إن منصوب وفضيلة خبر إن مرفوع."
+    },
+    {
+      "id": "nahw_b07",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 1,
+      "sentences": [
+        5,
+        6
+      ],
+      "question": "ما عمل أصبح في الجملة؟",
+      "reference_answer": "أصبح فعل ناسخ يرفع الاسم وينصب الخبر مثل أصبح العلم متقدما."
+    },
+    {
+      "id": "nahw_b08",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 1,
+      "sentences": [
+        9,
+        10
+      ],
+      "question": "ابن الفعل كتب للمجهول.",
+      "reference_answer": "كتب بضم الكاف وكسر التاء ويصبح المفعول نائب فاعل مرفوعا."
+    },
+    {
+      "id": "nahw_b09",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 2,
+      "sentences": [
+        2,
+        3
+      ],
+      "question": "استخرج تمييزا من جملة: اشتريت عشرين قلما.",
+      "reference_answer": "التمييز كلمة قلما منصوب بالفتحة."
+    },
+    {
+      "id": "nahw_b10",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 2,
+      "sentences": [
+        4,
+        5
+      ],
+      "question": "أعرب المستثنى في جملة: نجح الطلاب إلا محمدا.",
+      "reference_answer": "محمدا مستثنى منصوب بالفتحة لأن الكلام تام موجب."
+    },
+    {
+      "id": "nahw_b11",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 2,
+      "sentences": [
+        8,
+        9
+      ],
+      "question": "استخرج نعتا من جملة: هذا طالب مجتهد.",
+      "reference_answer": "النعت كلمة مجتهد مرفوع يطابق المنعوت طالب."
+    },
+    {
+      "id": "nahw_b12",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 3,
+      "sentences": [
+        2,
+        3
+      ],
+      "question": "ما إعراب كلمة أبوك في جملة: حضر أبوك؟",
+      "reference_answer": "فاعل مرفوع وعلامة رفعه الواو لأنه من الأسماء الخمسة."
+    },
+    {
+      "id": "nahw_b13",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 3,
+      "sentences": [
+        8,
+        9
+      ],
+      "question": "ما إعراب الفعل يكتبون في جملة: الطلاب يكتبون الدرس؟",
+      "reference_answer": "فعل مضارع مرفوع وعلامة رفعه ثبوت النون لأنه من الأفعال الخمسة."
+    },
+    {
+      "id": "nahw_b14",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 3,
+      "sentences": [
+        10,
+        11
+      ],
+      "question": "ما إعراب الفعل في جملة: لن يكتبوا الدرس؟",
+      "reference_answer": "فعل مضارع منصوب بلن وعلامة نصبه حذف النون لأنه من الأفعال الخمسة."
+    },
+    {
+      "id": "nahw_b15",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 4,
+      "sentences": [
+        6,
+        7
+      ],
+      "question": "ما إعراب كلمة مساجد في جملة: صليت في مساجد كثيرة؟",
+      "reference_answer": "اسم مجرور بفي وعلامة جره الفتحة لأنه ممنوع من الصرف."
+    },
+    {
+      "id": "nahw_b16",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 5,
+      "sentences": [
+        1,
+        2
+      ],
+      "question": "حول الجملة للمثنى: الطالب مجتهد.",
+      "reference_answer": "الطالبان مجتهدان برفع المبتدأ والخبر بالألف."
+    },
+    {
+      "id": "nahw_b17",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 5,
+      "sentences": [
+        7,
+        8
+      ],
+      "question": "صحح الخطأ: حضرا الطالبان.",
+      "reference_answer": "الصواب حضر الطالبان لأن الفعل لا يثنى مع الفاعل الظاهر."
+    },
+    {
+      "id": "nahw_b18",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 6,
+      "sentences": [
+        6,
+        7
+      ],
+      "question": "ما إعراب إياك في جملة: إياك نعبد؟",
+      "reference_answer": "ضمير منفصل مبني في محل نصب مفعول به مقدم."
+    },
+    {
+      "id": "nahw_b19",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 7,
+      "sentences": [
+        6,
+        7
+      ],
+      "question": "حول العدد: 3 كتاب.",
+      "reference_answer": "ثلاثة كتب بمخالفة المعدود وتمييز جمع مجرور."
+    },
+    {
+      "id": "nahw_b20",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 8,
+      "sentences": [
+        3,
+        4
+      ],
+      "question": "ما إعراب كلمة محمد في جملة: إن محمدا مجتهد؟",
+      "reference_answer": "اسم إن منصوب بالفتحة."
+    },
+    {
+      "id": "nahw_b21",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 9,
+      "sentences": [
+        4,
+        5
+      ],
+      "question": "حول للمجهول: كتب الطالب الدرس.",
+      "reference_answer": "كتب الدرس بضم الكاف والدرس نائب فاعل مرفوع."
+    },
+    {
+      "id": "nahw_b22",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 10,
+      "sentences": [
+        10,
+        11
+      ],
+      "question": "أعرب الجملة: العلماء ورثة الأنبياء.",
+      "reference_answer": "العلماء مبتدأ مرفوع بالضمة وورثة خبر مرفوع بالضمة وهو مضاف والأنبياء مضاف إليه مجرور بالكسرة."
+    },
+    {
+      "id": "nahw_b23",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 13,
+      "sentences": [
+        5,
+        7
+      ],
+      "question": "فرق بين كم الخبرية وكم الاستفهامية في التمييز.",
+      "reference_answer": "كم الخبرية تفيد الكثرة وتمييزها مجرور مثل كم كتاب قرأت، وكم الاستفهامية تسأل عن العدد وتمييزها منصوب مثل كم كتابا قرأت."
+    },
+    {
+      "id": "nahw_b24",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 16,
+      "sentences": [
+        10,
+        11
+      ],
+      "question": "اشرح عمل ظن وأخواتها مع مثال.",
+      "reference_answer": "تنصب مفعولين أصلهما المبتدأ والخبر مثل ظننت الجو جميلا فالجو مفعول أول وجميلا مفعول ثان."
+    },
+    {
+      "id": "nahw_b25",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 17,
+      "sentences": [
+        6,
+        7
+      ],
+      "question": "عدد أدوات نصب المضارع مع مثال.",
+      "reference_answer": "أن ولن وكي وحتى ولام التعليل مثل لن ينجح المهمل."
+    },
+    {
+      "id": "nahw_b26",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 18,
+      "sentences": [
+        13,
+        14
+      ],
+      "question": "أعرب الكلمات الملونة تقديرا: جاء الفتى.",
+      "reference_answer": "الفتى فاعل مرفوع بالضمة المقدرة للتعذر."
+    },
+    {
+      "id": "nahw_b27",
+      "branch": "nahw",
+      "source_id": "exam_bank_nahw_v1",
+      "chunk": 21,
+      "sentences": [
+        7,
+        8
+      ],
+      "question": "علل كسر همزة إن في: إن العلم نور.",
+      "reference_answer": "لأنها في أول الكلام."
+    },
+    {
+      "id": "hadith_b01",
+      "branch": "hadith",
+      "source_id": "irab_quran_hadith_v1",
+      "chunk": 5,
+      "sentences": [
+        22,
+        26
+      ],
+      "question": "أعرب: وإنما لكل امرئ ما نوى.",
+      "reference_answer": "إنما كافة، واللام حرف جر وكل اسم مجرور وهو مضاف، وامرئ مضاف إليه، وما اسم موصول مبتدأ مؤخر، ونوى فعل ماض والفاعل مستتر والجملة صلة."
+    },
+    {
+      "id": "hadith_b02",
+      "branch": "hadith",
+      "source_id": "irab_quran_hadith_v1",
+      "chunk": 6,
+      "sentences": [
+        2,
+        2
+      ],
+      "question": "أعرب: الطهور شطر الإيمان.",
+      "reference_answer": "مبتدأ وخبر مرفوعان."
+    },
+    {
+      "id": "hadith_b03",
+      "branch": "hadith",
+      "source_id": "irab_quran_hadith_v1",
+      "chunk": 6,
+      "sentences": [
+        3,
+        7
+      ],
+      "question": "أعرب: الحمد لله تملأ الميزان.",
+      "reference_answer": "الحمد مبتدأ، ولله جار ومجرور متعلق بخبر محذوف، وتملأ فعل مضارع مرفوع والفاعل مستتر، والميزان مفعول به."
+    },
+    {
+      "id": "hadith_b04",
+      "branch": "hadith",
+      "source_id": "irab_quran_hadith_v1",
+      "chunk": 6,
+      "sentences": [
+        8,
+        14
+      ],
+      "question": "أعرب: لا يؤمن أحدكم حتى يحب لأخيه.",
+      "reference_answer": "لا نافية، ويؤمن فعل مضارع مرفوع، وأحدكم فاعل مرفوع والكاف مضاف إليه، وحتى حرف غاية ونصب، ويحب فعل مضارع منصوب بأن مضمرة، واللام حرف جر وأخيه اسم مجرور بالياء لأنه من الأسماء الخمسة."
+    },
+    {
+      "id": "hadith_b05",
+      "branch": "hadith",
+      "source_id": "irab_quran_hadith_v1",
+      "chunk": 6,
+      "sentences": [
+        20,
+        20
+      ],
+      "question": "أعرب: الكلمة الطيبة صدقة.",
+      "reference_answer": "مبتدأ وخبر ومضاف إليه فالطيبة نعت مرفوع."
+    },
+    {
+      "id": "hadith_b06",
+      "branch": "hadith",
+      "source_id": "irab_quran_hadith_v1",
+      "chunk": 7,
+      "sentences": [
+        0,
+        3
+      ],
+      "question": "أعرب: تبسمك في وجه أخيك صدقة.",
+      "reference_answer": "تبسمك مبتدأ مرفوع والكاف مضاف إليه، وفي وجه جار ومجرور متعلق بالمصدر تبسم، وأخيك مضاف إليه مجرور بالياء والكاف مضاف إليه، وصدقة خبر مرفوع."
+    },
+    {
+      "id": "hadith_b07",
+      "branch": "hadith",
+      "source_id": "irab_quran_hadith_v1",
+      "chunk": 7,
+      "sentences": [
+        4,
+        10
+      ],
+      "question": "أعرب: المسلم من سلم المسلمون من لسانه ويده.",
+      "reference_answer": "المسلم مبتدأ، ومن اسم موصول خبر، وسلم فعل ماض والفاعل مستتر، والمسلمون فاعل مرفوع بالواو والجملة صلة الموصول، ولسانه ويده جار ومجرور متعلق بسلم."
+    },
+    {
+      "id": "hadith_b08",
+      "branch": "hadith",
+      "source_id": "irab_quran_hadith_v1",
+      "chunk": 7,
+      "sentences": [
+        11,
+        15
+      ],
+      "question": "أعرب: خيركم من تعلم العلم وعلمه.",
+      "reference_answer": "خيركم مبتدأ مرفوع والكاف مضاف إليه، ومن اسم موصول خبر، وتعلم فعل ماض والفاعل مستتر، والعلم مفعول به، وعلمه معطوف منصوب والهاء مضاف إليه."
+    },
+    {
+      "id": "hadith_b09",
+      "branch": "hadith",
+      "source_id": "irab_quran_hadith_v1",
+      "chunk": 8,
+      "sentences": [
+        0,
+        5
+      ],
+      "question": "أعرب: عمل أحدكم عملا أن يتقنه.",
+      "reference_answer": "عمل ماض مبني في محل جزم، وأحدكم فاعل والكاف مضاف إليه، وعملا مفعول به، وأن مصدرية ناصبة، ويتقنه فعل مضارع منصوب والفاعل مستتر والهاء مفعول به."
+    },
+    {
+      "id": "hadith_b10",
+      "branch": "hadith",
+      "source_id": "irab_quran_hadith_v1",
+      "chunk": 8,
+      "sentences": [
+        6,
+        6
+      ],
+      "question": "أعرب: الدين النصيحة.",
+      "reference_answer": "مبتدأ وخبر."
+    },
+    {
+      "id": "hadith_b11",
+      "branch": "hadith",
+      "source_id": "irab_quran_hadith_v1",
+      "chunk": 8,
+      "sentences": [
+        7,
+        10
+      ],
+      "question": "أعرب: لا ضرر ولا ضرار.",
+      "reference_answer": "لا نافية للجنس، وضرر اسمها مبني على الفتح، والواو عاطفة، ولا ضرار مثلها."
+    },
+    {
+      "id": "hadith_b12",
+      "branch": "hadith",
+      "source_id": "irab_quran_hadith_v1",
+      "chunk": 8,
+      "sentences": [
+        11,
+        11
+      ],
+      "question": "أعرب: الأعمال بالنيات.",
+      "reference_answer": "مبتدأ وجار ومجرور متعلق بخبر محذوف."
+    },
+    {
+      "id": "sarf_b01",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 0,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ما مصدر الفعل كتب؟",
+      "reference_answer": "مصدر الفعل كتب هو كتابة."
+    },
+    {
+      "id": "sarf_b02",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 0,
+      "sentences": [
+        2,
+        2
+      ],
+      "question": "ما اسم الفاعل واسم المفعول من الفعل كتب؟",
+      "reference_answer": "اسم الفاعل كاتب واسم المفعول مكتوب."
+    },
+    {
+      "id": "sarf_b03",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 0,
+      "sentences": [
+        3,
+        3
+      ],
+      "question": "صنف الفعل كتب من حيث الصحة والاعتلال.",
+      "reference_answer": "فعل صحيح سالم."
+    },
+    {
+      "id": "sarf_b04",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 0,
+      "sentences": [
+        6,
+        9
+      ],
+      "question": "ما مصدر الفعل قرأ؟",
+      "reference_answer": "مصدر الفعل قرأ هو قراءة."
+    },
+    {
+      "id": "sarf_b05",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 0,
+      "sentences": [
+        7,
+        10
+      ],
+      "question": "استخرج اسم الفاعل واسم المفعول من الفعل قرأ.",
+      "reference_answer": "اسم الفاعل قارئ واسم المفعول مقروء."
+    },
+    {
+      "id": "sarf_b06",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 0,
+      "sentences": [
+        8,
+        12
+      ],
+      "question": "ما نوع الفعل قرأ؟",
+      "reference_answer": "فعل صحيح مهموز."
+    },
+    {
+      "id": "sarf_b07",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 0,
+      "sentences": [
+        16,
+        16
+      ],
+      "question": "ما ماضي الفعل سأل ومضارعه وأمره؟",
+      "reference_answer": "الماضي سأل والمضارع يسأل والأمر اسأل."
+    },
+    {
+      "id": "sarf_b08",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 0,
+      "sentences": [
+        17,
+        17
+      ],
+      "question": "ما مصدر الفعل سأل؟",
+      "reference_answer": "مصدر الفعل سأل هو سؤال."
+    },
+    {
+      "id": "sarf_b09",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 0,
+      "sentences": [
+        18,
+        18
+      ],
+      "question": "ما اسم الفاعل واسم المفعول من الفعل سأل؟",
+      "reference_answer": "اسم الفاعل سائل واسم المفعول مسؤول."
+    },
+    {
+      "id": "sarf_b10",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 1,
+      "sentences": [
+        6,
+        6
+      ],
+      "question": "ما مصدر الفعل أخذ؟",
+      "reference_answer": "مصدر الفعل أخذ هو أخذ."
+    },
+    {
+      "id": "sarf_b11",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 1,
+      "sentences": [
+        4,
+        7
+      ],
+      "question": "ما اسم الفاعل من الفعل أخذ؟",
+      "reference_answer": "اسم الفاعل آخذ واسم المفعول مأخوذ."
+    },
+    {
+      "id": "sarf_b12",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 1,
+      "sentences": [
+        5,
+        8
+      ],
+      "question": "ما نوع الفعل أخذ؟",
+      "reference_answer": "فعل صحيح مهموز."
+    },
+    {
+      "id": "sarf_b13",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 1,
+      "sentences": [
+        13,
+        13
+      ],
+      "question": "ما مضارع الفعل أكل وأمره؟",
+      "reference_answer": "المضارع يأكل والأمر كل."
+    },
+    {
+      "id": "sarf_b14",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 1,
+      "sentences": [
+        14,
+        14
+      ],
+      "question": "ما مصدر الفعل أكل؟",
+      "reference_answer": "مصدر الفعل أكل هو أكل."
+    },
+    {
+      "id": "sarf_b15",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 1,
+      "sentences": [
+        15,
+        15
+      ],
+      "question": "ما اسم المفعول من الفعل أكل؟",
+      "reference_answer": "اسم المفعول مأكول."
+    },
+    {
+      "id": "sarf_b16",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 2,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ما ماضي الفعل مد ومضارعه وأمره؟",
+      "reference_answer": "الماضي مد والمضارع يمد والأمر مد."
+    },
+    {
+      "id": "sarf_b17",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 2,
+      "sentences": [
+        3,
+        3
+      ],
+      "question": "ما اسم الفاعل من الفعل مد؟",
+      "reference_answer": "اسم الفاعل ماد واسم المفعول ممدود."
+    },
+    {
+      "id": "sarf_b18",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 2,
+      "sentences": [
+        4,
+        4
+      ],
+      "question": "صنف الفعل مد من حيث الصحة والاعتلال.",
+      "reference_answer": "فعل صحيح مضعف."
+    },
+    {
+      "id": "sarf_b19",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 2,
+      "sentences": [
+        9,
+        9
+      ],
+      "question": "ما أمر الفعل شد؟",
+      "reference_answer": "الأمر اشدد."
+    },
+    {
+      "id": "sarf_b20",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 2,
+      "sentences": [
+        11,
+        11
+      ],
+      "question": "ما اسم المفعول من الفعل شد؟",
+      "reference_answer": "اسم المفعول مشدود."
+    },
+    {
+      "id": "sarf_b21",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 2,
+      "sentences": [
+        12,
+        12
+      ],
+      "question": "ما نوع الفعل شد؟",
+      "reference_answer": "فعل صحيح مضعف."
+    },
+    {
+      "id": "sarf_b22",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 2,
+      "sentences": [
+        17,
+        17
+      ],
+      "question": "ما مضارع الفعل عد؟",
+      "reference_answer": "الماضي عد والمضارع يعد والأمر عد."
+    },
+    {
+      "id": "sarf_b23",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 2,
+      "sentences": [
+        20,
+        20
+      ],
+      "question": "صنف الفعل عد من حيث الصحة والاعتلال.",
+      "reference_answer": "فعل صحيح مضعف."
+    },
+    {
+      "id": "sarf_b24",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 40,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ما ماضي الفعل قر وأمره؟",
+      "reference_answer": "الماضي قر والمضارع يقر والأمر قر."
+    },
+    {
+      "id": "sarf_b25",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 40,
+      "sentences": [
+        2,
+        2
+      ],
+      "question": "ما مصدر الفعل قر؟",
+      "reference_answer": "مصدر الفعل قر هو قرار."
+    },
+    {
+      "id": "sarf_b26",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 40,
+      "sentences": [
+        3,
+        3
+      ],
+      "question": "ما اسم الفاعل واسم المفعول من الفعل قر؟",
+      "reference_answer": "اسم الفاعل قار واسم المفعول مقرور."
+    },
+    {
+      "id": "sarf_b27",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 40,
+      "sentences": [
+        9,
+        9
+      ],
+      "question": "ما أمر الفعل دل؟",
+      "reference_answer": "الماضي دل والمضارع يدل والأمر دل."
+    },
+    {
+      "id": "sarf_b28",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 40,
+      "sentences": [
+        10,
+        10
+      ],
+      "question": "ما مصدر الفعل دل؟",
+      "reference_answer": "مصدر الفعل دل هو دلالة."
+    },
+    {
+      "id": "sarf_b29",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 40,
+      "sentences": [
+        19,
+        19
+      ],
+      "question": "ما اسم المفعول من الفعل مل؟",
+      "reference_answer": "اسم المفعول مملول."
+    },
+    {
+      "id": "sarf_b30",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 41,
+      "sentences": [
+        4,
+        4
+      ],
+      "question": "ما ماضي الفعل جل؟",
+      "reference_answer": "الماضي جل والمضارع يجل والأمر جل."
+    },
+    {
+      "id": "sarf_b31",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 41,
+      "sentences": [
+        5,
+        5
+      ],
+      "question": "ما مصدر الفعل جل؟",
+      "reference_answer": "مصدر الفعل جل هو جلال."
+    },
+    {
+      "id": "sarf_b32",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 41,
+      "sentences": [
+        6,
+        6
+      ],
+      "question": "ما اسم الفاعل من الفعل جل؟",
+      "reference_answer": "اسم الفاعل جال واسم المفعول مجلو."
+    },
+    {
+      "id": "sarf_b33",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 41,
+      "sentences": [
+        12,
+        12
+      ],
+      "question": "ما مضارع الفعل دق؟",
+      "reference_answer": "الماضي دق والمضارع يدق والأمر دق."
+    },
+    {
+      "id": "sarf_b34",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 41,
+      "sentences": [
+        14,
+        14
+      ],
+      "question": "ما اسم الفاعل واسم المفعول من الفعل دق؟",
+      "reference_answer": "اسم الفاعل داق واسم المفعول مدقوق."
+    },
+    {
+      "id": "sarf_b35",
+      "branch": "sarf",
+      "source_id": "gen_sarf_tables_p1_v1",
+      "chunk": 41,
+      "sentences": [
+        18,
+        21
+      ],
+      "question": "ما مصدر الفعل رق؟",
+      "reference_answer": "مصدر الفعل رق هو رقة."
+    },
+    {
+      "id": "lugha_b01",
+      "branch": "lugha",
+      "source_id": "gen_vocab_bank_v1",
+      "chunk": 0,
+      "sentences": [
+        4,
+        4
+      ],
+      "question": "ما معنى كلمة الجهل؟",
+      "reference_answer": "عدم المعرفة."
+    },
+    {
+      "id": "lugha_b02",
+      "branch": "lugha",
+      "source_id": "gen_vocab_bank_v1",
+      "chunk": 0,
+      "sentences": [
+        9,
+        9
+      ],
+      "question": "ما مضاد كلمة النور؟",
+      "reference_answer": "الظلام."
+    },
+    {
+      "id": "lugha_b03",
+      "branch": "lugha",
+      "source_id": "gen_vocab_bank_v1",
+      "chunk": 0,
+      "sentences": [
+        14,
+        14
+      ],
+      "question": "ما جمع كلمة الظلام؟",
+      "reference_answer": "الظلمات."
+    },
+    {
+      "id": "lugha_b04",
+      "branch": "lugha",
+      "source_id": "gen_vocab_bank_v1",
+      "chunk": 0,
+      "sentences": [
+        16,
+        16
+      ],
+      "question": "ما معنى كلمة الحق؟",
+      "reference_answer": "الثابت الصحيح."
+    },
+    {
+      "id": "lugha_b05",
+      "branch": "lugha",
+      "source_id": "gen_vocab_bank_v1",
+      "chunk": 0,
+      "sentences": [
+        18,
+        18
+      ],
+      "question": "ما جمع كلمة الحق؟",
+      "reference_answer": "الحقوق."
+    },
+    {
+      "id": "lugha_b06",
+      "branch": "lugha",
+      "source_id": "gen_vocab_bank_v1",
+      "chunk": 0,
+      "sentences": [
+        22,
+        25
+      ],
+      "question": "ما مضاد كلمة العدل؟",
+      "reference_answer": "الظلم."
+    },
+    {
+      "id": "lugha_b07",
+      "branch": "lugha",
+      "source_id": "gen_vocab_bank_v1",
+      "chunk": 1,
+      "sentences": [
+        0,
+        2
+      ],
+      "question": "ما معنى كلمة الظلم؟",
+      "reference_answer": "الجور."
+    },
+    {
+      "id": "lugha_b08",
+      "branch": "lugha",
+      "source_id": "gen_vocab_bank_v1",
+      "chunk": 1,
+      "sentences": [
+        6,
+        6
+      ],
+      "question": "ما معنى كلمة الصدق؟",
+      "reference_answer": "قول الحق."
+    },
+    {
+      "id": "lugha_b09",
+      "branch": "lugha",
+      "source_id": "gen_vocab_bank_v1",
+      "chunk": 1,
+      "sentences": [
+        10,
+        10
+      ],
+      "question": "ما معنى كلمة الكذب؟",
+      "reference_answer": "قول الباطل."
+    },
+    {
+      "id": "lugha_b10",
+      "branch": "lugha",
+      "source_id": "gen_vocab_bank_v1",
+      "chunk": 1,
+      "sentences": [
+        19,
+        22
+      ],
+      "question": "ما معنى كلمة الشجاعة؟",
+      "reference_answer": "الجرأة."
+    },
+    {
+      "id": "lugha_b11",
+      "branch": "lugha",
+      "source_id": "gen_vocab_bank_v1",
+      "chunk": 100,
+      "sentences": [
+        2,
+        3
+      ],
+      "question": "ما معنى كلمة الموسيقى وما مضادها؟",
+      "reference_answer": "معنى كلمة الموسيقى: الأنغام. مضاد كلمة الموسيقى: الصمت."
+    },
+    {
+      "id": "lugha_b12",
+      "branch": "lugha",
+      "source_id": "gen_vocab_bank_v1",
+      "chunk": 100,
+      "sentences": [
+        7,
+        12
+      ],
+      "question": "ما معنى كلمة الأدب وما جمعها؟",
+      "reference_answer": "معنى كلمة الأدب: الإنتاج الفكري. جمع كلمة الأدب: الآداب."
+    },
+    {
+      "id": "lugha_b13",
+      "branch": "lugha",
+      "source_id": "gen_vocab_bank_v1",
+      "chunk": 100,
+      "sentences": [
+        11,
+        15
+      ],
+      "question": "ما معنى كلمة الشعر وما مضادها؟",
+      "reference_answer": "معنى كلمة الشعر: النظم. مضاد كلمة الشعر: النثر."
+    },
+    {
+      "id": "lugha_b14",
+      "branch": "lugha",
+      "source_id": "gen_vocab_bank_v1",
+      "chunk": 100,
+      "sentences": [
+        15,
+        19
+      ],
+      "question": "ما معنى كلمة القصة وما مضادها؟",
+      "reference_answer": "معنى كلمة القصة: الحكاية. مضاد كلمة القصة: الواقع."
+    },
+    {
+      "id": "lugha_b15",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 0,
+      "sentences": [
+        0,
+        0
+      ],
+      "question": "ما الاشتقاق؟",
+      "reference_answer": "أخذ كلمة من أخرى مع تناسب في المعنى والحروف."
+    },
+    {
+      "id": "lugha_b16",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 0,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ما الاشتقاق الصغير؟",
+      "reference_answer": "أخذ صيغة من صيغة كاسم الفاعل من الفعل."
+    },
+    {
+      "id": "lugha_b17",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 0,
+      "sentences": [
+        3,
+        3
+      ],
+      "question": "ما الاشتقاق الكبير؟",
+      "reference_answer": "تقليب حروف الكلمة الستة تقاليب مثل جبر."
+    },
+    {
+      "id": "lugha_b18",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 0,
+      "sentences": [
+        6,
+        6
+      ],
+      "question": "ما الاشتقاق الأكبر؟",
+      "reference_answer": "مناسبة الحروف في المخرج مثل نعق ونهق."
+    },
+    {
+      "id": "lugha_b19",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 0,
+      "sentences": [
+        8,
+        8
+      ],
+      "question": "ما النحت؟",
+      "reference_answer": "أخذ كلمة من كلمتين مثل بسملة من بسم الله."
+    },
+    {
+      "id": "lugha_b20",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 0,
+      "sentences": [
+        13,
+        13
+      ],
+      "question": "ما الترادف؟",
+      "reference_answer": "كلمات مختلفة الألفاظ متفقة المعنى."
+    },
+    {
+      "id": "lugha_b21",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 1,
+      "sentences": [
+        7,
+        7
+      ],
+      "question": "ما المشترك اللفظي؟",
+      "reference_answer": "لفظ واحد لمعان متعددة."
+    },
+    {
+      "id": "lugha_b22",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 1,
+      "sentences": [
+        8,
+        8
+      ],
+      "question": "مثل للمشترك اللفظي بكلمة العين.",
+      "reference_answer": "العين للباصرة وللماء وللجاسوس وللذهب."
+    },
+    {
+      "id": "lugha_b23",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 1,
+      "sentences": [
+        14,
+        14
+      ],
+      "question": "ما الأضداد؟",
+      "reference_answer": "كلمات تدل على الشيء وضده بلفظ واحد."
+    },
+    {
+      "id": "lugha_b24",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 2,
+      "sentences": [
+        6,
+        6
+      ],
+      "question": "ما المعرب؟",
+      "reference_answer": "ما دخل العربية من لغات أخرى وعرب."
+    },
+    {
+      "id": "lugha_b25",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 2,
+      "sentences": [
+        7,
+        7
+      ],
+      "question": "اذكر أمثلة للكلمات المعربة من الفارسية.",
+      "reference_answer": "الإبريق والديباج والسندس."
+    },
+    {
+      "id": "lugha_b26",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 2,
+      "sentences": [
+        12,
+        13
+      ],
+      "question": "ما المولد؟ مثل له.",
+      "reference_answer": "ما استحدثه العرب بعد عصر الاحتجاج مثل السيارة والطائرة والقطار والجريدة."
+    },
+    {
+      "id": "lugha_b27",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 3,
+      "sentences": [
+        7,
+        8
+      ],
+      "question": "ما القلب المكاني؟ مثل له.",
+      "reference_answer": "تقديم بعض حروف الكلمة على بعض، مثاله جذب وجبذ بمعنى واحد."
+    },
+    {
+      "id": "lugha_b28",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 4,
+      "sentences": [
+        9,
+        9
+      ],
+      "question": "ما شروط الحذف في العربية؟",
+      "reference_answer": "وجود الدليل عليه وعدم الإخلال بالمعنى."
+    },
+    {
+      "id": "lugha_b29",
+      "branch": "lugha",
+      "source_id": "fiqh_lugha_v1",
+      "chunk": 5,
+      "sentences": [
+        11,
+        13
+      ],
+      "question": "متى تفصل الجملتان ومتى توصلان بالواو؟",
+      "reference_answer": "المتصلتان معنى بلا رابط عاطفي تفصلان غالبا، والمتنافرتان معنى تفصلان أيضا، والمتوسطتان توصلان بالواو."
+    },
+    {
+      "id": "balagha_b45",
+      "branch": "balagha",
+      "source_id": "balagha_v1",
+      "chunk": 0,
+      "sentences": [
+        0,
+        0
+      ],
+      "question": "ما علوم البلاغة الثلاثة؟",
+      "reference_answer": "علم البيان وعلم البديع وعلم المعاني."
+    },
+    {
+      "id": "balagha_b46",
+      "branch": "balagha",
+      "source_id": "balagha_v1",
+      "chunk": 0,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ماذا يدرس علم البيان؟",
+      "reference_answer": "التشبيه والاستعارة والكناية والمجاز المرسل."
+    },
+    {
+      "id": "balagha_b47",
+      "branch": "balagha",
+      "source_id": "balagha_v1",
+      "chunk": 0,
+      "sentences": [
+        5,
+        5
+      ],
+      "question": "ما أدوات التشبيه؟",
+      "reference_answer": "الكاف وكأن ومثل وشبه."
+    },
+    {
+      "id": "balagha_b48",
+      "branch": "balagha",
+      "source_id": "balagha_v1",
+      "chunk": 0,
+      "sentences": [
+        10,
+        10
+      ],
+      "question": "ما الاستعارة؟",
+      "reference_answer": "تشبيه حذف أحد ركنيه."
+    },
+    {
+      "id": "balagha_b49",
+      "branch": "balagha",
+      "source_id": "balagha_v1",
+      "chunk": 1,
+      "sentences": [
+        1,
+        1
+      ],
+      "question": "ما الاستعارة المكنية؟ مع مثال.",
+      "reference_answer": "ما حذف فيها المشبه به ورمز له بشيء من لوازمه مثل ضحكت الأيام لنا."
+    },
+    {
+      "id": "balagha_b50",
+      "branch": "balagha",
+      "source_id": "balagha_v1",
+      "chunk": 1,
+      "sentences": [
+        2,
+        2
+      ],
+      "question": "ما سر جمال الاستعارة؟",
+      "reference_answer": "التوضيح والتشخيص والتجسيم."
+    },
+    {
+      "id": "balagha_b51",
+      "branch": "balagha",
+      "source_id": "balagha_v1",
+      "chunk": 1,
+      "sentences": [
+        3,
+        3
+      ],
+      "question": "ما الكناية؟",
+      "reference_answer": "لفظ أريد به لازم معناه مع جواز إرادة المعنى الأصلي."
+    },
+    {
+      "id": "balagha_b52",
+      "branch": "balagha",
+      "source_id": "balagha_v1",
+      "chunk": 2,
+      "sentences": [
+        7,
+        7
+      ],
+      "question": "ما نوعا المحسنات البديعية؟",
+      "reference_answer": "محسنات معنوية ومحسنات لفظية."
+    },
+    {
+      "id": "balagha_b53",
+      "branch": "balagha",
+      "source_id": "balagha_v1",
+      "chunk": 3,
+      "sentences": [
+        8,
+        8
+      ],
+      "question": "ما علم المعاني؟",
+      "reference_answer": "يدرس أحوال اللفظ العربي التي بها يطابق مقتضى الحال."
+    },
+    {
+      "id": "balagha_b54",
+      "branch": "balagha",
+      "source_id": "balagha_v1",
+      "chunk": 4,
+      "sentences": [
+        3,
+        5
+      ],
+      "question": "ما أسلوب القصر؟ اذكر طريقتين منه.",
+      "reference_answer": "أسلوب يخصص شيئا بشيء، وطرقه: النفي والاستثناء مثل ما نجح إلا المجتهد، وإنما مثل إنما العلم نور."
+    },
+    {
+      "id": "balagha_b55",
+      "branch": "balagha",
+      "source_id": "balagha_v1",
+      "chunk": 5,
+      "sentences": [
+        0,
+        3
+      ],
+      "question": "عرف الإيجاز والإطناب والمساواة.",
+      "reference_answer": "الإيجاز التعبير عن المعنى الكثير باللفظ القليل، والإطناب التعبير عن المعنى القليل باللفظ الكثير لأغراض مثل التوكيد والتوضيح، والمساواة أن تكون الألفاظ على قدر المعاني."
+    }
+  ]
+}

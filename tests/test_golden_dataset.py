@@ -13,6 +13,7 @@ chunker parameters, so the final test here checks that remapping under the
 unchanged configuration reproduces the stored chunk IDs exactly.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -22,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
+import build_benchmark_v1
 import pytest
 from remap_golden_ids import remap_dataset
 
@@ -168,3 +170,39 @@ def test_remap_reproduces_stored_ids_on_unchanged_chunking(golden_path):
             f"{question['id']}: remapped {result.new_ids} != "
             f"stored {question['relevant_chunk_ids']}"
         )
+
+
+def test_benchmark_v1_has_at_least_300_questions():
+    golden_data = _load_golden(ROOT / "data" / "golden_dataset" / "sanad_library_golden.json")
+    assert len(golden_data["questions"]) >= 300
+
+
+def test_benchmark_v1_spec_reproduces_the_golden_file():
+    """The spec is the frozen source of truth: re-resolving it must give
+    exactly the questions/evidence/chunk IDs stored in the golden file."""
+    golden_data = _load_golden(build_benchmark_v1.GOLDEN_PATH)
+    spec = build_benchmark_v1.load_json(build_benchmark_v1.SPEC_PATH)
+    problems = build_benchmark_v1.check(golden_data, spec)
+    assert not problems, problems
+
+
+@pytest.mark.parametrize("golden_path", GOLDEN_FILES, ids=lambda p: p.stem)
+def test_every_manifest_source_matches_its_sha256(golden_path):
+    """No unaudited files: any golden source that is in the corpus manifest
+    must be byte-identical (SHA-256 and char count) to the pinned file."""
+    manifest = {
+        source["source_id"]: source
+        for source in json.loads(
+            (ROOT / "data" / "knowledge" / "corpus_manifest.json").read_text(encoding="utf-8")
+        )["sources"]
+    }
+    golden_data = _load_golden(golden_path)
+    for document in golden_data["source_documents"]:
+        source_id = document["source_id"]
+        if source_id not in manifest:
+            continue
+        entry = manifest[source_id]
+        text = document["text"]
+        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        assert digest == entry["sha256"], f"{source_id}: SHA-256 differs from the manifest"
+        assert len(text) == entry["chars"], f"{source_id}: char count differs from the manifest"
