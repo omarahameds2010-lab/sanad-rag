@@ -403,7 +403,7 @@ def recall_memories(
         return []
 
     listing = list_memories(
-        branch=branch, status="active", limit=5000, db_path=db_path, tenant_id=tenant_id
+        branch=branch, status="active", limit=100000, db_path=db_path, tenant_id=tenant_id
     )
     memories = [m for m in listing["items"] if memory_visible_to(m, user_id)]
     if branch == "style":

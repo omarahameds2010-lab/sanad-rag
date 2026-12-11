@@ -428,7 +428,7 @@ def list_memories(
         clauses.append("(content LIKE ? OR question LIKE ? OR content LIKE ? OR question LIKE ?)")
         params.extend([f"%{query}%", f"%{query}%", like, like])
     where = " AND ".join(clauses)
-    limit = max(1, min(int(limit), 5000))
+    limit = max(1, min(int(limit), 100000))
     offset = max(0, int(offset))
     with get_connection(db_path) as conn:
         total = conn.execute(
