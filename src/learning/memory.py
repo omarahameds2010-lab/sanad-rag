@@ -164,6 +164,56 @@ def init_learning_db(db_path: Path | None = None) -> None:
         pass
 
 
+def memory_bank_version(
+    db_path: Path | None = None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+) -> tuple[int, str, str, str]:
+    """Cheap change token for in-process caches over one tenant's bank.
+
+    Any write that changes what recall would see moves at least one aggregate:
+    teaching inserts/updates ``updated_at``, forgetting deletes a row (count
+    and max id move), and ``mark_memories_used`` moves ``last_used_at`` (which
+    recall returns in the memory payload and uses as a tie-breaker). The token
+    is computed from SQLite, not from in-process signals, so a second process
+    writing to the same file invalidates the cache too.
+    """
+    tenant_id = _clean_tenant_id(tenant_id)
+    with get_connection(db_path) as conn:
+        row = conn.execute(
+            "SELECT COUNT(*), COALESCE(MAX(updated_at), ''), "
+            "COALESCE(MAX(memory_id), ''), COALESCE(MAX(last_used_at), '') "
+            "FROM learned_memories WHERE tenant_id = ?",
+            (tenant_id,),
+        ).fetchone()
+    return (int(row[0]), str(row[1]), str(row[2]), str(row[3]))
+
+
+def memory_embeddings_version(
+    model: str,
+    db_path: Path | None = None,
+    *,
+    tenant_id: str = DEFAULT_TENANT_ID,
+) -> tuple[int, str, str]:
+    """Change token for one model's vectors inside one tenant.
+
+    Backfilling or replacing a vector only touches ``memory_embeddings``, so
+    the bank token alone would not notice it. The JOIN keeps the aggregate
+    tenant-scoped: another tenant's backfill never invalidates this cache.
+    """
+    tenant_id = _clean_tenant_id(tenant_id)
+    with get_connection(db_path) as conn:
+        row = conn.execute(
+            "SELECT COUNT(*), COALESCE(MAX(e.updated_at), ''), "
+            "COALESCE(MAX(e.memory_id), '') "
+            "FROM memory_embeddings e "
+            "JOIN learned_memories m ON m.memory_id = e.memory_id "
+            "WHERE e.model = ? AND m.tenant_id = ?",
+            (model, tenant_id),
+        ).fetchone()
+    return (int(row[0]), str(row[1]), str(row[2]))
+
+
 def _now() -> str:
     return datetime.now(UTC).isoformat()
 

@@ -29,15 +29,22 @@ the guards.
 """
 
 import math
+import os
 import re
-from typing import TYPE_CHECKING
+import threading
+from collections import OrderedDict
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
 from src.ingestion.normalize import normalize_for_retrieval
+from src.learning import memory as memory_store
 from src.learning.memory import (
     DEFAULT_TENANT_ID,
     get_memory_embeddings,
     list_memories,
     mark_memories_used,
+    memory_bank_version,
+    memory_embeddings_version,
 )
 
 if TYPE_CHECKING:
@@ -199,6 +206,11 @@ def tokenize(text: str) -> list[str]:
     return tokens
 
 
+def _memory_text(memory: dict) -> str:
+    """The one text a memory is matched on: stored trigger + content."""
+    return f"{memory.get('question') or ''} {memory.get('content') or ''}"
+
+
 def _coverage(question_tokens: set[str], text: str) -> float:
     if not question_tokens:
         return 0.0
@@ -238,6 +250,16 @@ def score_memory(question: str, memory: dict) -> float:
     return max(content_coverage, question_coverage * 0.95)
 
 
+def _idf_weights_from_tokens(token_sets) -> dict[str, float]:
+    """IDF from already-tokenized memories (the cache stores these)."""
+    n = len(token_sets)
+    df: dict[str, int] = {}
+    for tokens in token_sets:
+        for token in tokens:
+            df[token] = df.get(token, 0) + 1
+    return {token: math.log((n + 1) / (count + 0.5)) + 0.5 for token, count in df.items()}
+
+
 def _idf_weights(memories: list[dict]) -> dict[str, float]:
     """Inverse document frequency over the current memory bank.
 
@@ -246,13 +268,9 @@ def _idf_weights(memories: list[dict]) -> dict[str, float]:
     Rare tokens ("فرنسا", unmatched here) carry more weight than common ones
     ("عاصمة"), so half-matching the wrong entity no longer looks relevant.
     """
-    n = len(memories)
-    df: dict[str, int] = {}
-    for memory in memories:
-        tokens = set(tokenize(f"{memory.get('question') or ''} {memory.get('content') or ''}"))
-        for token in tokens:
-            df[token] = df.get(token, 0) + 1
-    return {token: math.log((n + 1) / (count + 0.5)) + 0.5 for token, count in df.items()}
+    return _idf_weights_from_tokens(
+        [set(tokenize(_memory_text(memory))) for memory in memories]
+    )
 
 
 def _weighted_score(
@@ -260,7 +278,7 @@ def _weighted_score(
     memory: dict,
     idf: dict[str, float],
     default_weight: float,
-    memory_tokens: set[str] | None = None,
+    memory_tokens: set[str] | frozenset[str] | None = None,
 ) -> float:
     if memory_tokens is None:
         memory_tokens = set(
@@ -290,16 +308,29 @@ def _lexical_score(
     memory: dict,
     idf: dict[str, float],
     default_weight: float,
-    memory_tokens: set[str] | None = None,
+    memory_tokens: set[str] | frozenset[str] | None = None,
+    *,
+    memory_question_norm: str | None = None,
+    memory_content_norm: str | None = None,
 ) -> float:
     """One memory's lexical score, shared by recall and the eval harness.
 
     Keeping this in one place means an evaluation can precompute the memory
     token sets (the expensive part) and still measure exactly the score the
-    answer path computes, not a reimplementation of it.
+    answer path computes, not a reimplementation of it. The ``*_norm``
+    keyword arguments let a warm cache pass the already-normalized fields;
+    omitting them keeps the exact original behavior.
     """
-    normalized_memory_question = normalize_for_retrieval(memory.get("question") or "")
-    normalized_content = normalize_for_retrieval(memory.get("content") or "")
+    normalized_memory_question = (
+        memory_question_norm
+        if memory_question_norm is not None
+        else normalize_for_retrieval(memory.get("question") or "")
+    )
+    normalized_content = (
+        memory_content_norm
+        if memory_content_norm is not None
+        else normalize_for_retrieval(memory.get("content") or "")
+    )
     if normalized_memory_question and normalized_question == normalized_memory_question:
         return 1.0
     if len(normalized_question) >= 5 and normalized_question in normalized_content:
@@ -396,6 +427,250 @@ def _cosine_scores(
     return scores
 
 
+# ---------------------------------------------------------------------------
+# In-process caches for the answer path
+# ---------------------------------------------------------------------------
+# Rebuilding the lexical precomputation (tokenizing ~16k memories, IDF) and
+# re-reading every stored vector on each call dominated recall latency. Both
+# are pure functions of the bank, so they are cached as immutable snapshots
+# keyed by (database, tenant, filters, model, bank version). The version is a
+# SQLite aggregate (memory_bank_version / memory_embeddings_version), so a
+# teach/forget/backfill from ANY process invalidates naturally; the caches are
+# bounded LRUs under one lock. Tenant is always part of the key: a snapshot
+# can never be served across tenants.
+
+
+@dataclass(frozen=True)
+class _BankSnapshot:
+    """One tenant/branch/user view of the bank, ready to score against."""
+
+    memories: tuple[dict, ...]
+    tokens: tuple[frozenset[str], ...]
+    idf: dict[str, float]
+    default_weight: float
+    normalized_questions: tuple[str, ...]
+    normalized_contents: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class _VectorGroup:
+    """Vectors of one dimension, row-normalized, in a fixed id order."""
+
+    memory_ids: tuple[str, ...]
+    matrix: Any  # numpy ndarray when available, else tuple of float tuples
+    numpy: bool
+
+
+@dataclass(frozen=True)
+class _EmbeddingSnapshot:
+    """All of one model's vectors for one tenant, grouped by dimension."""
+
+    groups: dict[int, _VectorGroup]
+
+
+_CACHE_LOCK = threading.Lock()
+_BANK_CACHE_MAX = 4
+_EMBEDDING_CACHE_MAX = 2
+_bank_cache: OrderedDict[tuple, _BankSnapshot] = OrderedDict()
+_embedding_cache: OrderedDict[tuple, _EmbeddingSnapshot] = OrderedDict()
+
+
+def clear_recall_caches() -> None:
+    """Drop the in-process recall caches (tests, teaching CLIs, ops)."""
+    with _CACHE_LOCK:
+        _bank_cache.clear()
+        _embedding_cache.clear()
+
+
+def _cache_lookup(cache: OrderedDict, key: tuple):
+    with _CACHE_LOCK:
+        value = cache.get(key)
+        if value is not None:
+            cache.move_to_end(key)
+        return value
+
+
+def _cache_store(cache: OrderedDict, key: tuple, value, max_entries: int) -> None:
+    with _CACHE_LOCK:
+        cache[key] = value
+        cache.move_to_end(key)
+        while len(cache) > max_entries:
+            cache.popitem(last=False)
+
+
+def _db_key(db_path) -> str:
+    """Stable per-file key; the default is resolved at call time.
+
+    Tests and the teaching CLI replace ``memory.DEFAULT_DB_PATH``, so reading
+    the module attribute here (not an import-time copy) keeps the cache keyed
+    to the database actually being read.
+    """
+    resolved = db_path if db_path is not None else memory_store.DEFAULT_DB_PATH
+    return os.path.normcase(os.path.abspath(str(resolved)))
+
+
+def _load_bank_snapshot(
+    branch: str | None,
+    db_path,
+    tenant_id: str,
+    user_id: str | None,
+    user_role: str | None,
+) -> _BankSnapshot:
+    listing = list_memories(
+        branch=branch, status="active", limit=100000, db_path=db_path, tenant_id=tenant_id
+    )
+    memories = [m for m in listing["items"] if memory_visible_to(m, user_id)]
+    if branch == "style":
+        memories = style_rank(memories, user_role)
+    tokens = tuple(frozenset(tokenize(_memory_text(memory))) for memory in memories)
+    idf = _idf_weights_from_tokens(tokens)
+    return _BankSnapshot(
+        memories=tuple(memories),
+        tokens=tokens,
+        idf=idf,
+        default_weight=max(idf.values(), default=1.0),
+        normalized_questions=tuple(
+            normalize_for_retrieval(memory.get("question") or "") for memory in memories
+        ),
+        normalized_contents=tuple(
+            normalize_for_retrieval(memory.get("content") or "") for memory in memories
+        ),
+    )
+
+
+def _bank_snapshot(
+    branch: str | None,
+    db_path,
+    tenant_id: str,
+    user_id: str | None,
+    user_role: str | None,
+) -> _BankSnapshot:
+    try:
+        version = memory_bank_version(db_path, tenant_id=tenant_id)
+        key: tuple = (_db_key(db_path), tenant_id, branch, user_id, user_role, version)
+    except Exception:
+        # Versioning is an optimization; any failure just means no caching.
+        return _load_bank_snapshot(branch, db_path, tenant_id, user_id, user_role)
+    cached = _cache_lookup(_bank_cache, key)
+    if cached is not None:
+        return cached
+    snapshot = _load_bank_snapshot(branch, db_path, tenant_id, user_id, user_role)
+    _cache_store(_bank_cache, key, snapshot, _BANK_CACHE_MAX)
+    return snapshot
+
+
+def _build_vector_group(memory_ids: list[str], vectors: list[list[float]]) -> _VectorGroup | None:
+    """Row-normalize one dimension group, dropping zero vectors.
+
+    A zero vector has no direction: the uncached cosine code skips it, so the
+    normalized matrix drops it too instead of producing NaNs.
+    """
+    try:
+        import numpy as np
+    except Exception:  # NumPy is optional acceleration, not a requirement.
+        np = None
+    if np is not None:
+        matrix = np.asarray(vectors, dtype="float32")
+        norms = np.linalg.norm(matrix, axis=1)
+        keep = norms > 0
+        if not keep.any():
+            return None
+        kept_ids = tuple(mid for mid, flag in zip(memory_ids, keep) if flag)
+        return _VectorGroup(kept_ids, matrix[keep] / norms[keep, None], True)
+    rows = []
+    python_ids: list[str] = []
+    for memory_id, vector in zip(memory_ids, vectors):
+        norm = math.sqrt(sum(float(value) * float(value) for value in vector))
+        if not norm:
+            continue
+        python_ids.append(memory_id)
+        rows.append(tuple(float(value) / norm for value in vector))
+    if not rows:
+        return None
+    return _VectorGroup(tuple(python_ids), tuple(rows), False)
+
+
+def _load_embedding_snapshot(model: str, db_path, tenant_id: str) -> _EmbeddingSnapshot:
+    stored = get_memory_embeddings(model, db_path=db_path, tenant_id=tenant_id)
+    by_dims: dict[int, tuple[list[str], list[list[float]]]] = {}
+    for memory_id, vector in stored.items():
+        dims = len(vector)
+        if not dims:
+            continue
+        ids, vectors = by_dims.setdefault(dims, ([], []))
+        ids.append(memory_id)
+        vectors.append(vector)
+    groups: dict[int, _VectorGroup] = {}
+    for dims, (ids, vectors) in by_dims.items():
+        group = _build_vector_group(ids, vectors)
+        if group is not None:
+            groups[dims] = group
+    return _EmbeddingSnapshot(groups)
+
+
+def _embedding_snapshot(model: str, db_path, tenant_id: str) -> _EmbeddingSnapshot:
+    try:
+        version = memory_embeddings_version(model, db_path, tenant_id=tenant_id)
+        key: tuple = (_db_key(db_path), tenant_id, model, version)
+    except Exception:
+        return _load_embedding_snapshot(model, db_path, tenant_id)
+    cached = _cache_lookup(_embedding_cache, key)
+    if cached is not None:
+        return cached
+    snapshot = _load_embedding_snapshot(model, db_path, tenant_id)
+    _cache_store(_embedding_cache, key, snapshot, _EMBEDDING_CACHE_MAX)
+    return snapshot
+
+
+def _cosine_scores_from_snapshot(
+    query_vector: list[float],
+    snapshot: _EmbeddingSnapshot,
+) -> dict[str, float]:
+    """Cosine of one query against the cached, row-normalized matrix.
+
+    Same semantics as ``_cosine_scores``: vectors of another dimension are
+    ignored (grouped by dimension at build time) and zero vectors never score.
+    """
+    query = [float(value) for value in query_vector]
+    query_norm = math.sqrt(sum(value * value for value in query))
+    if not query_norm:
+        return {}
+    group = snapshot.groups.get(len(query))
+    if group is None:
+        return {}
+    if group.numpy:
+        import numpy as np
+
+        unit_query = np.asarray(query, dtype="float32") / np.float32(query_norm)
+        similarities = group.matrix @ unit_query
+        return {
+            memory_id: float(similarity)
+            for memory_id, similarity in zip(group.memory_ids, similarities)
+        }
+    unit_query_py = [value / query_norm for value in query]
+    return {
+        memory_id: sum(a * b for a, b in zip(unit_query_py, row))
+        for memory_id, row in zip(group.memory_ids, group.matrix)
+    }
+
+
+def _semantic_scores(
+    question: str,
+    embedding_model: "EmbeddingModel",
+    db_path,
+    tenant_id: str,
+) -> dict[str, float]:
+    """Semantic cosine scores, or {} on any failure (never raises)."""
+    try:
+        snapshot = _embedding_snapshot(embedding_model.name, db_path, tenant_id)
+        if not snapshot.groups:
+            # No vectors for this model: do not pay for embedding the query.
+            return {}
+        return _cosine_scores_from_snapshot(embedding_model.embed_query(question), snapshot)
+    except Exception:  # Learning must never break answering.
+        return {}
+
+
 def recall_memories(
     question: str,
     top_k: int = 3,
@@ -430,44 +705,33 @@ def recall_memories(
     if not (question or "").strip():
         return []
 
-    listing = list_memories(
-        branch=branch, status="active", limit=100000, db_path=db_path, tenant_id=tenant_id
-    )
-    memories = [m for m in listing["items"] if memory_visible_to(m, user_id)]
-    if branch == "style":
-        memories = style_rank(memories, user_role)
+    snapshot = _bank_snapshot(branch, db_path, tenant_id, user_id, user_role)
+    memories = snapshot.memories
     if not memories:
         return []
 
     semantic_scores: dict[str, float] = {}
     weight = min(max(float(semantic_weight), 0.0), 1.0)
     if embedding_model is not None and weight > 0:
-        try:
-            stored = get_memory_embeddings(
-                embedding_model.name,
-                [memory["memory_id"] for memory in memories],
-                db_path=db_path,
-                tenant_id=tenant_id,
-            )
-            if stored:
-                # Embed once, after the cheap check that this model actually
-                # has vectors here: loading/encoding for nothing is the cost
-                # we most want to avoid on the answer path.
-                question_vector = embedding_model.embed_query(question)
-                semantic_scores = _cosine_scores(question_vector, stored)
-        except Exception:  # Learning must never break answering.
-            semantic_scores = {}
+        semantic_scores = _semantic_scores(question, embedding_model, db_path, tenant_id)
 
-    idf = _idf_weights(memories)
+    idf = snapshot.idf
     # Unseen question tokens are maximally rare: never let them count as a
     # cheap match just because they are absent from the bank's vocabulary.
-    default_weight = max(idf.values(), default=1.0)
+    default_weight = snapshot.default_weight
     question_tokens = set(tokenize(question))
     normalized_question = normalize_for_retrieval(question)
     scored = []
-    for memory in memories:
+    for index, memory in enumerate(memories):
         score = _lexical_score(
-            normalized_question, question_tokens, memory, idf, default_weight
+            normalized_question,
+            question_tokens,
+            memory,
+            idf,
+            default_weight,
+            snapshot.tokens[index],
+            memory_question_norm=snapshot.normalized_questions[index],
+            memory_content_norm=snapshot.normalized_contents[index],
         )
         if semantic_scores:
             semantic = min(max(semantic_scores.get(memory["memory_id"], 0.0), 0.0), 1.0)
