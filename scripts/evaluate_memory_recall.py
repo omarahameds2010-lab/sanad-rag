@@ -328,27 +328,37 @@ def measure_latency(
     db_path: Path,
     runs: int = 3,
 ) -> dict:
-    """Time real recall_memories calls for one config (median of runs)."""
-    from src.learning.recall import recall_memories
+    """Time real recall_memories calls for one config, cold and warm.
+
+    The first call after ``clear_recall_caches()`` pays for building the bank
+    snapshot and the vector matrix; the following calls are served from the
+    in-process cache. Reporting them separately keeps both numbers honest
+    (the old single median silently mixed a cold call into warm ones).
+    """
+    from src.learning.recall import clear_recall_caches, recall_memories
 
     def timed(**kwargs) -> float:
         started = time.perf_counter()
         recall_memories(question, top_k=3, db_path=db_path, **kwargs)
         return time.perf_counter() - started
 
-    semantic_times = [
-        timed(
+    def measure_arm(**kwargs) -> dict:
+        clear_recall_caches()
+        cold = timed(**kwargs)
+        warm = [timed(**kwargs) for _ in range(runs)]
+        return {
+            "cold_s": round(cold, 3),
+            "warm_median_s": round(statistics.median(warm), 3),
+        }
+
+    return {
+        "question": question,
+        "semantic": measure_arm(
             embedding_model=model,
             semantic_weight=semantic_weight,
             min_score=min_score,
-        )
-        for _ in range(runs)
-    ]
-    lexical_times = [timed(min_score=min_score) for _ in range(runs)]
-    return {
-        "question": question,
-        "semantic_median_s": round(statistics.median(semantic_times), 3),
-        "lexical_median_s": round(statistics.median(lexical_times), 3),
+        ),
+        "lexical": measure_arm(min_score=min_score),
         "runs": runs,
     }
 
@@ -415,9 +425,11 @@ def docs_block(rows: list[dict], winner: dict, latency: dict, pairs: list[dict])
             f"Arm shipped before this measurement (0.5/0.55): MRR {current['mrr']:.3f}, "
             f"Recall@5 {current['recall@5']:.3f}.",
             "",
-            f"Latency per real `recall_memories` call (median of {latency['runs']}): "
-            f"**{latency['semantic_median_s']}s** with the semantic arm vs "
-            f"{latency['lexical_median_s']}s lexical-only.",
+            f"Latency per real `recall_memories` call: **{latency['semantic']['warm_median_s']}s** "
+            f"semantic / {latency['semantic']['cold_s']}s cold, vs "
+            f"{latency['lexical']['warm_median_s']}s lexical-only / "
+            f"{latency['lexical']['cold_s']}s cold (median of {latency['runs']} warm calls; "
+            "cold is the first call after clearing the in-process cache).",
             "",
             "Limits: one run on one machine; the paraphrases were authored by the "
             "same model that runs the evaluation (authoring bias); the bank skews "
@@ -502,8 +514,10 @@ def main(argv: list[str] | None = None) -> int:
         db_path,
     )
     print(
-        f"Latency ({latency['question']}): semantic {latency['semantic_median_s']}s, "
-        f"lexical-only {latency['lexical_median_s']}s (median of {latency['runs']})"
+        f"Latency ({latency['question']}): semantic {latency['semantic']['warm_median_s']}s warm / "
+        f"{latency['semantic']['cold_s']}s cold, lexical-only "
+        f"{latency['lexical']['warm_median_s']}s warm / {latency['lexical']['cold_s']}s cold "
+        f"(median of {latency['runs']} warm calls)"
     )
 
     if args.json:

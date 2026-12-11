@@ -63,9 +63,10 @@ Matching is lexical and deterministic:
    question match is 1.0, a one-word question must appear in the trigger
    question (content-only matches are heavily discounted).
 
-IDF is computed over the current bank on every recall, so rare words
-(entities, technical terms) dominate the score and a question about France
-does not match a memory about Cairo just because both say "capital".
+IDF is computed over the current bank (cached per bank version, see *Recall
+caching* below), so rare words (entities, technical terms) dominate the
+score and a question about France does not match a memory about Cairo just
+because both say "capital".
 
 **Known limit:** this is not root-based morphology. Words sharing
 consonants can over-match (`Ø§Ù„ÙØ§Ø¹Ù„` and `Ø§Ù„ÙØ¹Ù„` both reduce to `ÙØ¹Ù„`).
@@ -110,6 +111,20 @@ reused); vectors of a different dimension are skipped; NumPy is used when
 available and plain Python otherwise; and any failure in the semantic arm
 (no stored embeddings, model error, missing dependency) silently falls
 back to lexical recall. Learning must never break answering.
+
+### Recall caching
+
+`recall_memories` keeps two bounded in-process LRU caches of immutable
+snapshots (one lock, no time-based expiry): the tokenized bank + IDF per
+(database, tenant, branch, user, role, bank version), and one model's
+row-normalized vector matrix per (database, tenant, model, embeddings
+version). A version is a cheap SQLite aggregate over the tenant's rows
+(`COUNT`, `MAX(updated_at)`, `MAX(memory_id)`, `MAX(last_used_at)`; for
+vectors also `COUNT`/`MAX(updated_at)`/`MAX(memory_id)`), so a
+teach/forget/feedback/backfill from *any* process invalidates on the next
+call. The tenant is part of every key: a snapshot is never served across
+tenants. The call after a change pays the rebuild (cold); later calls are
+warm. `clear_recall_caches()` drops everything.
 
 ## Integration points
 
@@ -272,7 +287,7 @@ All arms (147 queries, 15,898-memory bank, bge-m3):
 
 Best lexical-only arm: MRR 0.736 at min_score=0.30. Arm shipped before this measurement (0.5/0.55): MRR 0.737, Recall@5 0.830.
 
-Latency per real `recall_memories` call (median of 3): **3.86s** with the semantic arm vs 2.158s lexical-only.
+Latency per real `recall_memories` call: **0.22s** semantic / 3.272s cold, vs 0.052s lexical-only / 1.34s cold (median of 3 warm calls; cold is the first call after clearing the in-process cache).
 
 Limits: one run on one machine; the paraphrases were authored by the same model that runs the evaluation (authoring bias); the bank skews to nahw/balagha, so the numbers are weighted toward them.
 <!-- recall-eval:end -->
