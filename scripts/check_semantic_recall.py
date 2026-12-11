@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.learning.recall import recall_memories
+from src.learning.recall import recall_memories  # noqa: E402
 
 # (paraphrased question, substring that identifies the expected memory)
 CASES = [
