@@ -146,3 +146,27 @@ export interface FeedbackEntry {
 export interface FeedbackListResponse {
   items: FeedbackEntry[];
 }
+
+export type ChatUserRole = 'student' | 'teacher';
+
+export interface ChatRequest {
+  question: string;
+  tenant_id?: string;
+  user_id?: string;
+  user_role?: ChatUserRole;
+  top_k?: number;
+  branch?: string;
+  source_ids?: string[];
+  use_learned_memory?: boolean;
+}
+
+export interface ChatResponse {
+  answer: string;
+  cited_chunk_ids: string[];
+  learned_memory_ids: string[];
+  model_used: string;
+  retrieval_ms: number;
+  generation_ms: number;
+  citations_repaired?: boolean;
+  unknown_cited_ids?: string[];
+}

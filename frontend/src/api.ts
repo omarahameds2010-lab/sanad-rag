@@ -1,5 +1,7 @@
 import type {
   ApiError,
+  ChatRequest,
+  ChatResponse,
   ChunkerType,
   EvaluateReport,
   EvaluateRunResponse,
@@ -187,6 +189,21 @@ export const api = {
         enable_query_expansion: args.enable_query_expansion ?? false,
         source_ids: args.source_ids?.length ? args.source_ids : null,
         branch: args.branch || null,
+      }),
+    }),
+
+  chat: (s: SanadSettings, args: ChatRequest) =>
+    request<ChatResponse>(s, '/chat', {
+      method: 'POST',
+      body: JSON.stringify({
+        question: args.question,
+        tenant_id: args.tenant_id ?? s.tenantId,
+        user_id: args.user_id ?? null,
+        user_role: args.user_role ?? 'student',
+        top_k: args.top_k ?? 5,
+        branch: args.branch || null,
+        source_ids: args.source_ids?.length ? args.source_ids : null,
+        use_learned_memory: args.use_learned_memory ?? true,
       }),
     }),
 

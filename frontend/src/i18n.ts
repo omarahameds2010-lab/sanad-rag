@@ -4,6 +4,7 @@ export interface Copy {
   brand: string;
   brandTagline: string;
   navAsk: string;
+  navChat: string;
   navLibrary: string;
   navMemory: string;
   navAbout: string;
@@ -128,12 +129,32 @@ export interface Copy {
   memoryRecallsLabel: string;
   memoryUses: (n: number) => string;
   memoryOptional: string;
+  chatTitle: string;
+  chatLead: string;
+  chatPlaceholder: string;
+  chatSend: string;
+  chatSending: string;
+  chatRoleLabel: string;
+  chatStudent: string;
+  chatTeacher: string;
+  chatNewChat: string;
+  chatEmptyTitle: string;
+  chatEmptyHint: string;
+  chatMemoryTitle: string;
+  chatNoSources: string;
+  chatNoMemory: string;
+  chatCitationsRepaired: string;
+  chatUnknownCitations: (n: number) => string;
+  chatRetrievalLabel: string;
+  chatGenerationLabel: string;
+  chatModelLabel: string;
 }
 
 const ar: Copy = {
   brand: 'سند',
   brandTagline: 'محرك استرجاع عربي موثّق',
   navAsk: 'مساحة البحث',
+  navChat: 'المحادثة',
   navLibrary: 'المكتبة',
   navMemory: 'ذاكرة سند',
   navAbout: 'عن سند',
@@ -267,12 +288,34 @@ const ar: Copy = {
   memoryRecallsLabel: 'مرات الاستدعاء',
   memoryUses: (n) => (n === 1 ? 'استُدعيت مرة' : `استُدعيت ${n} مرات`),
   memoryOptional: 'اختياري',
+  chatTitle: 'محادثة سند',
+  chatLead:
+    'اسأل سند في محادثة متصلة. كل إجابة تُبنى على مقاطع من المكتبة أو من الذاكرة، وتظهر مراجعها تحت الرد.',
+  chatPlaceholder: 'اكتب رسالتك إلى سند…',
+  chatSend: 'إرسال',
+  chatSending: 'سند يجيب…',
+  chatRoleLabel: 'الدور',
+  chatStudent: 'طالب',
+  chatTeacher: 'مدرس',
+  chatNewChat: 'محادثة جديدة',
+  chatEmptyTitle: 'ابدأ محادثة مع سند',
+  chatEmptyHint:
+    'اطرح سؤالًا عن اللغة أو النحو أو الأدب، وسترى تحت كل إجابة مصادرها من المكتبة وما استُدعي من الذاكرة.',
+  chatMemoryTitle: 'من الذاكرة',
+  chatNoSources: 'لم تُذكر أي مقاطع وثائقية في هذه الإجابة.',
+  chatNoMemory: 'لم تُستدعَ أي معلومة من الذاكرة.',
+  chatCitationsRepaired: 'أُصلحت المراجع في هذه الإجابة لأن بعضها لم يكن في الدليل.',
+  chatUnknownCitations: (n) => (n === 1 ? 'مرجع واحد غير معروف' : `${n} مراجع غير معروفة`),
+  chatRetrievalLabel: 'الاسترجاع',
+  chatGenerationLabel: 'التوليد',
+  chatModelLabel: 'النموذج',
 };
 
 const en: Copy = {
   brand: 'SANAD',
   brandTagline: 'Grounded Arabic retrieval',
   navAsk: 'Search',
+  navChat: 'Chat',
   navLibrary: 'Library',
   navMemory: 'SANAD memory',
   navAbout: 'About',
@@ -405,6 +448,27 @@ const en: Copy = {
   memoryRecallsLabel: 'recalls',
   memoryUses: (n) => (n === 1 ? 'used once' : `used ${n} times`),
   memoryOptional: 'optional',
+  chatTitle: 'Chat with SANAD',
+  chatLead:
+    'Ask SANAD in a running conversation. Every answer is built from library passages or learned memory, and its citations appear under the reply.',
+  chatPlaceholder: 'Message SANAD…',
+  chatSend: 'Send',
+  chatSending: 'SANAD is answering…',
+  chatRoleLabel: 'Role',
+  chatStudent: 'Student',
+  chatTeacher: 'Teacher',
+  chatNewChat: 'New chat',
+  chatEmptyTitle: 'Start a conversation with SANAD',
+  chatEmptyHint:
+    'Ask about Arabic language, grammar, or literature. Under each answer you will find its library sources and the memory it recalled.',
+  chatMemoryTitle: 'From memory',
+  chatNoSources: 'No document passages were cited in this answer.',
+  chatNoMemory: 'No learned memory was recalled.',
+  chatCitationsRepaired: 'Citations were repaired because some were not in the evidence.',
+  chatUnknownCitations: (n) => `${n} unknown citation${n === 1 ? '' : 's'}`,
+  chatRetrievalLabel: 'Retrieval',
+  chatGenerationLabel: 'Generation',
+  chatModelLabel: 'Model',
 };
 
 export const COPY: Record<Lang, Copy> = { ar, en };

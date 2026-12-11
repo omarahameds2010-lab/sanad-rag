@@ -4,12 +4,13 @@ import { COPY, type Lang } from './i18n';
 import type { HealthResponse } from './types';
 import AboutPage from './product/AboutPage';
 import AskPage from './product/AskPage';
+import ChatPage from './product/ChatPage';
 import DevPage from './product/DevPage';
 import LibraryPage from './product/LibraryPage';
 import MemoryPage from './product/MemoryPage';
 import { StatusDot } from './product/ui';
 
-type View = 'ask' | 'library' | 'memory' | 'about' | 'lab';
+type View = 'ask' | 'chat' | 'library' | 'memory' | 'about' | 'lab';
 
 const LANG_KEY = 'sanad-lang';
 const REPO_URL = 'https://github.com/omarahameds2010-lab/sanad-rag';
@@ -78,6 +79,7 @@ export default function App() {
 
   const navItems: { id: View; label: string }[] = [
     { id: 'ask', label: copy.navAsk },
+    { id: 'chat', label: copy.navChat },
     { id: 'library', label: copy.navLibrary },
     { id: 'memory', label: copy.navMemory },
     { id: 'about', label: copy.navAbout },
@@ -143,6 +145,7 @@ export default function App() {
             initialSource={initialSource}
           />
         )}
+        {view === 'chat' && <ChatPage settings={settings} lang={lang} copy={copy} />}
         {view === 'library' && <LibraryPage lang={lang} copy={copy} onAskSource={onAskSource} />}
         {view === 'memory' && <MemoryPage settings={settings} lang={lang} copy={copy} />}
         {view === 'about' && <AboutPage lang={lang} copy={copy} />}
