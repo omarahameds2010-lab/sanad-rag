@@ -18,14 +18,15 @@ All measured on this repository's golden set; method recorded next to each resul
 
 | Measurement | Result |
 |---|---|
-| Golden evaluation set | 65 questions with verbatim evidence per question |
+| Golden evaluation set | 323 questions with verbatim evidence per question (319 in the Benchmark v1 set + 4 harness smoke questions) |
+| Benchmark v1 (isolated, 319 q) | Precision@5 0.1931 · Recall@5 0.9498 · p50 0.0238s · p95 0.0252s |
 | Live 71k-point collection (61 q) | Precision@5 0.1902 · Recall@5 0.8689 · p50 0.234s · p95 0.382s |
 | RRF weighting 1:2 vs 1:1 | Precision@5 0.1902 → 0.1934 · Recall@5 0.8689 → 0.8852 |
 | Chunk size 1000 vs 800 (isolated) | Precision@5 0.2131 → 0.2164 · Recall@5 0.9836 → 0.9754 |
-| Automated tests | 193 passing |
+| Automated tests | 198 passing |
 | Learned memory | 15,898+ entries embedded for semantic recall |
 
-Small gains are reported as measured effects on a single set, not as broad evidence.
+Small gains are reported as measured effects on a single set, not as broad evidence. Benchmark v1 details and reproduction steps: `docs/BENCHMARK_V1.md`.
 
 ## Engineering decisions worth reading
 - **Evaluation-first**: the harness scores real retrieval against golden `relevant_chunk_ids`; no invented benchmark numbers.
@@ -35,8 +36,9 @@ Small gains are reported as measured effects on a single set, not as broad evide
 - **Tenant isolation**: memory and feedback are scoped, never shared across tenants.
 
 ## Known limits
-- The golden set (65) is still small for strong statistical claims.
-- Precision@5 is bounded by single-chunk labels (ceiling ~0.21).
+- The golden set (323) is larger but still one Arabic-language corpus; strong statistical claims need more domains.
+- Precision@5 is bounded by single-chunk labels (arithmetic ceiling 0.2031 on Benchmark v1).
+- Benchmark v1 latency is measured on an isolated 544-chunk collection, not the live 71k-point index.
 - Generated knowledge/exam banks are machine-generated and need human review.
 - This is not a production-scale deployment; see `docs/architecture_tiers.md`.
 

@@ -2,7 +2,7 @@
 
 > **Ø³Ù†Ø¯**: Ø§Ù„Ø£Ø³Ø§Ø³ Ø§Ù„Ù„ÙŠ Ø¨ØªØ±ØªÙƒØ² Ø¹Ù„ÙŠÙ‡ â€” Ø¨Ø§Ù„Ø¸Ø¨Ø· Ø²ÙŠ Ù…Ø§ Ø§Ù„Ù…Ø´Ø±ÙˆØ¹ Ø¯Ù‡ Ø¨ÙŠØ¨Ù†ÙŠ Ø£Ø³Ø§Ø³ retrieval Ø³Ù„ÙŠÙ… Ù„Ù„Ù…Ø­ØªÙˆÙ‰ Ø§Ù„Ø¹Ø±Ø¨ÙŠ Ù‚Ø¨Ù„ Ù…Ø§ Ù†Ø¯ÙŠÙ‡ Ù„Ø£ÙŠ LLM.
 
-**Status:** Phase 12 - learning memory live: SANAD can be taught facts, rules, corrections and feedback, recalled at query time (15,898-entry learned memory (lexical + semantic recall) across 11 branches incl. an always-on `style` layer, `docs/learning.md`). Real retrieval-only benchmarks are recorded on the audited corpus (`BAAI/bge-m3`, 23 sources / 722 chunks, 35 sources / 891 chunks, and 39 sources / 71,124 Qdrant points: Precision@5 0.2, Recall@5 1.0, p50 0.2664 s, p95 0.4707 s on CPU for the 39-source run; see `docs/benchmark_results.md`). The corpus is SHA-256-pinned in `data/knowledge/corpus_manifest.json`; **193 tests pass**. The standalone evidence-first frontend is in `frontend/` and uses `/query/extractive` only. The live LMS -> SANAD extractive E2E is verified on the 35-source scope (teacher login -> assignment -> `ask-sanad`; see `docs/DEV_BENCHMARKS.md` section 6); the 39-source LMS scope update is in place, and essay-grading E2E still needs the hierarchical collection and an approved LLM.
+**Status:** Phase 12 - learning memory live: SANAD can be taught facts, rules, corrections and feedback, recalled at query time (15,898-entry learned memory (lexical + semantic recall) across 11 branches incl. an always-on `style` layer, `docs/learning.md`). Real retrieval-only benchmarks are recorded on the audited corpus (`BAAI/bge-m3`, 23 sources / 722 chunks, 35 sources / 891 chunks, and 39 sources / 71,124 Qdrant points: Precision@5 0.2, Recall@5 1.0, p50 0.2664 s, p95 0.4707 s on CPU for the 39-source run; see `docs/benchmark_results.md`). SANAD Benchmark v1 (323-question golden set, 319-question benchmark) measures Precision@5 0.1931 and Recall@5 0.9498 over 544 chunks in an isolated Qdrant directory (p50 0.0238 s, p95 0.0252 s - isolated 544-chunk collection, not the live 71k index; see `docs/BENCHMARK_V1.md`). The corpus is SHA-256-pinned in `data/knowledge/corpus_manifest.json`; **198 tests pass**. The standalone evidence-first frontend is in `frontend/` and uses `/query/extractive` only. The live LMS -> SANAD extractive E2E is verified on the 35-source scope (teacher login -> assignment -> `ask-sanad`; see `docs/DEV_BENCHMARKS.md` section 6); the 39-source LMS scope update is in place, and essay-grading E2E still needs the hierarchical collection and an approved LLM.
 [![Tests](https://github.com/omarahameds2010-lab/sanad-rag/actions/workflows/tests.yml/badge.svg)](https://github.com/omarahameds2010-lab/sanad-rag/actions/workflows/tests.yml)
 **Author:** Omar Ahmed ([GitHub](https://github.com/omarahameds2010-lab) · [LinkedIn](https://www.linkedin.com/in/omar-ase))
 
@@ -75,16 +75,16 @@ SANAD is **not** a "upload PDF â†’ chatbot" demo. It is an evaluation-first
 
 No invented benchmark numbers. Every metric below is computed against `data/golden_dataset/` and logged to `docs/benchmark_results.md`:
 
-| Metric | What it measures | 23-source run | 39-source run |
-|---|---|---|---|
-| Retrieval Precision@5 | % of retrieved chunks that are labeled relevant | 0.1875 | 0.2 |
-| Retrieval Recall@5 | % of labeled relevant chunks successfully retrieved | 0.9375 | 1.0 |
-| Groundedness | % of generated answers fully supported by retrieved context | Not measured â€” no generation in the extractive path | Not measured â€” no generation |
-| Hallucination Rate | % of answers containing unsupported claims | N/A â€” no generated answer | N/A â€” no generated answer |
-| p50 / p95 Latency | Query embedding + retrieval time | 0.3156 / 0.6182 s | 0.2664 / 0.4707 s |
-| Cost per query | Tokens + embedding + infra cost | CPU-only; not measured | CPU-only; not measured |
+| Metric | What it measures | 23-source run | 39-source run | Benchmark v1 (isolated, 319 q) |
+|---|---|---|---|---|
+| Retrieval Precision@5 | % of retrieved chunks that are labeled relevant | 0.1875 | 0.2 | 0.1931 |
+| Retrieval Recall@5 | % of labeled relevant chunks successfully retrieved | 0.9375 | 1.0 | 0.9498 |
+| Groundedness | % of generated answers fully supported by retrieved context | Not measured â€” no generation in the extractive path | Not measured â€” no generation | Not measured â€” retrieval-only |
+| Hallucination Rate | % of answers containing unsupported claims | N/A â€” no generated answer | N/A â€” no generated answer | N/A â€” retrieval-only |
+| p50 / p95 Latency | Query embedding + retrieval time | 0.3156 / 0.6182 s | 0.2664 / 0.4707 s | 0.0238 / 0.0252 s |
+| Cost per query | Tokens + embedding + infra cost | CPU-only; not measured | CPU-only; not measured | CPU-only; not measured |
 
-The 16-question golden set has roughly one labeled relevant chunk per question, so precision@5 is bounded by the label design and recall@5 is the more informative metric. Dev-only HashEmbedding numbers are kept separately in `docs/DEV_BENCHMARKS.md`; they are not retrieval-quality claims. Experiments compared **hash-dev vs bge-m3**, **baseline vs Arabic-aware vs structured chunking**, and **reranking/query-expansion on vs off**.
+The 16-question golden set has roughly one labeled relevant chunk per question, so precision@5 is bounded by the label design and recall@5 is the more informative metric. Benchmark v1 (319 questions over 18 sources) keeps that label design - the arithmetic Precision@5 ceiling is 0.2031 - and its latency is measured on the isolated 544-chunk collection, so it is not comparable to the live 71k-point latencies. Dev-only HashEmbedding numbers are kept separately in `docs/DEV_BENCHMARKS.md`; they are not retrieval-quality claims. Experiments compared **hash-dev vs bge-m3**, **baseline vs Arabic-aware vs structured chunking**, and **reranking/query-expansion on vs off**.
 
 ## 5. Tech Stack
 
