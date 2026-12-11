@@ -86,11 +86,11 @@ stored vector for that exact model name:
 - the semantic score is a cosine similarity computed over the same
   tenant/branch-filtered candidates (capped at 5000) as the lexical arm;
 - fusion is `max(lexical, (1 - semantic_weight) * lexical + semantic_weight
-  * semantic)` with `semantic_weight` defaulting to 0.5, then the usual
-  `min_score` filter. At the default weight a semantic-only match
-  contributes half its cosine: raise `semantic_weight` (or lower
-  `min_score`) when pure-semantic matches should pass. Enabling semantics
-  can only promote a memory, never demote one that already matched.
+  * semantic)` with `semantic_weight` defaulting to 0.9 and `min_score` to
+  0.4 (measured, not guessed: see *Measured recall defaults* below). At that
+  weight a semantic-only match contributes 90% of its cosine, while the
+  `max` keeps any stronger lexical match. Enabling semantics can only
+  promote a memory, never demote one that already matched.
 
 Vectors are **not** created automatically. Run the backfill after teaching
 new memories (and after changing the embedding model):
@@ -227,3 +227,52 @@ nahw/sarf/balagha/arood/quran/hadith/lugha/adab/sira/misc/style. Add files to
   `DELETE /learned/{id}`.
 - No automatic forgetting/decay yet; `use_count`/`last_used_at` are
   recorded so a future policy can be added.
+
+<!-- recall-eval:start -->
+## Measured recall defaults
+
+Evaluation set: **147 paraphrase pairs** over adab 20, arood 5, balagha 30, hadith 6, lugha 8, misc 20, nahw 30, quran 6, sarf 8, sira 8, style 6 (`data/learning/recall_eval.json`). Each query is a restatement of a stored question (colloquial, synonym or concept) and is validated to not copy it verbatim; the expected memory id was verified against the bank.
+
+All arms (147 queries, 15,898-memory bank, bge-m3):
+
+| semantic_weight | min_score | Recall@1 | Recall@3 | Recall@5 | MRR | misses | median miss rank |
+|---|---|---|---|---|---|---|---|
+| 0.0 | 0.30 | 0.639 | 0.789 | 0.850 | 0.736 | 3 | 207 |
+| 0.0 | 0.40 | 0.633 | 0.776 | 0.823 | 0.721 | 10 | 6.5 |
+| 0.0 | 0.50 | 0.578 | 0.721 | 0.762 | 0.662 | 24 | 5.0 |
+| 0.0 | 0.55 | 0.558 | 0.694 | 0.728 | 0.636 | 31 | 4 |
+| 0.0 | 0.60 | 0.531 | 0.660 | 0.687 | 0.604 | 38 | 3.0 |
+| 0.3 | 0.30 | 0.687 | 0.878 | 0.912 | 0.790 | 1 | 804 |
+| 0.3 | 0.40 | 0.680 | 0.871 | 0.905 | 0.783 | 3 | 18 |
+| 0.3 | 0.50 | 0.646 | 0.810 | 0.830 | 0.732 | 15 | 2 |
+| 0.3 | 0.55 | 0.605 | 0.769 | 0.782 | 0.689 | 23 | 1 |
+| 0.3 | 0.60 | 0.565 | 0.707 | 0.721 | 0.639 | 33 | 1 |
+| 0.5 | 0.30 | 0.701 | 0.884 | 0.918 | 0.802 | 1 | 59 |
+| 0.5 | 0.40 | 0.701 | 0.884 | 0.918 | 0.802 | 1 | 59 |
+| 0.5 | 0.50 | 0.694 | 0.871 | 0.898 | 0.790 | 4 | 3.0 |
+| 0.5 | 0.55 | 0.653 | 0.810 | 0.830 | 0.737 | 15 | 2 |
+| 0.5 | 0.60 | 0.592 | 0.735 | 0.748 | 0.668 | 29 | 1 |
+| 0.7 | 0.30 | 0.728 | 0.898 | 0.925 | 0.821 | 0 | - |
+| 0.7 | 0.40 | 0.728 | 0.898 | 0.925 | 0.820 | 1 | 11 |
+| 0.7 | 0.50 | 0.728 | 0.898 | 0.925 | 0.820 | 1 | 11 |
+| 0.7 | 0.55 | 0.694 | 0.864 | 0.891 | 0.786 | 6 | 1.0 |
+| 0.7 | 0.60 | 0.626 | 0.776 | 0.796 | 0.706 | 22 | 1.0 |
+| 0.9 | 0.30 | 0.735 | 0.912 | 0.932 | 0.828 | 0 | - |
+| 0.9 | 0.40 | 0.735 | 0.912 | 0.932 | 0.828 | 0 | - |
+| 0.9 | 0.50 | 0.735 | 0.905 | 0.925 | 0.825 | 1 | 2 |
+| 0.9 | 0.55 | 0.728 | 0.898 | 0.918 | 0.818 | 2 | 1.5 |
+| 0.9 | 0.60 | 0.687 | 0.850 | 0.871 | 0.774 | 9 | 1 |
+| 1.0 | 0.30 | 0.735 | 0.912 | 0.925 | 0.827 | 0 | - |
+| 1.0 | 0.40 | 0.735 | 0.912 | 0.925 | 0.827 | 0 | - |
+| 1.0 | 0.50 | 0.735 | 0.912 | 0.925 | 0.827 | 0 | - |
+| 1.0 | 0.55 | 0.728 | 0.898 | 0.912 | 0.817 | 2 | 1.5 |
+| 1.0 | 0.60 | 0.707 | 0.871 | 0.884 | 0.793 | 6 | 1.0 |
+
+**Winner:** semantic_weight=0.9, min_score=0.40 (MRR 0.828, Recall@5 0.932).
+
+Best lexical-only arm: MRR 0.736 at min_score=0.30. Arm shipped before this measurement (0.5/0.55): MRR 0.737, Recall@5 0.830.
+
+Latency per real `recall_memories` call (median of 3): **3.86s** with the semantic arm vs 2.158s lexical-only.
+
+Limits: one run on one machine; the paraphrases were authored by the same model that runs the evaluation (authoring bias); the bank skews to nahw/balagha, so the numbers are weighted toward them.
+<!-- recall-eval:end -->

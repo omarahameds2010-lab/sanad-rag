@@ -260,10 +260,12 @@ def _weighted_score(
     memory: dict,
     idf: dict[str, float],
     default_weight: float,
+    memory_tokens: set[str] | None = None,
 ) -> float:
-    memory_tokens = set(
-        tokenize(f"{memory.get('question') or ''} {memory.get('content') or ''}")
-    )
+    if memory_tokens is None:
+        memory_tokens = set(
+            tokenize(f"{memory.get('question') or ''} {memory.get('content') or ''}")
+        )
     if not question_tokens or not memory_tokens:
         return 0.0
     total_weight = sum(idf.get(token, default_weight) for token in question_tokens)
@@ -280,6 +282,29 @@ def _weighted_score(
         if not (question_tokens & question_field_tokens):
             return coverage * 0.45
     return coverage
+
+
+def _lexical_score(
+    normalized_question: str,
+    question_tokens: set[str],
+    memory: dict,
+    idf: dict[str, float],
+    default_weight: float,
+    memory_tokens: set[str] | None = None,
+) -> float:
+    """One memory's lexical score, shared by recall and the eval harness.
+
+    Keeping this in one place means an evaluation can precompute the memory
+    token sets (the expensive part) and still measure exactly the score the
+    answer path computes, not a reimplementation of it.
+    """
+    normalized_memory_question = normalize_for_retrieval(memory.get("question") or "")
+    normalized_content = normalize_for_retrieval(memory.get("content") or "")
+    if normalized_memory_question and normalized_question == normalized_memory_question:
+        return 1.0
+    if len(normalized_question) >= 5 and normalized_question in normalized_content:
+        return 0.98
+    return _weighted_score(question_tokens, memory, idf, default_weight, memory_tokens)
 
 
 def memory_visible_to(memory: dict, user_id: str | None) -> bool:
@@ -374,7 +399,7 @@ def _cosine_scores(
 def recall_memories(
     question: str,
     top_k: int = 3,
-    min_score: float = 0.55,
+    min_score: float = 0.4,
     branch: str | None = None,
     mark_used: bool = False,
     db_path=None,
@@ -383,7 +408,7 @@ def recall_memories(
     user_id: str | None = None,
     user_role: str | None = None,
     embedding_model: "EmbeddingModel | None" = None,
-    semantic_weight: float = 0.5,
+    semantic_weight: float = 0.9,
 ) -> list[dict]:
     """Return the learned memories most relevant to ``question``.
 
@@ -398,6 +423,9 @@ def recall_memories(
     stored vector for that exact model. Any failure (no stored embeddings,
     no NumPy, dimension mismatch, model exception) quietly keeps the lexical
     score. ``semantic_weight`` is the semantic share of the blend (0..1).
+    The defaults (0.9 / 0.4) are the measured winner of the paraphrase
+    evaluation in ``scripts/evaluate_memory_recall.py``; see
+    docs/learning.md for the arm table.
     """
     if not (question or "").strip():
         return []
@@ -438,14 +466,9 @@ def recall_memories(
     normalized_question = normalize_for_retrieval(question)
     scored = []
     for memory in memories:
-        normalized_memory_question = normalize_for_retrieval(memory.get("question") or "")
-        normalized_content = normalize_for_retrieval(memory.get("content") or "")
-        if normalized_memory_question and normalized_question == normalized_memory_question:
-            score = 1.0
-        elif len(normalized_question) >= 5 and normalized_question in normalized_content:
-            score = 0.98
-        else:
-            score = _weighted_score(question_tokens, memory, idf, default_weight)
+        score = _lexical_score(
+            normalized_question, question_tokens, memory, idf, default_weight
+        )
         if semantic_scores:
             semantic = min(max(semantic_scores.get(memory["memory_id"], 0.0), 0.0), 1.0)
             # Weighted blend, floored by the lexical score: turning semantics

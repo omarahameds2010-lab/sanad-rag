@@ -84,7 +84,44 @@ def test_semantic_recall_finds_memory_without_lexical_overlap(learning_db):
 
     recalled = recall_memories(SEMANTIC_QUESTION, embedding_model=model, min_score=0.5)
     assert [m["memory_id"] for m in recalled] == [memory["memory_id"]]
-    assert recalled[0]["score"] == pytest.approx(0.5)
+    # Measured default (docs/learning.md): semantic_weight=0.9, so a
+    # pure-semantic match at cosine 1.0 scores 0.9 and clears 0.5.
+    assert recalled[0]["score"] == pytest.approx(0.9)
+
+
+class FixedEmbedding(EmbeddingModel):
+    """Returns the same vector for every text, so a test controls the cosine."""
+
+    name = "fixed-fake"
+
+    def __init__(self, vector: list[float]):
+        self.vector = vector
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        return [list(self.vector) for _ in texts]
+
+    @property
+    def dimensions(self) -> int:
+        return len(self.vector)
+
+
+def test_measured_defaults_admit_a_half_cosine_semantic_match(learning_db):
+    import math
+
+    memory = teach_memory(
+        content="معلومة بلا كلمات مشتركة مع السؤال.",
+        question="سؤال مخزن مختلف تماماً؟",
+    )
+    upsert_memory_embedding(memory["memory_id"], FixedEmbedding.name, [1.0, 0.0])
+    model = FixedEmbedding([0.5, math.sqrt(3) / 2])  # cosine = 0.5 exactly
+
+    # semantic_weight=0.9 * 0.5 = 0.45: clears the measured 0.4 threshold...
+    assert recall_memories("استفسار تاني خالص", embedding_model=model)
+    # ...but not the old 0.55 one.
+    assert (
+        recall_memories("استفسار تاني خالص", embedding_model=model, min_score=0.55)
+        == []
+    )
 
 
 def test_recall_falls_back_to_lexical_when_no_embeddings_exist(learning_db):
