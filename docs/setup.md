@@ -218,7 +218,7 @@ EMBEDDING_MODEL=hash-dev QDRANT_URL=local SANAD_API_KEYS=demo-key-123 \
   python -m pytest tests/ -q
 ```
 
-The current suite has **117 tests**; all pass. A server-backed run can point
+The current suite has **225 tests**; all pass. A server-backed run can point
 `QDRANT_URL` at the Docker service instead.
 
 Frontend checks:

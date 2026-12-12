@@ -23,7 +23,7 @@ All measured on this repository's golden set; method recorded next to each resul
 | Live 71k-point collection (61 q) | Precision@5 0.1902 · Recall@5 0.8689 · p50 0.234s · p95 0.382s |
 | RRF weighting 1:2 vs 1:1 | Precision@5 0.1902 → 0.1934 · Recall@5 0.8689 → 0.8852 |
 | Chunk size 1000 vs 800 (isolated) | Precision@5 0.2131 → 0.2164 · Recall@5 0.9836 → 0.9754 |
-| Automated tests | 198 passing |
+| Automated tests | 225 passing |
 | Learned memory | 15,898+ entries embedded for semantic recall |
 
 Small gains are reported as measured effects on a single set, not as broad evidence. Benchmark v1 details and reproduction steps: `docs/BENCHMARK_V1.md`.

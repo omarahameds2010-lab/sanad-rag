@@ -156,7 +156,7 @@ jobs:
     needs: [lint, security, test]
     # Publishing an image on every commit wastes registry storage and turns
     # unrelated red builds into a deploy signal. Build+push only on releases;
-    # ordinary pushes are covered by lint, security and the 86-test suite.
+    # ordinary pushes are covered by lint, security and the 225-test suite.
     if: github.event_name == 'release'
     steps:
       - name: Checkout code
