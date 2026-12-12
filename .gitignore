@@ -33,3 +33,17 @@ data/ingestion/
 
 # Chunking-experiment artifacts (raw runs) - reproducible via scripts/chunking_experiment.py.
 data/experiments/
+
+# Secrets and local artifacts. Keep the checked-in templates.
+.env*
+!.env.example
+!.env.prod.example
+*.log
+*.sqlite
+*.db
+*.zip
+node_modules/
+
+# Qdrant local storage (embedded mode and ad-hoc local data dirs).
+data/qdrant_*/
+
