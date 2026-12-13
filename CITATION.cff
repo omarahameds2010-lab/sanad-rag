@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use SANAD-Bench v1, cite this repository and the paper draft. The benchmark annotations are CC BY 4.0; the code is MIT."
+type: software
+title: "SANAD: Evidence-first Arabic RAG and SANAD-Bench v1"
+abstract: >-
+  SANAD is an evidence-first Arabic retrieval-augmented generation system for
+  Arabic language education. This repository includes SANAD-Bench v1: 319 Arabic
+  questions with reference answers, verbatim evidence passages, exact chunk
+  labels, a validator, a standalone evaluator, and baseline predictions. The
+  benchmark annotations are released under CC BY 4.0; the source texts are not
+  redistributed and remain under their own terms.
+authors:
+  - family-names: Samir
+    given-names: Omar Ahmed
+    affiliation: "SANAD (independent project)"
+    country: EG
+repository-code: "https://github.com/omarahameds2010-lab/sanad-rag"
+url: "https://github.com/omarahameds2010-lab/sanad-rag"
+version: 1.0.0
+date-released: "2026-12-13"
+license: MIT
+keywords:
+  - Arabic NLP
+  - retrieval-augmented generation
+  - information retrieval
+  - benchmark
+  - evidence attribution
+  - education
+  - RAG
+  - Arabic
+references:
+  - type: article
+    title: "SANAD-Bench: Measuring Arabic Retrieval Before Claiming RAG Quality"
+    authors:
+      - family-names: Samir
+        given-names: Omar Ahmed
+    year: 2026
+    status: preprint
+    url: "https://github.com/omarahameds2010-lab/sanad-rag/blob/main/docs/PAPER_DRAFT.md"

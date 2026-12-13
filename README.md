@@ -65,6 +65,24 @@ All retrieval rows are real `BAAI/bge-m3` runs against Qdrant, retrieval-only, t
 
 The golden set labels roughly one relevant chunk per question, so Precision@5 is bounded by the label design and Recall@5 is the more informative metric. Benchmark v1 runs on an isolated 544-chunk collection, so its latency is not comparable to the live 71k-point index. Dev-only `HashEmbedding` numbers live in [`docs/DEV_BENCHMARKS.md`](docs/DEV_BENCHMARKS.md) and are not retrieval-quality claims.
 
+### SANAD-Bench v1.0
+
+A public, evidence-annotated Arabic retrieval benchmark: **319 questions**, **18 ingested sources** (15 with labeled questions), **544 chunks**, verbatim evidence, exact chunk labels, a validator, a dependency-free evaluator, and baseline predictions.
+
+| Split | N | P@5 | R@5 | MRR@5 |
+|---|---:|---:|---:|---:|
+| all | 319 | 0.1931 | 0.9498 | 0.7799 |
+| dev (pre-v1) | 61 | 0.2098 | 0.9672 | 0.8413 |
+| test (held out) | 258 | 0.1891 | 0.9457 | 0.7654 |
+
+The honest result is not "hybrid wins." On this lexical educational set, **BM25-only is stronger** (R@5 0.9655, MRR 0.8365), **the reranker hurts** (R@5 0.9075), and **fixed-size chunking loses the labeled evidence for 52/319 questions (16.3%)** before retrieval starts. The paper reports these negative findings, the lexical-overlap analysis, bootstrap intervals, and the known label defects.
+
+- Dataset card and quick start: [`benchmark/README.md`](benchmark/README.md)
+- Paper draft: [`docs/PAPER_DRAFT.md`](docs/PAPER_DRAFT.md)
+- LaTeX source: [`paper/main.tex`](paper/main.tex)
+- Release notes: [`docs/RELEASE_v1.0.md`](docs/RELEASE_v1.0.md)
+- Field-study protocol (not run): [`field_study/README.md`](field_study/README.md)
+
 ### Learned Memory
 
 | Property | Value |
@@ -138,6 +156,12 @@ The first six are defined in `src/api/main.py`; the rest are mounted routers (`s
 | [`docs/architecture.md`](docs/architecture.md) | Architecture decisions and API contract |
 | [`docs/architecture_tiers.md`](docs/architecture_tiers.md) | MVP vs Production vs Hyperscale |
 | [`docs/research.md`](docs/research.md) | Arabic embeddings and existing RAG systems research |
+| [`benchmark/README.md`](benchmark/README.md) | Public SANAD-Bench v1 dataset card and evaluator |
+| [`docs/PAPER_DRAFT.md`](docs/PAPER_DRAFT.md) | English paper draft with measured results |
+| [`paper/main.tex`](paper/main.tex) | LaTeX source, generated tables and figures |
+| [`docs/RELEASE_v1.0.md`](docs/RELEASE_v1.0.md) | v1.0 release notes and known issues |
+| [`CHANGELOG.md`](CHANGELOG.md) | Version history |
+| [`field_study/README.md`](field_study/README.md) | Classroom protocol and instruments (no data yet) |
 | [`docs/benchmark_results.md`](docs/benchmark_results.md) | Every measured retrieval run with run IDs |
 | [`docs/BENCHMARK_V1.md`](docs/BENCHMARK_V1.md) | Benchmark v1 method and reproduction |
 | [`docs/DEV_BENCHMARKS.md`](docs/DEV_BENCHMARKS.md) | Dev-only plumbing benchmarks (not quality claims) |
@@ -146,8 +170,6 @@ The first six are defined in `src/api/main.py`; the rest are mounted routers (`s
 | [`docs/bulk_ingestion.md`](docs/bulk_ingestion.md) | Bulk ingestion |
 | [`docs/HERITAGE_SOURCES.md`](docs/HERITAGE_SOURCES.md) | Heritage editions, hashes and licensing |
 | [`docs/SHOWCASE.md`](docs/SHOWCASE.md) | Project showcase |
-| [`docs/PLAN.md`](docs/PLAN.md) | Long-term plan |
-| [`docs/LINKEDIN_POSTS.md`](docs/LINKEDIN_POSTS.md) | LinkedIn drafts |
 
 ## Roadmap
 
@@ -170,7 +192,8 @@ The first six are defined in `src/api/main.py`; the rest are mounted routers (`s
 
 ## Limitations
 
-- Golden sets are small (16, 61 and 319 questions) — statistical confidence is limited until they grow.
+- Golden sets are small (16-question legacy set, 61-question dev split, 319-question Benchmark v1) — statistical confidence is limited until they grow.
+- Benchmark v1 is lexical and factual-heavy: 240/319 questions are factual, and BM25 beats the hybrid and semantic-only retrievers on this set. That is a property of the benchmark, not evidence that semantic retrieval is useless for Arabic.
 - The 39-source benchmark runs on CPU: p50 0.2664 s, p95 0.4707 s for query embedding + vector search on a warm index. The first BM25 query over 71k points can take roughly 10–13 s while the index warms; a strict millisecond SLO needs a GPU or a smaller embedding model.
 - Learned-memory recall is measured on one run on one machine, with paraphrases authored by the same model that runs the evaluation. Distant paraphrases can still be missed, and words sharing consonants can over-match.
 - No fine-tuning of embedding models is planned for the MVP — out of scope for a student budget with no GPU cluster.
@@ -179,6 +202,7 @@ The first six are defined in `src/api/main.py`; the rest are mounted routers (`s
 ## Licensing
 
 - **SANAD code:** MIT; see [`LICENSE`](LICENSE).
+- **SANAD-Bench v1 annotations:** CC BY 4.0; see [`benchmark/README.md`](benchmark/README.md). Source texts are not redistributed with the benchmark and remain under their own terms.
 - **OpenITI heritage texts:** CC BY-NC-SA 4.0, not public domain. Commercial use requires separate permission. Editions, commit, hashes and attribution are recorded in [`docs/HERITAGE_SOURCES.md`](docs/HERITAGE_SOURCES.md).
 
 Keep this distinction when redistributing the repository, the cleaned corpus, or screenshots containing retrieved heritage text.
