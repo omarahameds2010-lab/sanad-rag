@@ -2,8 +2,9 @@
 
 **An evidence-annotated educational benchmark, a reproducible harness, and the limits of lexical overlap**
 
-**Author:** Omar Ahmed Samir  
-**Affiliation:** SANAD (independent project), Giza, Egypt  
+**Authors:** Omar Ahmed Samir¹; Maha Gaber Ahmed Mahmoud²  
+**Affiliations:** ¹SANAD (independent project), Giza, Egypt; ²Department of Electronic Engineering and Communication Technology, Modern Academy for Engineering and Technology, Mokattam, Cairo, Egypt  
+**Contact:** freeayten81@gmail.com (M. G. A. Mahmoud)  
 **Repository:** https://github.com/omarahameds2010-lab/sanad-rag  
 **Version:** 1.0 draft — 2026-12-13  
 **Status:** pre-submission draft. Field-study numbers are not collected and are marked `[TODO]`. Every retrieval number below is traceable to a stored result file; no claim should be read as peer-reviewed.
