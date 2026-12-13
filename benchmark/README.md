@@ -41,6 +41,8 @@ This is a retrieval benchmark, not an answer-generation benchmark. Each row asks
 
 ## Quick start
 
+Paths in this section are relative to the SANAD repository root. On Hugging Face the contents of `benchmark/` are the dataset repository root, so use `python evaluate.py` instead of `python benchmark/evaluate.py`.
+
 The public package includes a standalone evaluator that does not need Qdrant, an embedding model, or an API key:
 
 ```bash
@@ -55,7 +57,7 @@ Expected output (canonical baseline, RRF 1:1):
 | dev | 61 | 0.2098 | 0.9672 | 0.8413 | 0.9672 |
 | test | 258 | 0.1891 | 0.9457 | 0.7654 | 0.9457 |
 
-The evaluator reads `benchmark/baseline_predictions.jsonl` by default. To score your own retriever, write one JSON object per line with an `id` and a `retrieved` list of chunk IDs, then run:
+The evaluator reads `benchmark/baseline_predictions.jsonl` by default. To score your own retriever, write one JSON object per line with an `id` and a `retrieved_chunk_ids` list of chunk IDs, then run:
 
 ```bash
 python benchmark/evaluate.py --predictions path/to/your_predictions.jsonl --k 5
@@ -81,7 +83,7 @@ python benchmark/validate.py --check-corpus
 | `results/baseline.json` | Machine-readable baseline evaluation |
 | `results/baseline.md` | Human-readable baseline evaluation |
 
-The old `sources.json` is retained for compatibility; `source_manifest.json` is authoritative.
+In the GitHub repository, the old `sources.json` is retained for compatibility; `source_manifest.json` is authoritative and is the file shipped with this public package.
 
 ## Row format
 

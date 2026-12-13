@@ -28,12 +28,12 @@ def display_path(path: Path) -> str:
     try:
         rel = path.resolve().relative_to(BENCH_DIR)
     except ValueError:
-        try:
-            rel = path.resolve().relative_to(BENCH_DIR.parent)
-        except ValueError:
-            return path.name
-        return rel.as_posix()
-    return f"benchmark/{rel.as_posix()}"
+        return path.name
+    # In the SANAD repository the package lives in benchmark/; in a standalone
+    # Hugging Face download BENCH_DIR *is* the package root, so no prefix.
+    if BENCH_DIR.name == "benchmark":
+        return f"benchmark/{rel.as_posix()}"
+    return rel.as_posix()
 
 
 def load_jsonl(path: Path) -> list[dict]:
