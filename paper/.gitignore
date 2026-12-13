@@ -1,0 +1,8 @@
+# Local LaTeX build artifacts
+main.aux
+main.bbl
+main.blg
+main.out
+main.pdf
+main.toc
+main.synctex.gz

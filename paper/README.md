@@ -18,10 +18,11 @@ pdflatex main
 The draft uses only standard TeX Live packages: `booktabs`, `pgfplots`, `tikz`,
 `natbib`, `hyperref`, `graphicx`, `geometry`, `microtype`, and `caption`.
 
-The LaTeX source has **not been compiled in this environment** (no TeX
-distribution is installed). The source is written to compile with a standard
-TeX Live installation. If a package is missing, install it through your TeX
-distribution rather than editing the measured tables.
+The LaTeX source was compiled on 13 December 2026 with MiKTeX 25.12
+(pdfTeX 3.141592653-2.6-1.40.28). The build produces a 15-page PDF without
+LaTeX errors or unresolved citations. The source also remains compatible with
+a standard TeX Live installation. If a package is missing, install it through
+your TeX distribution rather than editing the measured tables.
 
 ## ACL-style conversion
 
