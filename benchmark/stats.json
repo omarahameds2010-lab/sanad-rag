@@ -1,0 +1,75 @@
+{
+  "n_questions": 319,
+  "n_dev": 61,
+  "n_test": 258,
+  "n_sources": 18,
+  "n_labeled_sources": 15,
+  "n_unreferenced_sources": 3,
+  "unreferenced_source_ids": [
+    "alfiyya_study_v1",
+    "diwan_selections_v1",
+    "duaa_quran_bank_v1"
+  ],
+  "n_multi_chunk_questions": 5,
+  "n_chunks": 544,
+  "chunk_config": {
+    "chunker": "arabic",
+    "max_chunk_chars": 800,
+    "overlap_sentences": 1
+  },
+  "splits": {
+    "dev": 61,
+    "test": 258
+  },
+  "branches": {
+    "sarf": 44,
+    "nahw": 55,
+    "lugha": 61,
+    "balagha": 64,
+    "arood": 43,
+    "sira": 20,
+    "adab": 13,
+    "quran": 19
+  },
+  "question_types": {
+    "factual": 240,
+    "other": 23,
+    "correction": 4,
+    "comparison": 3,
+    "classification": 4,
+    "reasoning": 15,
+    "i'rab": 18,
+    "transformation": 6,
+    "extraction": 6
+  },
+  "source_types": {
+    "generated": 127,
+    "curated": 192
+  },
+  "test_branches": {
+    "sira": 16,
+    "adab": 10,
+    "arood": 37,
+    "balagha": 55,
+    "lugha": 50,
+    "quran": 16,
+    "nahw": 39,
+    "sarf": 35
+  },
+  "test_question_types": {
+    "other": 20,
+    "factual": 189,
+    "reasoning": 13,
+    "transformation": 6,
+    "extraction": 6,
+    "comparison": 2,
+    "correction": 3,
+    "i'rab": 16,
+    "classification": 3
+  },
+  "corpus_chars": 409142,
+  "license": {
+    "annotations": "CC BY 4.0",
+    "source_texts": "not redistributed; see repository NOTICE"
+  }
+}

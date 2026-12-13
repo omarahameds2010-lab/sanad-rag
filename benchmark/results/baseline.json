@@ -1,0 +1,167 @@
+{
+  "benchmark": "benchmark/sanad_benchmark_v1.jsonl",
+  "predictions": "benchmark/baseline_predictions.jsonl",
+  "k": 5,
+  "overall": {
+    "all": {
+      "n": 319,
+      "precision_at_k": 0.1931,
+      "recall_at_k": 0.9498,
+      "hit_rate_at_k": 0.9498,
+      "mrr_at_k": 0.7799
+    },
+    "dev": {
+      "n": 61,
+      "precision_at_k": 0.2098,
+      "recall_at_k": 0.9672,
+      "hit_rate_at_k": 0.9672,
+      "mrr_at_k": 0.8413
+    },
+    "test": {
+      "n": 258,
+      "precision_at_k": 0.1891,
+      "recall_at_k": 0.9457,
+      "hit_rate_at_k": 0.9457,
+      "mrr_at_k": 0.7654
+    }
+  },
+  "branches": {
+    "adab": {
+      "n": 13,
+      "precision_at_k": 0.2,
+      "recall_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "mrr_at_k": 0.8077
+    },
+    "arood": {
+      "n": 43,
+      "precision_at_k": 0.1953,
+      "recall_at_k": 0.9767,
+      "hit_rate_at_k": 0.9767,
+      "mrr_at_k": 0.731
+    },
+    "balagha": {
+      "n": 64,
+      "precision_at_k": 0.1781,
+      "recall_at_k": 0.875,
+      "hit_rate_at_k": 0.875,
+      "mrr_at_k": 0.7107
+    },
+    "lugha": {
+      "n": 61,
+      "precision_at_k": 0.2,
+      "recall_at_k": 0.9344,
+      "hit_rate_at_k": 0.9344,
+      "mrr_at_k": 0.7934
+    },
+    "nahw": {
+      "n": 55,
+      "precision_at_k": 0.1891,
+      "recall_at_k": 0.9455,
+      "hit_rate_at_k": 0.9455,
+      "mrr_at_k": 0.7376
+    },
+    "quran": {
+      "n": 19,
+      "precision_at_k": 0.2,
+      "recall_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "mrr_at_k": 0.8018
+    },
+    "sarf": {
+      "n": 44,
+      "precision_at_k": 0.2,
+      "recall_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "mrr_at_k": 0.8712
+    },
+    "sira": {
+      "n": 20,
+      "precision_at_k": 0.2,
+      "recall_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "mrr_at_k": 0.9417
+    }
+  },
+  "question_types": {
+    "classification": {
+      "n": 4,
+      "precision_at_k": 0.2,
+      "recall_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "mrr_at_k": 1.0
+    },
+    "comparison": {
+      "n": 3,
+      "precision_at_k": 0.2,
+      "recall_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "mrr_at_k": 0.8333
+    },
+    "correction": {
+      "n": 4,
+      "precision_at_k": 0.2,
+      "recall_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "mrr_at_k": 0.6875
+    },
+    "extraction": {
+      "n": 6,
+      "precision_at_k": 0.2,
+      "recall_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "mrr_at_k": 0.9167
+    },
+    "factual": {
+      "n": 240,
+      "precision_at_k": 0.1917,
+      "recall_at_k": 0.9375,
+      "hit_rate_at_k": 0.9375,
+      "mrr_at_k": 0.7662
+    },
+    "i'rab": {
+      "n": 18,
+      "precision_at_k": 0.1889,
+      "recall_at_k": 0.9444,
+      "hit_rate_at_k": 0.9444,
+      "mrr_at_k": 0.6269
+    },
+    "other": {
+      "n": 23,
+      "precision_at_k": 0.2,
+      "recall_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "mrr_at_k": 0.8986
+    },
+    "reasoning": {
+      "n": 15,
+      "precision_at_k": 0.2,
+      "recall_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "mrr_at_k": 0.8467
+    },
+    "transformation": {
+      "n": 6,
+      "precision_at_k": 0.2,
+      "recall_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "mrr_at_k": 0.9167
+    }
+  },
+  "source_types": {
+    "curated": {
+      "n": 192,
+      "precision_at_k": 0.1885,
+      "recall_at_k": 0.9323,
+      "hit_rate_at_k": 0.9323,
+      "mrr_at_k": 0.7453
+    },
+    "generated": {
+      "n": 127,
+      "precision_at_k": 0.2,
+      "recall_at_k": 0.9764,
+      "hit_rate_at_k": 0.9764,
+      "mrr_at_k": 0.8322
+    }
+  }
+}

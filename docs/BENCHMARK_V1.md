@@ -10,34 +10,43 @@ evaluation harness used for every other number in `docs/benchmark_results.md`.
 |---|---|
 | Benchmark questions (`data/golden_dataset/sanad_library_golden.json`) | **319** |
 | Total golden questions incl. the 4-question harness smoke set (`sample_golden.json`) | **323** |
-| Source documents | 18 (13 original + 5 added in v1) |
+| Ingested source documents | **18** |
+| Sources with at least one labeled question | **15** |
+| Sources without a labeled question (intentional distractors) | **3** (`alfiyya_study_v1`, `diwan_selections_v1`, `duaa_quran_bank_v1`) |
 | Chunks at the frozen configuration | 544 |
 | Frozen configuration | Arabic chunker, `max_chunk_chars=800`, `overlap_sentences=1` |
+| Methodological split | `dev` 61 (pre-v1) / `test` 258 (v1 additions) |
 | Questions with more than one labeled chunk | 5 (all pre-v1; none of the 258 v1 additions) |
 
 Every question stores `question`, `relevant_chunk_ids` (the exact ingestion
 chunk IDs `{source_id}::{index}`), `reference_answer`, and verbatim `evidence`
-passages quoted from the referenced chunks.
+passages quoted from the referenced chunks. The public package adds
+`source_question_id`, `source_id`, `branch`, `question_type`, `source_type`, and
+`split`; see `benchmark/README.md`.
 
-### Branch distribution of the 258 Benchmark v1 additions
+### Distribution of all 319 questions
 
-The 61 pre-v1 questions were not branch-tagged; the distribution below covers
-only the questions added by Benchmark v1 (`benchmark_v1_spec.json`).
+Branch counts in the public package:
 
 | Branch | Questions |
-|---|---|
-| balagha | 55 |
-| quran | 37 |
-| sarf | 35 |
-| lugha | 29 |
-| arood | 28 |
-| nahw | 27 |
-| adab | 19 |
-| sira | 16 |
-| hadith | 12 |
+|---|---:|
+| balagha | 64 |
+| lugha | 61 |
+| nahw | 55 |
+| sarf | 44 |
+| arood | 43 |
+| sira | 20 |
+| quran | 19 |
+| adab | 13 |
 
-Question phrasings are mixed: factual (ما/كم/من), `استخرج`, `لماذا`, `قارن`,
-`صنف`, `صحح`, and `أعرب`.
+Question types: factual 240, other 23, i'rab 18, reasoning 15, transformation 6,
+extraction 6, correction 4, classification 4, comparison 3. The benchmark is
+factual-heavy; this is a documented validity limitation, not a neutral sample of
+Arabic QA.
+
+The 12 i'rab additions drawn from the Quran/hadith section are grouped under
+`nahw` in the public branch metadata; the 18-source corpus has no dedicated
+hadith source.
 
 ## How it was built (frozen methodology)
 
@@ -110,11 +119,17 @@ generated section to `docs/benchmark_results.md`.
 
 ## Limits
 
-- **Single corpus, single domain.** 18 sources of Arabic language/education
-  material; results do not generalize to legal, medical, or web Arabic.
+- **Single corpus, single domain.** 18 ingested sources of Arabic
+  language/education material (15 with labeled questions); results do not
+  generalize to legal, medical, or web Arabic.
 - **Precision is label-bounded.** Most questions label one chunk, so the
   arithmetic Precision@5 ceiling is `(314*0.2 + 5*0.4)/319 = 0.2031`; 0.1931 is
   close to it and the absolute headroom is small.
+- **Lexical and factual bias.** 240/319 questions are factual, and BM25-only
+  beats the hybrid and semantic-only retrievers on this frozen set. The
+  benchmark needs paraphrase and dialect questions before semantic retrieval can
+  be evaluated fairly. See `docs/PAPER_DRAFT.md` and
+  `paper/results/lexical_overlap.md`.
 - **Chunking is frozen at 800 chars.** The ingestion default is 1000 chars
   (adopted in Run 5); the benchmark re-ingests at 800 because that is what the
   stored IDs are labeled at. Numbers from different chunk sizes are not

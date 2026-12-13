@@ -1,0 +1,164 @@
+{
+  "alfiyya_study_v1": {
+    "title": "دراسة ألفية ابن مالك",
+    "file": "data/knowledge/alfiyya_study.txt",
+    "branch": "nahw",
+    "chars": 7082,
+    "sha256": "a3d6488fcbb3f04446fbf8ba50f9b6b3bab5002b9537be72b4b4f9426f9c1b70",
+    "has_labeled_questions": false,
+    "redistributed": false
+  },
+  "arood_qawafi_v1": {
+    "title": "العروض والقوافي",
+    "file": "data/knowledge/arood_qawafi.txt",
+    "branch": "arood",
+    "chars": 6499,
+    "sha256": "c42ea3c71eb5622c0becfdce220590fc55c1603b5acdbd271194b642140a9437",
+    "has_labeled_questions": true,
+    "redistributed": false
+  },
+  "balagha_deep_v1": {
+    "title": "البلاغة والنقد — دراسة معمقة",
+    "file": "data/knowledge/balagha_deep.txt",
+    "branch": "balagha",
+    "chars": 10875,
+    "sha256": "0440cd084d09155be760c6d6e2086554bc89e4ef1ba5e3fb5fc1db8a814fba35",
+    "has_labeled_questions": true,
+    "redistributed": false
+  },
+  "balagha_v1": {
+    "title": "البلاغة: البيان والبديع والمعاني",
+    "file": "data/knowledge/balagha.txt",
+    "branch": "balagha",
+    "chars": 4722,
+    "sha256": "525b97d05ef73d7533ca34873a5967d3811547037f44dee20265a92077de973c",
+    "has_labeled_questions": true,
+    "redistributed": false
+  },
+  "diwan_selections_v1": {
+    "title": "مختارات من الدواوين الشعرية",
+    "file": "data/knowledge/diwan_selections.txt",
+    "branch": "adab",
+    "chars": 6136,
+    "sha256": "eec45f853db3c6f719239595fb2a338694eff520014862e08ea55fda94ab2e67",
+    "has_labeled_questions": false,
+    "redistributed": false
+  },
+  "duaa_quran_bank_v1": {
+    "title": "بنك الأدعية والدروس القرآنية",
+    "file": "data/knowledge/duaa_quran_bank.txt",
+    "branch": "quran",
+    "chars": 6639,
+    "sha256": "5cf323ecba338c24b189ffb3fb6d507d95f1fe1aa163a6926d9ba62dfcf17b79",
+    "has_labeled_questions": false,
+    "redistributed": false
+  },
+  "exam_bank_balagha_v1": {
+    "title": "بنك أسئلة البلاغة",
+    "file": "data/knowledge/exam_bank_balagha.txt",
+    "branch": "balagha",
+    "chars": 10389,
+    "sha256": "658afb3d25e6ca89d50c628ff17ef3027c9d68258082494cf48fc7cdc5d0fa9c",
+    "has_labeled_questions": true,
+    "redistributed": false
+  },
+  "exam_bank_nahw_v1": {
+    "title": "بنك أسئلة النحو",
+    "file": "data/knowledge/exam_bank_nahw.txt",
+    "branch": "nahw",
+    "chars": 16874,
+    "sha256": "9a2af98e60b2d743168eec079e154bb0d45078601d2bbcfbced98cb134904748",
+    "has_labeled_questions": true,
+    "redistributed": false
+  },
+  "fiqh_lugha_v1": {
+    "title": "فقه اللغة وأسرار العربية",
+    "file": "data/knowledge/fiqh_lugha.txt",
+    "branch": "lugha",
+    "chars": 10739,
+    "sha256": "149a4f8f579c184e6c9ab385314b55d666ae22b2a63b39e2d31d2e067e8280be",
+    "has_labeled_questions": true,
+    "redistributed": false
+  },
+  "gen_fixed_irab_v1": {
+    "title": "الإعراب المثبت — أمثلة محلولة",
+    "file": "data/knowledge/gen_fixed_irab.txt",
+    "branch": "nahw",
+    "chars": 19881,
+    "sha256": "fdd58dbce49c0c6c5a1159db3396138b5d885366d8839ea91d9077310ff5dc66",
+    "has_labeled_questions": true,
+    "redistributed": false
+  },
+  "gen_sarf_tables_p1_v1": {
+    "title": "جداول الصرف — الجزء الأول",
+    "file": "data/knowledge/gen_sarf_tables_p1.txt",
+    "branch": "sarf",
+    "chars": 103039,
+    "sha256": "3149cfe26aab3778d8b71e8b5553b0f827cf2f10344656cbfd3bcf25455f8268",
+    "has_labeled_questions": true,
+    "redistributed": false
+  },
+  "gen_vocab_bank_v1": {
+    "title": "بنك المفردات",
+    "file": "data/knowledge/gen_vocab_bank.txt",
+    "branch": "lugha",
+    "chars": 160650,
+    "sha256": "49a7c825dc59ced816e03acbece17406badf4371d0407433dcc048f7ad267e08",
+    "has_labeled_questions": true,
+    "redistributed": false
+  },
+  "irab_quran_hadith_v1": {
+    "title": "إعراب القرآن والحديث",
+    "file": "data/knowledge/irab_quran_hadith.txt",
+    "branch": "nahw",
+    "chars": 10044,
+    "sha256": "640db44f9465d1414d1915d40e3206af4dcb552ca7b538838d0075aa50ab8cdc",
+    "has_labeled_questions": true,
+    "redistributed": false
+  },
+  "juzamma_tafsir_v1": {
+    "title": "تفسير جزء عمّ",
+    "file": "data/knowledge/juzamma_tafsir.txt",
+    "branch": "quran",
+    "chars": 12594,
+    "sha256": "824a17ea805bb80791278a744a5a83a116fc1981b0717d2ca105bb1cee0f3585",
+    "has_labeled_questions": true,
+    "redistributed": false
+  },
+  "muallaqat_study_v1": {
+    "title": "دراسة المعلقات",
+    "file": "data/knowledge/muallaqat_study.txt",
+    "branch": "arood",
+    "chars": 4572,
+    "sha256": "a74f4915d23b6247aff3553a76756aac3089f3edeb6b8572899823979274ac6e",
+    "has_labeled_questions": true,
+    "redistributed": false
+  },
+  "quran_vocab_v1": {
+    "title": "مفردات القرآن",
+    "file": "data/knowledge/quran_vocab.txt",
+    "branch": "lugha",
+    "chars": 8612,
+    "sha256": "fb74a1d3ff69e29251028a56e5f515a526e2eddf94ebe0e16e25d2b6a7fb93b1",
+    "has_labeled_questions": true,
+    "redistributed": false
+  },
+  "seera_nabaweya_v1": {
+    "title": "السيرة النبوية",
+    "file": "data/knowledge/seera_nabaweya.txt",
+    "branch": "sira",
+    "chars": 5948,
+    "sha256": "92d2532db844df3335ac34b54d602d2314b798316bb07903a87845a96dd3c235",
+    "has_labeled_questions": true,
+    "redistributed": false
+  },
+  "taabeer_v1": {
+    "title": "التعبير",
+    "file": "data/knowledge/taabeer.txt",
+    "branch": "adab",
+    "chars": 3847,
+    "sha256": "056134c5bae51427364e2e4df5f96087425c79415c256c49c9e678809b709191",
+    "has_labeled_questions": true,
+    "redistributed": false
+  }
+}
