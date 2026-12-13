@@ -1,0 +1,44 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='980' height='330' viewBox='0 0 980 330' role='img' aria-label='SANAD retrieval pipeline'>
+<title>SANAD retrieval pipeline</title>
+<rect width='100%' height='100%' fill='white'/>
+<text x='30.0' y='32.0' font-family='Segoe UI, Arial, sans-serif' font-size='18' text-anchor='start' font-weight='bold' fill='#222'>SANAD retrieval path (the part evaluated in this paper)</text>
+<text x='30.0' y='54.0' font-family='Segoe UI, Arial, sans-serif' font-size='12' text-anchor='start' font-weight='normal' fill='#555'>Every box is a measured component; generation is out of scope here.</text>
+<rect x='30.0' y='95.0' width='140.0' height='82.0' rx='8' fill='#f7f9fc'/>
+<rect x='30.0' y='95.0' width='5.0' height='82.0' rx='2' fill='#1f4e79'/>
+<text x='44.0' y='119.0' font-family='Segoe UI, Arial, sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#1f4e79'>Arabic text</text>
+<text x='44.0' y='139.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' fill='#444'>18 classroom sources</text>
+<line x1='172.0' y1='136.0' x2='200.0' y2='136.0' stroke='#1f4e79' stroke-width='2.5'/>
+<polygon points='200,136 192,131 192,141' fill='#1f4e79'/>
+<rect x='190.0' y='95.0' width='140.0' height='82.0' rx='8' fill='#f7f9fc'/>
+<rect x='190.0' y='95.0' width='5.0' height='82.0' rx='2' fill='#c55a11'/>
+<text x='204.0' y='119.0' font-family='Segoe UI, Arial, sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#c55a11'>Normalize</text>
+<text x='204.0' y='139.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' fill='#444'>diacritics / variants</text>
+<line x1='332.0' y1='136.0' x2='360.0' y2='136.0' stroke='#1f4e79' stroke-width='2.5'/>
+<polygon points='360,136 352,131 352,141' fill='#1f4e79'/>
+<rect x='350.0' y='95.0' width='140.0' height='82.0' rx='8' fill='#f7f9fc'/>
+<rect x='350.0' y='95.0' width='5.0' height='82.0' rx='2' fill='#2e7d32'/>
+<text x='364.0' y='119.0' font-family='Segoe UI, Arial, sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#2e7d32'>Chunk</text>
+<text x='364.0' y='139.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' fill='#444'>sentence-aware, 800</text>
+<line x1='492.0' y1='136.0' x2='520.0' y2='136.0' stroke='#1f4e79' stroke-width='2.5'/>
+<polygon points='520,136 512,131 512,141' fill='#1f4e79'/>
+<rect x='510.0' y='95.0' width='140.0' height='82.0' rx='8' fill='#f7f9fc'/>
+<rect x='510.0' y='95.0' width='5.0' height='82.0' rx='2' fill='#6a1b9a'/>
+<text x='524.0' y='119.0' font-family='Segoe UI, Arial, sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#6a1b9a'>Index</text>
+<text x='524.0' y='139.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' fill='#444'>Qdrant + BM25</text>
+<line x1='652.0' y1='136.0' x2='680.0' y2='136.0' stroke='#1f4e79' stroke-width='2.5'/>
+<polygon points='680,136 672,131 672,141' fill='#1f4e79'/>
+<rect x='670.0' y='95.0' width='140.0' height='82.0' rx='8' fill='#f7f9fc'/>
+<rect x='670.0' y='95.0' width='5.0' height='82.0' rx='2' fill='#00838f'/>
+<text x='684.0' y='119.0' font-family='Segoe UI, Arial, sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#00838f'>Fuse</text>
+<text x='684.0' y='139.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' fill='#444'>weighted RRF, k=60</text>
+<line x1='812.0' y1='136.0' x2='840.0' y2='136.0' stroke='#1f4e79' stroke-width='2.5'/>
+<polygon points='840,136 832,131 832,141' fill='#1f4e79'/>
+<rect x='830.0' y='95.0' width='140.0' height='82.0' rx='8' fill='#f7f9fc'/>
+<rect x='830.0' y='95.0' width='5.0' height='82.0' rx='2' fill='#9e9d24'/>
+<text x='844.0' y='119.0' font-family='Segoe UI, Arial, sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#9e9d24'>Top-5</text>
+<text x='844.0' y='139.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' fill='#444'>passages + citations</text>
+<text x='30.0' y='224.0' font-family='Segoe UI, Arial, sans-serif' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>Measured choices</text>
+<text x='30.0' y='248.0' font-family='Segoe UI, Arial, sans-serif' font-size='12' text-anchor='start' font-weight='normal' fill='#444'>BM25-only vs semantic-only vs RRF 1:1/1:2/2:1 vs reranker; Arabic 800 vs fixed 800 vs Arabic 1000.</text>
+<text x='30.0' y='268.0' font-family='Segoe UI, Arial, sans-serif' font-size='12' text-anchor='start' font-weight='normal' fill='#444'>Labels: exact chunk IDs from verbatim evidence; remapped only for chunking arms.</text>
+<text x='30.0' y='288.0' font-family='Segoe UI, Arial, sans-serif' font-size='12' text-anchor='start' font-weight='normal' fill='#444'>Held-out: 258 v1 questions; dev: 61 pre-v1 questions used for earlier tuning.</text>
+</svg>

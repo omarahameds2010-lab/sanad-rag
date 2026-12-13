@@ -1,0 +1,38 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='760' height='380' viewBox='0 0 760 380' role='img' aria-label='Recall@5 by branch'>
+<title>Recall@5 by branch</title>
+<rect width='100%' height='100%' fill='white'/>
+<text x='30.0' y='34.0' font-family='Segoe UI, Arial, sans-serif' font-size='18' text-anchor='start' font-weight='bold' fill='#222'>Recall@5 by branch (RRF 1:1, n=319)</text>
+<text x='30.0' y='54.0' font-family='Segoe UI, Arial, sans-serif' font-size='12' text-anchor='start' font-weight='normal' fill='#555'>Rhetoric and lexicology carry most of the misses; morphology and Quran are at ceiling.</text>
+<text x='140.0' y='97.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' fill='#333'>balagha</text>
+<rect x='150.0' y='84.0' width='520.0' height='16.0' rx='3' fill='#e5e7eb'/>
+<rect x='150.0' y='84.0' width='455.0' height='16.0' rx='3' fill='#c55a11'/>
+<text x='613.0' y='97.0' font-family='Segoe UI, Arial, sans-serif' font-size='10' text-anchor='start' font-weight='normal' fill='#333'>0.875 (n=64)</text>
+<text x='140.0' y='123.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' fill='#333'>lugha</text>
+<rect x='150.0' y='110.0' width='520.0' height='16.0' rx='3' fill='#e5e7eb'/>
+<rect x='150.0' y='110.0' width='485.9' height='16.0' rx='3' fill='#c55a11'/>
+<text x='643.9' y='123.0' font-family='Segoe UI, Arial, sans-serif' font-size='10' text-anchor='start' font-weight='normal' fill='#333'>0.934 (n=61)</text>
+<text x='140.0' y='149.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' fill='#333'>nahw</text>
+<rect x='150.0' y='136.0' width='520.0' height='16.0' rx='3' fill='#e5e7eb'/>
+<rect x='150.0' y='136.0' width='491.7' height='16.0' rx='3' fill='#c55a11'/>
+<text x='649.7' y='149.0' font-family='Segoe UI, Arial, sans-serif' font-size='10' text-anchor='start' font-weight='normal' fill='#333'>0.946 (n=55)</text>
+<text x='140.0' y='175.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' fill='#333'>arood</text>
+<rect x='150.0' y='162.0' width='520.0' height='16.0' rx='3' fill='#e5e7eb'/>
+<rect x='150.0' y='162.0' width='507.9' height='16.0' rx='3' fill='#1f4e79'/>
+<text x='665.9' y='175.0' font-family='Segoe UI, Arial, sans-serif' font-size='10' text-anchor='start' font-weight='normal' fill='#333'>0.977 (n=43)</text>
+<text x='140.0' y='201.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' fill='#333'>adab</text>
+<rect x='150.0' y='188.0' width='520.0' height='16.0' rx='3' fill='#e5e7eb'/>
+<rect x='150.0' y='188.0' width='520.0' height='16.0' rx='3' fill='#1f4e79'/>
+<text x='678.0' y='201.0' font-family='Segoe UI, Arial, sans-serif' font-size='10' text-anchor='start' font-weight='normal' fill='#333'>1.000 (n=13)</text>
+<text x='140.0' y='227.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' fill='#333'>quran</text>
+<rect x='150.0' y='214.0' width='520.0' height='16.0' rx='3' fill='#e5e7eb'/>
+<rect x='150.0' y='214.0' width='520.0' height='16.0' rx='3' fill='#1f4e79'/>
+<text x='678.0' y='227.0' font-family='Segoe UI, Arial, sans-serif' font-size='10' text-anchor='start' font-weight='normal' fill='#333'>1.000 (n=19)</text>
+<text x='140.0' y='253.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' fill='#333'>sarf</text>
+<rect x='150.0' y='240.0' width='520.0' height='16.0' rx='3' fill='#e5e7eb'/>
+<rect x='150.0' y='240.0' width='520.0' height='16.0' rx='3' fill='#1f4e79'/>
+<text x='678.0' y='253.0' font-family='Segoe UI, Arial, sans-serif' font-size='10' text-anchor='start' font-weight='normal' fill='#333'>1.000 (n=44)</text>
+<text x='140.0' y='279.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' fill='#333'>sira</text>
+<rect x='150.0' y='266.0' width='520.0' height='16.0' rx='3' fill='#e5e7eb'/>
+<rect x='150.0' y='266.0' width='520.0' height='16.0' rx='3' fill='#1f4e79'/>
+<text x='678.0' y='279.0' font-family='Segoe UI, Arial, sans-serif' font-size='10' text-anchor='start' font-weight='normal' fill='#333'>1.000 (n=20)</text>
+</svg>

@@ -1,0 +1,1533 @@
+{
+  "main": {
+    "all": {
+      "n": 319,
+      "precision_at_5": 0.1931,
+      "recall_at_5": 0.9498,
+      "mrr_at_5": 0.7799,
+      "hit_rate_at_5": 0.9498,
+      "evidence_hit_rate_at_5": 0.9498,
+      "zero_hit_questions": 16
+    },
+    "dev": {
+      "n": 61,
+      "precision_at_5": 0.2098,
+      "recall_at_5": 0.9672,
+      "mrr_at_5": 0.8413,
+      "hit_rate_at_5": 0.9672,
+      "evidence_hit_rate_at_5": 0.9672,
+      "zero_hit_questions": 2
+    },
+    "test": {
+      "n": 258,
+      "precision_at_5": 0.1891,
+      "recall_at_5": 0.9457,
+      "mrr_at_5": 0.7654,
+      "hit_rate_at_5": 0.9457,
+      "evidence_hit_rate_at_5": 0.9457,
+      "zero_hit_questions": 14
+    }
+  },
+  "ablations": {
+    "rrf_1_1": {
+      "n": 319,
+      "precision_at_5": 0.1931,
+      "recall_at_5": 0.9498,
+      "mrr_at_5": 0.7799,
+      "hit_rate_at_5": 0.9498,
+      "evidence_hit_rate_at_5": 0.9498,
+      "zero_hit_questions": 16
+    },
+    "rrf_1_2": {
+      "n": 319,
+      "precision_at_5": 0.1944,
+      "recall_at_5": 0.9561,
+      "mrr_at_5": 0.8067,
+      "hit_rate_at_5": 0.9561,
+      "evidence_hit_rate_at_5": 0.9561,
+      "zero_hit_questions": 14
+    },
+    "rrf_2_1": {
+      "n": 319,
+      "precision_at_5": 0.1699,
+      "recall_at_5": 0.8339,
+      "mrr_at_5": 0.7167,
+      "hit_rate_at_5": 0.8339,
+      "evidence_hit_rate_at_5": 0.8339,
+      "zero_hit_questions": 53
+    },
+    "rrf_1_3": {
+      "n": 319,
+      "precision_at_5": 0.1944,
+      "recall_at_5": 0.9561,
+      "mrr_at_5": 0.8102,
+      "hit_rate_at_5": 0.9561,
+      "evidence_hit_rate_at_5": 0.9561,
+      "zero_hit_questions": 14
+    },
+    "semantic_only": {
+      "n": 319,
+      "precision_at_5": 0.158,
+      "recall_at_5": 0.7743,
+      "mrr_at_5": 0.6065,
+      "hit_rate_at_5": 0.7743,
+      "evidence_hit_rate_at_5": 0.7743,
+      "zero_hit_questions": 72
+    },
+    "bm25_only": {
+      "n": 319,
+      "precision_at_5": 0.1962,
+      "recall_at_5": 0.9655,
+      "mrr_at_5": 0.8365,
+      "hit_rate_at_5": 0.9655,
+      "evidence_hit_rate_at_5": 0.9655,
+      "zero_hit_questions": 11
+    },
+    "rrf_1_1_rerank": {
+      "n": 319,
+      "precision_at_5": 0.1843,
+      "recall_at_5": 0.9075,
+      "mrr_at_5": 0.7328,
+      "hit_rate_at_5": 0.9091,
+      "evidence_hit_rate_at_5": 0.9091,
+      "zero_hit_questions": 29
+    }
+  },
+  "ablations_by_split": {
+    "rrf_1_1": {
+      "dev": {
+        "n": 61,
+        "precision_at_5": 0.2098,
+        "recall_at_5": 0.9672,
+        "mrr_at_5": 0.8413,
+        "hit_rate_at_5": 0.9672,
+        "evidence_hit_rate_at_5": 0.9672,
+        "zero_hit_questions": 2
+      },
+      "test": {
+        "n": 258,
+        "precision_at_5": 0.1891,
+        "recall_at_5": 0.9457,
+        "mrr_at_5": 0.7654,
+        "hit_rate_at_5": 0.9457,
+        "evidence_hit_rate_at_5": 0.9457,
+        "zero_hit_questions": 14
+      }
+    },
+    "rrf_1_2": {
+      "dev": {
+        "n": 61,
+        "precision_at_5": 0.2066,
+        "recall_at_5": 0.9508,
+        "mrr_at_5": 0.8306,
+        "hit_rate_at_5": 0.9508,
+        "evidence_hit_rate_at_5": 0.9508,
+        "zero_hit_questions": 3
+      },
+      "test": {
+        "n": 258,
+        "precision_at_5": 0.1915,
+        "recall_at_5": 0.9574,
+        "mrr_at_5": 0.801,
+        "hit_rate_at_5": 0.9574,
+        "evidence_hit_rate_at_5": 0.9574,
+        "zero_hit_questions": 11
+      }
+    },
+    "rrf_2_1": {
+      "dev": {
+        "n": 61,
+        "precision_at_5": 0.1934,
+        "recall_at_5": 0.8852,
+        "mrr_at_5": 0.771,
+        "hit_rate_at_5": 0.8852,
+        "evidence_hit_rate_at_5": 0.8852,
+        "zero_hit_questions": 7
+      },
+      "test": {
+        "n": 258,
+        "precision_at_5": 0.1643,
+        "recall_at_5": 0.8217,
+        "mrr_at_5": 0.7039,
+        "hit_rate_at_5": 0.8217,
+        "evidence_hit_rate_at_5": 0.8217,
+        "zero_hit_questions": 46
+      }
+    },
+    "rrf_1_3": {
+      "dev": {
+        "n": 61,
+        "precision_at_5": 0.2066,
+        "recall_at_5": 0.9508,
+        "mrr_at_5": 0.8306,
+        "hit_rate_at_5": 0.9508,
+        "evidence_hit_rate_at_5": 0.9508,
+        "zero_hit_questions": 3
+      },
+      "test": {
+        "n": 258,
+        "precision_at_5": 0.1915,
+        "recall_at_5": 0.9574,
+        "mrr_at_5": 0.8054,
+        "hit_rate_at_5": 0.9574,
+        "evidence_hit_rate_at_5": 0.9574,
+        "zero_hit_questions": 11
+      }
+    },
+    "semantic_only": {
+      "dev": {
+        "n": 61,
+        "precision_at_5": 0.177,
+        "recall_at_5": 0.8033,
+        "mrr_at_5": 0.6863,
+        "hit_rate_at_5": 0.8033,
+        "evidence_hit_rate_at_5": 0.8033,
+        "zero_hit_questions": 12
+      },
+      "test": {
+        "n": 258,
+        "precision_at_5": 0.1535,
+        "recall_at_5": 0.7674,
+        "mrr_at_5": 0.5876,
+        "hit_rate_at_5": 0.7674,
+        "evidence_hit_rate_at_5": 0.7674,
+        "zero_hit_questions": 60
+      }
+    },
+    "bm25_only": {
+      "dev": {
+        "n": 61,
+        "precision_at_5": 0.2066,
+        "recall_at_5": 0.9508,
+        "mrr_at_5": 0.8593,
+        "hit_rate_at_5": 0.9508,
+        "evidence_hit_rate_at_5": 0.9508,
+        "zero_hit_questions": 3
+      },
+      "test": {
+        "n": 258,
+        "precision_at_5": 0.1938,
+        "recall_at_5": 0.969,
+        "mrr_at_5": 0.8311,
+        "hit_rate_at_5": 0.969,
+        "evidence_hit_rate_at_5": 0.969,
+        "zero_hit_questions": 8
+      }
+    },
+    "rrf_1_1_rerank": {
+      "dev": {
+        "n": 61,
+        "precision_at_5": 0.1934,
+        "recall_at_5": 0.8934,
+        "mrr_at_5": 0.7148,
+        "hit_rate_at_5": 0.9016,
+        "evidence_hit_rate_at_5": 0.9016,
+        "zero_hit_questions": 6
+      },
+      "test": {
+        "n": 258,
+        "precision_at_5": 0.1822,
+        "recall_at_5": 0.9109,
+        "mrr_at_5": 0.737,
+        "hit_rate_at_5": 0.9109,
+        "evidence_hit_rate_at_5": 0.9109,
+        "zero_hit_questions": 23
+      }
+    }
+  },
+  "breakdowns_rrf_1_1": {
+    "branch": {
+      "adab": {
+        "n": 13,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.8077,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "arood": {
+        "n": 43,
+        "precision_at_5": 0.1953,
+        "recall_at_5": 0.9767,
+        "mrr_at_5": 0.731,
+        "hit_rate_at_5": 0.9767,
+        "evidence_hit_rate_at_5": 0.9767,
+        "zero_hit_questions": 1
+      },
+      "balagha": {
+        "n": 64,
+        "precision_at_5": 0.1781,
+        "recall_at_5": 0.875,
+        "mrr_at_5": 0.7107,
+        "hit_rate_at_5": 0.875,
+        "evidence_hit_rate_at_5": 0.875,
+        "zero_hit_questions": 8
+      },
+      "lugha": {
+        "n": 61,
+        "precision_at_5": 0.2,
+        "recall_at_5": 0.9344,
+        "mrr_at_5": 0.7934,
+        "hit_rate_at_5": 0.9344,
+        "evidence_hit_rate_at_5": 0.9344,
+        "zero_hit_questions": 4
+      },
+      "nahw": {
+        "n": 55,
+        "precision_at_5": 0.1891,
+        "recall_at_5": 0.9455,
+        "mrr_at_5": 0.7376,
+        "hit_rate_at_5": 0.9455,
+        "evidence_hit_rate_at_5": 0.9455,
+        "zero_hit_questions": 3
+      },
+      "quran": {
+        "n": 19,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.8018,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "sarf": {
+        "n": 44,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.8712,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "sira": {
+        "n": 20,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.9417,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      }
+    },
+    "question_type": {
+      "classification": {
+        "n": 4,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "comparison": {
+        "n": 3,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.8333,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "correction": {
+        "n": 4,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.6875,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "extraction": {
+        "n": 6,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.9167,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "factual": {
+        "n": 240,
+        "precision_at_5": 0.1917,
+        "recall_at_5": 0.9375,
+        "mrr_at_5": 0.7662,
+        "hit_rate_at_5": 0.9375,
+        "evidence_hit_rate_at_5": 0.9375,
+        "zero_hit_questions": 15
+      },
+      "i'rab": {
+        "n": 18,
+        "precision_at_5": 0.1889,
+        "recall_at_5": 0.9444,
+        "mrr_at_5": 0.6269,
+        "hit_rate_at_5": 0.9444,
+        "evidence_hit_rate_at_5": 0.9444,
+        "zero_hit_questions": 1
+      },
+      "other": {
+        "n": 23,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.8985,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "reasoning": {
+        "n": 15,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.8467,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "transformation": {
+        "n": 6,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.9167,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      }
+    },
+    "source_type": {
+      "curated": {
+        "n": 192,
+        "precision_at_5": 0.1885,
+        "recall_at_5": 0.9323,
+        "mrr_at_5": 0.7453,
+        "hit_rate_at_5": 0.9323,
+        "evidence_hit_rate_at_5": 0.9323,
+        "zero_hit_questions": 13
+      },
+      "generated": {
+        "n": 127,
+        "precision_at_5": 0.2,
+        "recall_at_5": 0.9764,
+        "mrr_at_5": 0.8322,
+        "hit_rate_at_5": 0.9764,
+        "evidence_hit_rate_at_5": 0.9764,
+        "zero_hit_questions": 3
+      }
+    }
+  },
+  "breakdowns_bm25_only": {
+    "branch": {
+      "adab": {
+        "n": 13,
+        "precision_at_5": 0.1846,
+        "recall_at_5": 0.9231,
+        "mrr_at_5": 0.7244,
+        "hit_rate_at_5": 0.9231,
+        "evidence_hit_rate_at_5": 0.9231,
+        "zero_hit_questions": 1
+      },
+      "arood": {
+        "n": 43,
+        "precision_at_5": 0.1814,
+        "recall_at_5": 0.907,
+        "mrr_at_5": 0.8295,
+        "hit_rate_at_5": 0.907,
+        "evidence_hit_rate_at_5": 0.907,
+        "zero_hit_questions": 4
+      },
+      "balagha": {
+        "n": 64,
+        "precision_at_5": 0.2,
+        "recall_at_5": 0.9844,
+        "mrr_at_5": 0.8083,
+        "hit_rate_at_5": 0.9844,
+        "evidence_hit_rate_at_5": 0.9844,
+        "zero_hit_questions": 1
+      },
+      "lugha": {
+        "n": 61,
+        "precision_at_5": 0.2033,
+        "recall_at_5": 0.9508,
+        "mrr_at_5": 0.7456,
+        "hit_rate_at_5": 0.9508,
+        "evidence_hit_rate_at_5": 0.9508,
+        "zero_hit_questions": 3
+      },
+      "nahw": {
+        "n": 55,
+        "precision_at_5": 0.1927,
+        "recall_at_5": 0.9636,
+        "mrr_at_5": 0.9015,
+        "hit_rate_at_5": 0.9636,
+        "evidence_hit_rate_at_5": 0.9636,
+        "zero_hit_questions": 2
+      },
+      "quran": {
+        "n": 19,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.7588,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "sarf": {
+        "n": 44,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.9659,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "sira": {
+        "n": 20,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.9017,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      }
+    },
+    "question_type": {
+      "classification": {
+        "n": 4,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.875,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "comparison": {
+        "n": 3,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "correction": {
+        "n": 4,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "extraction": {
+        "n": 6,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "factual": {
+        "n": 240,
+        "precision_at_5": 0.195,
+        "recall_at_5": 0.9542,
+        "mrr_at_5": 0.8087,
+        "hit_rate_at_5": 0.9542,
+        "evidence_hit_rate_at_5": 0.9542,
+        "zero_hit_questions": 11
+      },
+      "i'rab": {
+        "n": 18,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.8796,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "other": {
+        "n": 23,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.942,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "reasoning": {
+        "n": 15,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.8833,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      },
+      "transformation": {
+        "n": 6,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.9167,
+        "hit_rate_at_5": 1.0,
+        "evidence_hit_rate_at_5": 1.0,
+        "zero_hit_questions": 0
+      }
+    },
+    "source_type": {
+      "curated": {
+        "n": 192,
+        "precision_at_5": 0.1938,
+        "recall_at_5": 0.9583,
+        "mrr_at_5": 0.7819,
+        "hit_rate_at_5": 0.9583,
+        "evidence_hit_rate_at_5": 0.9583,
+        "zero_hit_questions": 8
+      },
+      "generated": {
+        "n": 127,
+        "precision_at_5": 0.2,
+        "recall_at_5": 0.9764,
+        "mrr_at_5": 0.9189,
+        "hit_rate_at_5": 0.9764,
+        "evidence_hit_rate_at_5": 0.9764,
+        "zero_hit_questions": 3
+      }
+    }
+  },
+  "chunking": {
+    "arabic_800": {
+      "n_chunks": 544,
+      "n_questions": 319,
+      "remap_failures": 0,
+      "rrf_1_1": {
+        "n": 319,
+        "precision_at_5": 0.1931,
+        "recall_at_5": 0.9498,
+        "mrr_at_5": 0.7799,
+        "hit_rate_at_5": 0.9498,
+        "evidence_hit_rate_at_5": 0.9498,
+        "zero_hit_questions": 16
+      }
+    },
+    "baseline_800": {
+      "n_chunks": 592,
+      "n_questions": 267,
+      "remap_failures": 52,
+      "rrf_1_1": {
+        "n": 267,
+        "precision_at_5": 0.1993,
+        "recall_at_5": 0.9625,
+        "mrr_at_5": 0.7514,
+        "hit_rate_at_5": 0.9625,
+        "evidence_hit_rate_at_5": 0.9625,
+        "zero_hit_questions": 10
+      }
+    },
+    "arabic_1000": {
+      "n_chunks": 429,
+      "n_questions": 314,
+      "remap_failures": 5,
+      "rrf_1_1": {
+        "n": 314,
+        "precision_at_5": 0.2013,
+        "recall_at_5": 0.9602,
+        "mrr_at_5": 0.753,
+        "hit_rate_at_5": 0.9618,
+        "evidence_hit_rate_at_5": 0.9618,
+        "zero_hit_questions": 12
+      }
+    }
+  },
+  "errors": {
+    "rrf_1_1_zero_hit": [
+      {
+        "id": "irab3",
+        "question": "ما إعراب الضمير المنفصل إياك؟",
+        "question_type": "factual",
+        "branch": "nahw",
+        "source_id": "gen_fixed_irab_v1",
+        "retrieved": [
+          "irab_quran_hadith_v1::0",
+          "exam_bank_nahw_v1::6",
+          "exam_bank_nahw_v1::13",
+          "gen_fixed_irab_v1::0",
+          "exam_bank_nahw_v1::10"
+        ]
+      },
+      {
+        "id": "examnahw4",
+        "question": "ما الفرق بين الحال والتمييز؟",
+        "question_type": "factual",
+        "branch": "nahw",
+        "source_id": "exam_bank_nahw_v1",
+        "retrieved": [
+          "exam_bank_nahw_v1::18",
+          "exam_bank_nahw_v1::16",
+          "gen_sarf_tables_p1_v1::132",
+          "alfiyya_study_v1::6",
+          "gen_sarf_tables_p1_v1::90"
+        ]
+      },
+      {
+        "id": "arood_b15",
+        "question": "ما الزحاف وما الفرق بينه وبين العلة؟",
+        "question_type": "factual",
+        "branch": "arood",
+        "source_id": "arood_qawafi_v1",
+        "retrieved": [
+          "arood_qawafi_v1::4",
+          "quran_vocab_v1::4",
+          "exam_bank_nahw_v1::18",
+          "juzamma_tafsir_v1::6",
+          "exam_bank_nahw_v1::8"
+        ]
+      },
+      {
+        "id": "balagha_b07",
+        "question": "ما أدوات التمني؟",
+        "question_type": "factual",
+        "branch": "balagha",
+        "source_id": "balagha_deep_v1",
+        "retrieved": [
+          "balagha_deep_v1::1",
+          "exam_bank_balagha_v1::10",
+          "gen_vocab_bank_v1::80",
+          "exam_bank_nahw_v1::17",
+          "gen_vocab_bank_v1::178"
+        ]
+      },
+      {
+        "id": "balagha_b08",
+        "question": "ما أدوات النداء؟",
+        "question_type": "factual",
+        "branch": "balagha",
+        "source_id": "balagha_deep_v1",
+        "retrieved": [
+          "diwan_selections_v1::1",
+          "exam_bank_nahw_v1::17",
+          "exam_bank_balagha_v1::11",
+          "gen_vocab_bank_v1::187",
+          "balagha_deep_v1::1"
+        ]
+      },
+      {
+        "id": "balagha_b11",
+        "question": "ما التشبيه البليغ؟",
+        "question_type": "factual",
+        "branch": "balagha",
+        "source_id": "balagha_deep_v1",
+        "retrieved": [
+          "balagha_v1::0",
+          "balagha_deep_v1::5",
+          "exam_bank_balagha_v1::9",
+          "exam_bank_balagha_v1::8",
+          "balagha_deep_v1::6"
+        ]
+      },
+      {
+        "id": "balagha_b12",
+        "question": "ما التشبيه التمثيلي؟",
+        "question_type": "factual",
+        "branch": "balagha",
+        "source_id": "balagha_deep_v1",
+        "retrieved": [
+          "balagha_deep_v1::5",
+          "balagha_v1::0",
+          "exam_bank_balagha_v1::10",
+          "exam_bank_balagha_v1::9",
+          "exam_bank_balagha_v1::0"
+        ]
+      },
+      {
+        "id": "balagha_b14",
+        "question": "اذكر أنواع الاستعارة الواردة في النص مع مثال لكل نوع.",
+        "question_type": "factual",
+        "branch": "balagha",
+        "source_id": "balagha_deep_v1",
+        "retrieved": [
+          "exam_bank_balagha_v1::0",
+          "exam_bank_balagha_v1::10",
+          "balagha_v1::1",
+          "taabeer_v1::2",
+          "balagha_v1::0"
+        ]
+      },
+      {
+        "id": "balagha_b18",
+        "question": "ما نوعا الطباق؟",
+        "question_type": "factual",
+        "branch": "balagha",
+        "source_id": "balagha_deep_v1",
+        "retrieved": [
+          "balagha_v1::2",
+          "fiqh_lugha_v1::11",
+          "exam_bank_balagha_v1::9",
+          "gen_vocab_bank_v1::114",
+          "exam_bank_balagha_v1::8"
+        ]
+      },
+      {
+        "id": "balagha_b25",
+        "question": "ما الفرق بين الطباق والمقابلة؟",
+        "question_type": "factual",
+        "branch": "balagha",
+        "source_id": "balagha_deep_v1",
+        "retrieved": [
+          "fiqh_lugha_v1::11",
+          "balagha_v1::2",
+          "gen_vocab_bank_v1::76",
+          "exam_bank_balagha_v1::8",
+          "gen_vocab_bank_v1::114"
+        ]
+      },
+      {
+        "id": "quran_b10",
+        "question": "ما الفرق بين الهمزة واللمزة؟",
+        "question_type": "factual",
+        "branch": "lugha",
+        "source_id": "quran_vocab_v1",
+        "retrieved": [
+          "exam_bank_nahw_v1::21",
+          "quran_vocab_v1::2",
+          "juzamma_tafsir_v1::4",
+          "exam_bank_nahw_v1::18",
+          "exam_bank_balagha_v1::10"
+        ]
+      },
+      {
+        "id": "quran_b13",
+        "question": "ما الفرق بين علم اليقين وعين اليقين؟",
+        "question_type": "factual",
+        "branch": "lugha",
+        "source_id": "quran_vocab_v1",
+        "retrieved": [
+          "gen_vocab_bank_v1::90",
+          "exam_bank_nahw_v1::18",
+          "juzamma_tafsir_v1::5",
+          "gen_fixed_irab_v1::25",
+          "gen_vocab_bank_v1::164"
+        ]
+      },
+      {
+        "id": "hadith_b03",
+        "question": "أعرب: الحمد لله تملأ الميزان.",
+        "question_type": "i'rab",
+        "branch": "nahw",
+        "source_id": "irab_quran_hadith_v1",
+        "retrieved": [
+          "juzamma_tafsir_v1::16",
+          "gen_vocab_bank_v1::183",
+          "gen_vocab_bank_v1::110",
+          "duaa_quran_bank_v1::5",
+          "duaa_quran_bank_v1::1"
+        ]
+      },
+      {
+        "id": "lugha_b10",
+        "question": "ما معنى كلمة الشجاعة؟",
+        "question_type": "factual",
+        "branch": "lugha",
+        "source_id": "gen_vocab_bank_v1",
+        "retrieved": [
+          "gen_vocab_bank_v1::79",
+          "gen_vocab_bank_v1::180",
+          "gen_vocab_bank_v1::2",
+          "gen_vocab_bank_v1::9",
+          "gen_vocab_bank_v1::127"
+        ]
+      },
+      {
+        "id": "lugha_b19",
+        "question": "ما النحت؟",
+        "question_type": "factual",
+        "branch": "lugha",
+        "source_id": "fiqh_lugha_v1",
+        "retrieved": [
+          "gen_vocab_bank_v1::39",
+          "balagha_deep_v1::6",
+          "exam_bank_balagha_v1::3",
+          "gen_vocab_bank_v1::23",
+          "exam_bank_balagha_v1::7"
+        ]
+      },
+      {
+        "id": "balagha_b48",
+        "question": "ما الاستعارة؟",
+        "question_type": "factual",
+        "branch": "balagha",
+        "source_id": "balagha_v1",
+        "retrieved": [
+          "balagha_deep_v1::5",
+          "balagha_v1::1",
+          "exam_bank_balagha_v1::9",
+          "balagha_deep_v1::6",
+          "exam_bank_balagha_v1::10"
+        ]
+      }
+    ],
+    "bm25_only_zero_hit": [
+      {
+        "id": "irab1",
+        "question": "ما هو إعراب الضمير المنفصل أنا؟",
+        "question_type": "factual",
+        "branch": "nahw",
+        "source_id": "gen_fixed_irab_v1",
+        "retrieved": [
+          "exam_bank_nahw_v1::13",
+          "alfiyya_study_v1::4",
+          "gen_fixed_irab_v1::25",
+          "gen_vocab_bank_v1::32",
+          "gen_fixed_irab_v1::24"
+        ]
+      },
+      {
+        "id": "vocab1",
+        "question": "ما هو مضاد كلمة العلم وما هو جمعها؟",
+        "question_type": "factual",
+        "branch": "lugha",
+        "source_id": "gen_vocab_bank_v1",
+        "retrieved": [
+          "exam_bank_nahw_v1::22",
+          "juzamma_tafsir_v1::14",
+          "taabeer_v1::3",
+          "diwan_selections_v1::3",
+          "juzamma_tafsir_v1::13"
+        ]
+      },
+      {
+        "id": "irab3",
+        "question": "ما إعراب الضمير المنفصل إياك؟",
+        "question_type": "factual",
+        "branch": "nahw",
+        "source_id": "gen_fixed_irab_v1",
+        "retrieved": [
+          "exam_bank_nahw_v1::13",
+          "exam_bank_nahw_v1::10",
+          "exam_bank_nahw_v1::20",
+          "gen_fixed_irab_v1::25",
+          "exam_bank_nahw_v1::6"
+        ]
+      },
+      {
+        "id": "adab_b05",
+        "question": "ما عناصر التقرير وما الذي يميزه؟",
+        "question_type": "factual",
+        "branch": "adab",
+        "source_id": "taabeer_v1",
+        "retrieved": [
+          "exam_bank_balagha_v1::6",
+          "alfiyya_study_v1::4",
+          "juzamma_tafsir_v1::13",
+          "juzamma_tafsir_v1::14",
+          "juzamma_tafsir_v1::9"
+        ]
+      },
+      {
+        "id": "arood_b04",
+        "question": "كم عدد التفعيلات العروضية؟ اذكرها.",
+        "question_type": "factual",
+        "branch": "arood",
+        "source_id": "arood_qawafi_v1",
+        "retrieved": [
+          "gen_fixed_irab_v1::19",
+          "arood_qawafi_v1::8",
+          "gen_fixed_irab_v1::20",
+          "exam_bank_nahw_v1::13",
+          "exam_bank_nahw_v1::17"
+        ]
+      },
+      {
+        "id": "arood_b15",
+        "question": "ما الزحاف وما الفرق بينه وبين العلة؟",
+        "question_type": "factual",
+        "branch": "arood",
+        "source_id": "arood_qawafi_v1",
+        "retrieved": [
+          "exam_bank_nahw_v1::18",
+          "exam_bank_nahw_v1::8",
+          "exam_bank_nahw_v1::22",
+          "exam_bank_nahw_v1::12",
+          "arood_qawafi_v1::5"
+        ]
+      },
+      {
+        "id": "arood_b22",
+        "question": "ما الإكفاء؟",
+        "question_type": "factual",
+        "branch": "arood",
+        "source_id": "arood_qawafi_v1",
+        "retrieved": [
+          "exam_bank_balagha_v1::3",
+          "exam_bank_balagha_v1::7",
+          "fiqh_lugha_v1::10",
+          "muallaqat_study_v1::5",
+          "exam_bank_balagha_v1::6"
+        ]
+      },
+      {
+        "id": "adab_b16",
+        "question": "ما بناء القصيدة الجاهلية في الغالب؟",
+        "question_type": "factual",
+        "branch": "arood",
+        "source_id": "muallaqat_study_v1",
+        "retrieved": [
+          "muallaqat_study_v1::1",
+          "exam_bank_nahw_v1::19",
+          "muallaqat_study_v1::0",
+          "balagha_v1::6",
+          "exam_bank_balagha_v1::13"
+        ]
+      },
+      {
+        "id": "balagha_b09",
+        "question": "ما نوعا الإيجاز؟",
+        "question_type": "factual",
+        "branch": "balagha",
+        "source_id": "balagha_deep_v1",
+        "retrieved": [
+          "exam_bank_balagha_v1::4",
+          "balagha_v1::4",
+          "exam_bank_balagha_v1::9",
+          "balagha_v1::5",
+          "balagha_deep_v1::7"
+        ]
+      },
+      {
+        "id": "quran_b10",
+        "question": "ما الفرق بين الهمزة واللمزة؟",
+        "question_type": "factual",
+        "branch": "lugha",
+        "source_id": "quran_vocab_v1",
+        "retrieved": [
+          "exam_bank_nahw_v1::18",
+          "exam_bank_balagha_v1::10",
+          "exam_bank_nahw_v1::22",
+          "gen_fixed_irab_v1::16",
+          "exam_bank_nahw_v1::21"
+        ]
+      },
+      {
+        "id": "lugha_b19",
+        "question": "ما النحت؟",
+        "question_type": "factual",
+        "branch": "lugha",
+        "source_id": "fiqh_lugha_v1",
+        "retrieved": [
+          "gen_vocab_bank_v1::39",
+          "exam_bank_balagha_v1::3",
+          "exam_bank_balagha_v1::7",
+          "fiqh_lugha_v1::10",
+          "muallaqat_study_v1::5"
+        ]
+      }
+    ]
+  },
+  "changes_1_2_vs_1_1": {
+    "improved": [
+      {
+        "id": "sarf1",
+        "question": "ما هو فعل الأمر من الفعل أخذ؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "irab5",
+        "question": "ما إعراب الظرف حيث؟",
+        "old_mrr": 0.25,
+        "new_mrr": 0.3333
+      },
+      {
+        "id": "irab7",
+        "question": "ما نوع ما في جملة: ما تفعل تجده؟",
+        "old_mrr": 0.2,
+        "new_mrr": 0.25
+      },
+      {
+        "id": "examnahw2",
+        "question": "ما إعراب كلمة الطالبان في جملة: حضر الطالبان؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "examnahw4",
+        "question": "ما الفرق بين الحال والتمييز؟",
+        "old_mrr": 0.0,
+        "new_mrr": 0.25
+      },
+      {
+        "id": "exambal2",
+        "question": "حدد علاقة المجاز المرسل في: واسأل القرية.",
+        "old_mrr": 0.3333,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "arood5",
+        "question": "ما الخبن في العروض؟ مع مثال.",
+        "old_mrr": 0.3333,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "quran3",
+        "question": "ما معنى الروح في ليلة القدر؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "adab2",
+        "question": "ما علامة الترقيم التي توضع بين جملتين إحداهما سبب للأخرى؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "hadith1",
+        "question": "أعرب: إنما الأعمال بالنيات.",
+        "old_mrr": 0.2,
+        "new_mrr": 0.3333
+      },
+      {
+        "id": "hadith2",
+        "question": "أعرب: من غشنا فليس منا.",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "sira_b08",
+        "question": "ما أول عمل للنبي بعد الهجرة إلى المدينة؟",
+        "old_mrr": 0.3333,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "adab_b07",
+        "question": "ما الخاطرة؟",
+        "old_mrr": 0.3333,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "arood_b03",
+        "question": "ما الحشو في البيت الشعري؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "arood_b05",
+        "question": "ما السبب الخفيف؟",
+        "old_mrr": 0.2,
+        "new_mrr": 0.3333
+      },
+      {
+        "id": "arood_b06",
+        "question": "ما السبب الثقيل؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "arood_b07",
+        "question": "ما الوتد المجموع؟",
+        "old_mrr": 0.2,
+        "new_mrr": 0.3333
+      },
+      {
+        "id": "arood_b08",
+        "question": "ما الوتد المفروق؟",
+        "old_mrr": 0.25,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "arood_b09",
+        "question": "ما الفاصلة الصغرى؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "arood_b12",
+        "question": "ما تفعيلات البحر الوافر؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "arood_b16",
+        "question": "ما القبض في العروض؟",
+        "old_mrr": 0.3333,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "arood_b19",
+        "question": "ما الروي؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "arood_b27",
+        "question": "لماذا يخلط الدارسون بين البحر الطويل والمتقارب؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "balagha_b02",
+        "question": "اذكر أدوات التوكيد.",
+        "old_mrr": 0.3333,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "balagha_b03",
+        "question": "ما أضرب الخبر الثلاثة؟",
+        "old_mrr": 0.3333,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "balagha_b04",
+        "question": "ما أنواع الإنشاء الطلبي؟",
+        "old_mrr": 0.2,
+        "new_mrr": 0.25
+      },
+      {
+        "id": "balagha_b06",
+        "question": "اذكر ثلاثة من أغراض الأمر البلاغية مع أمثلة.",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "balagha_b07",
+        "question": "ما أدوات التمني؟",
+        "old_mrr": 0.0,
+        "new_mrr": 0.25
+      },
+      {
+        "id": "balagha_b09",
+        "question": "ما نوعا الإيجاز؟",
+        "old_mrr": 0.2,
+        "new_mrr": 0.25
+      },
+      {
+        "id": "balagha_b10",
+        "question": "اذكر غرضين من أغراض الإطناب مع مثال لكل منهما.",
+        "old_mrr": 0.3333,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "balagha_b14",
+        "question": "اذكر أنواع الاستعارة الواردة في النص مع مثال لكل نوع.",
+        "old_mrr": 0.0,
+        "new_mrr": 0.2
+      },
+      {
+        "id": "balagha_b19",
+        "question": "ما الالتفات؟",
+        "old_mrr": 0.25,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "balagha_b25",
+        "question": "ما الفرق بين الطباق والمقابلة؟",
+        "old_mrr": 0.0,
+        "new_mrr": 0.25
+      },
+      {
+        "id": "balagha_b39",
+        "question": "قارن بين الطباق والمقابلة.",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "quran_b04",
+        "question": "ما معنى الكوثر؟",
+        "old_mrr": 0.3333,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "quran_b05",
+        "question": "ما معنى الأبتر؟",
+        "old_mrr": 0.25,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "quran_b15",
+        "question": "ما معنى الناصية؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "quran_b18",
+        "question": "ما معنى الضريع؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "quran_b26",
+        "question": "لماذا أمر الله بالتسبيح والاستغفار عند النصر؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "quran_b35",
+        "question": "لماذا نزلت سورة الضحى وما دروسها العملية؟",
+        "old_mrr": 0.2,
+        "new_mrr": 0.25
+      },
+      {
+        "id": "nahw_b09",
+        "question": "استخرج تمييزا من جملة: اشتريت عشرين قلما.",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "nahw_b14",
+        "question": "ما إعراب الفعل في جملة: لن يكتبوا الدرس؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "nahw_b19",
+        "question": "حول العدد: 3 كتاب.",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "nahw_b23",
+        "question": "فرق بين كم الخبرية وكم الاستفهامية في التمييز.",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "nahw_b24",
+        "question": "اشرح عمل ظن وأخواتها مع مثال.",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "hadith_b01",
+        "question": "أعرب: وإنما لكل امرئ ما نوى.",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "hadith_b03",
+        "question": "أعرب: الحمد لله تملأ الميزان.",
+        "old_mrr": 0.0,
+        "new_mrr": 0.2
+      },
+      {
+        "id": "hadith_b04",
+        "question": "أعرب: لا يؤمن أحدكم حتى يحب لأخيه.",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "hadith_b05",
+        "question": "أعرب: الكلمة الطيبة صدقة.",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "hadith_b10",
+        "question": "أعرب: الدين النصيحة.",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "sarf_b08",
+        "question": "ما مصدر الفعل سأل؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "sarf_b29",
+        "question": "ما اسم المفعول من الفعل مل؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "lugha_b05",
+        "question": "ما جمع كلمة الحق؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      },
+      {
+        "id": "lugha_b10",
+        "question": "ما معنى كلمة الشجاعة؟",
+        "old_mrr": 0.0,
+        "new_mrr": 0.25
+      },
+      {
+        "id": "lugha_b14",
+        "question": "ما معنى كلمة القصة وما مضادها؟",
+        "old_mrr": 0.2,
+        "new_mrr": 0.25
+      },
+      {
+        "id": "lugha_b23",
+        "question": "ما الأضداد؟",
+        "old_mrr": 0.5,
+        "new_mrr": 1.0
+      }
+    ],
+    "worsened": [
+      {
+        "id": "irab1",
+        "question": "ما هو إعراب الضمير المنفصل أنا؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.0
+      },
+      {
+        "id": "vocab1",
+        "question": "ما هو مضاد كلمة العلم وما هو جمعها؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.0
+      },
+      {
+        "id": "vocab2",
+        "question": "ما هو مضاد كلمة الظلم؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "balagha2",
+        "question": "صنف أنواع التشبيه من حيث ذكر الأركان: المفصل والمجمل والبليغ.",
+        "old_mrr": 1.0,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "sira4",
+        "question": "بماذا حفر الخندق في غزوة الخندق؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "adab3",
+        "question": "ما خطوات التلخيص وما ضابط طوله؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "sira_b15",
+        "question": "ما معيار الفضل بين البشر كما ورد في خطبة حجة الوداع؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "adab_b03",
+        "question": "ما نوعا المقال وما عناصره؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.3333
+      },
+      {
+        "id": "adab_b05",
+        "question": "ما عناصر التقرير وما الذي يميزه؟",
+        "old_mrr": 0.3333,
+        "new_mrr": 0.0
+      },
+      {
+        "id": "adab_b10",
+        "question": "ما أدوات الوصف؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "arood_b22",
+        "question": "ما الإكفاء؟",
+        "old_mrr": 0.3333,
+        "new_mrr": 0.0
+      },
+      {
+        "id": "balagha_b13",
+        "question": "ما سر جمال التشبيه؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "quran_b21",
+        "question": "لماذا كذبت ثمود نبيها؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "quran_b30",
+        "question": "بم ذم الله التكاثر وبم وعد في سورة التكاثر؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "quran_b32",
+        "question": "على ماذا أقسم الله في سورة العاديات؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "quran_b33",
+        "question": "ما تفسير سورة القدر؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "lugha_b07",
+        "question": "ما معنى كلمة الظلم؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "lugha_b24",
+        "question": "ما المعرب؟",
+        "old_mrr": 1.0,
+        "new_mrr": 0.5
+      },
+      {
+        "id": "balagha_b49",
+        "question": "ما الاستعارة المكنية؟ مع مثال.",
+        "old_mrr": 1.0,
+        "new_mrr": 0.5
+      }
+    ]
+  },
+  "duplicate_question_texts": [
+    {
+      "question": "ما سر جمال الكناية؟",
+      "ids": [
+        "exambal3",
+        "balagha_b17"
+      ]
+    }
+  ],
+  "matched_chunking": {
+    "baseline_800_vs_arabic_800": {
+      "n_matched": 267,
+      "arabic_800": {
+        "n": 267,
+        "precision_at_5": 0.1955,
+        "recall_at_5": 0.97,
+        "mrr_at_5": 0.8055,
+        "hit_rate_at_5": 0.97,
+        "evidence_hit_rate_at_5": 0.97,
+        "zero_hit_questions": 8
+      },
+      "baseline_800": {
+        "n": 267,
+        "precision_at_5": 0.1993,
+        "recall_at_5": 0.9625,
+        "mrr_at_5": 0.7514,
+        "hit_rate_at_5": 0.9625,
+        "evidence_hit_rate_at_5": 0.9625,
+        "zero_hit_questions": 10
+      }
+    },
+    "arabic_1000_vs_arabic_800": {
+      "n_matched": 314,
+      "arabic_800": {
+        "n": 314,
+        "precision_at_5": 0.193,
+        "recall_at_5": 0.949,
+        "mrr_at_5": 0.7804,
+        "hit_rate_at_5": 0.949,
+        "evidence_hit_rate_at_5": 0.949,
+        "zero_hit_questions": 16
+      },
+      "arabic_1000": {
+        "n": 314,
+        "precision_at_5": 0.2013,
+        "recall_at_5": 0.9602,
+        "mrr_at_5": 0.753,
+        "hit_rate_at_5": 0.9618,
+        "evidence_hit_rate_at_5": 0.9618,
+        "zero_hit_questions": 12
+      }
+    }
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "bm25_only_minus_rrf_1_1": {
+    "recall_at_5": {
+      "n_pairs": 319,
+      "observed_diff": 0.0157,
+      "ci95_low": -0.0094,
+      "ci95_high": 0.0439,
+      "bootstrap_mean": 0.0157,
+      "n_bootstrap": 10000,
+      "seed": 20261213
+    },
+    "mrr_at_5": {
+      "n_pairs": 319,
+      "observed_diff": 0.0566,
+      "ci95_low": 0.0229,
+      "ci95_high": 0.0904,
+      "bootstrap_mean": 0.0567,
+      "n_bootstrap": 10000,
+      "seed": 20261213
+    },
+    "precision_at_5": {
+      "n_pairs": 319,
+      "observed_diff": 0.0031,
+      "ci95_low": -0.0019,
+      "ci95_high": 0.0082,
+      "bootstrap_mean": 0.0031,
+      "n_bootstrap": 10000,
+      "seed": 20261213
+    }
+  },
+  "rrf_1_2_minus_rrf_1_1": {
+    "recall_at_5": {
+      "n_pairs": 319,
+      "observed_diff": 0.0063,
+      "ci95_low": -0.0125,
+      "ci95_high": 0.0251,
+      "bootstrap_mean": 0.0062,
+      "n_bootstrap": 10000,
+      "seed": 20261213
+    },
+    "mrr_at_5": {
+      "n_pairs": 319,
+      "observed_diff": 0.0268,
+      "ci95_low": 0.0036,
+      "ci95_high": 0.0496,
+      "bootstrap_mean": 0.0269,
+      "n_bootstrap": 10000,
+      "seed": 20261213
+    },
+    "precision_at_5": {
+      "n_pairs": 319,
+      "observed_diff": 0.0013,
+      "ci95_low": -0.0025,
+      "ci95_high": 0.005,
+      "bootstrap_mean": 0.0013,
+      "n_bootstrap": 10000,
+      "seed": 20261213
+    }
+  },
+  "rerank_minus_rrf_1_1": {
+    "recall_at_5": {
+      "n_pairs": 319,
+      "observed_diff": -0.0423,
+      "ci95_low": -0.0784,
+      "ci95_high": -0.0078,
+      "bootstrap_mean": -0.0422,
+      "n_bootstrap": 10000,
+      "seed": 20261213
+    },
+    "mrr_at_5": {
+      "n_pairs": 319,
+      "observed_diff": -0.0471,
+      "ci95_low": -0.0937,
+      "ci95_high": -0.0008,
+      "bootstrap_mean": -0.0473,
+      "n_bootstrap": 10000,
+      "seed": 20261213
+    },
+    "precision_at_5": {
+      "n_pairs": 319,
+      "observed_diff": -0.0088,
+      "ci95_low": -0.0163,
+      "ci95_high": -0.0019,
+      "bootstrap_mean": -0.0088,
+      "n_bootstrap": 10000,
+      "seed": 20261213
+    }
+  },
+  "semantic_only_minus_rrf_1_1": {
+    "recall_at_5": {
+      "n_pairs": 319,
+      "observed_diff": -0.1755,
+      "ci95_low": -0.2194,
+      "ci95_high": -0.1348,
+      "bootstrap_mean": -0.1761,
+      "n_bootstrap": 10000,
+      "seed": 20261213
+    },
+    "mrr_at_5": {
+      "n_pairs": 319,
+      "observed_diff": -0.1734,
+      "ci95_low": -0.2049,
+      "ci95_high": -0.1429,
+      "bootstrap_mean": -0.1733,
+      "n_bootstrap": 10000,
+      "seed": 20261213
+    },
+    "precision_at_5": {
+      "n_pairs": 319,
+      "observed_diff": -0.0351,
+      "ci95_low": -0.0439,
+      "ci95_high": -0.027,
+      "bootstrap_mean": -0.0351,
+      "n_bootstrap": 10000,
+      "seed": 20261213
+    }
+  },
+  "arabic_800_minus_baseline_800": {
+    "n_pairs": 267,
+    "comparison": "arabic_800 minus baseline_800",
+    "metrics": {
+      "recall_at_5": {
+        "n_pairs": 267,
+        "observed_diff": 0.0075,
+        "ci95_low": -0.0187,
+        "ci95_high": 0.0337,
+        "bootstrap_mean": 0.0075,
+        "n_bootstrap": 10000,
+        "seed": 20261213
+      },
+      "mrr_at_5": {
+        "n_pairs": 267,
+        "observed_diff": 0.0541,
+        "ci95_low": 0.0182,
+        "ci95_high": 0.0907,
+        "bootstrap_mean": 0.0541,
+        "n_bootstrap": 10000,
+        "seed": 20261213
+      },
+      "precision_at_5": {
+        "n_pairs": 267,
+        "observed_diff": -0.0037,
+        "ci95_low": -0.0105,
+        "ci95_high": 0.003,
+        "bootstrap_mean": -0.0037,
+        "n_bootstrap": 10000,
+        "seed": 20261213
+      }
+    }
+  },
+  "arabic_1000_minus_arabic_800": {
+    "n_pairs": 314,
+    "comparison": "arabic_1000 minus arabic_800",
+    "metrics": {
+      "recall_at_5": {
+        "n_pairs": 314,
+        "observed_diff": 0.0111,
+        "ci95_low": -0.0127,
+        "ci95_high": 0.035,
+        "bootstrap_mean": 0.0113,
+        "n_bootstrap": 10000,
+        "seed": 20261213
+      },
+      "mrr_at_5": {
+        "n_pairs": 314,
+        "observed_diff": -0.0273,
+        "ci95_low": -0.0635,
+        "ci95_high": 0.0084,
+        "bootstrap_mean": -0.0276,
+        "n_bootstrap": 10000,
+        "seed": 20261213
+      },
+      "precision_at_5": {
+        "n_pairs": 314,
+        "observed_diff": 0.0083,
+        "ci95_low": 0.0019,
+        "ci95_high": 0.0153,
+        "bootstrap_mean": 0.0083,
+        "n_bootstrap": 10000,
+        "seed": 20261213
+      }
+    }
+  }
+}
