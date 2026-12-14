@@ -4,6 +4,11 @@
 **Tag:** `v1.0.0`  
 **Repository:** https://github.com/omarahameds2010-lab/sanad-rag
 
+> **Post-release clarification.** The `v1.0.0` tag remains at `41e6ff6`; this
+> living release note has been clarified after the paper review. The benchmark
+> labels and canonical metrics are unchanged. See the `[Unreleased]` section of
+> `CHANGELOG.md` and the revised paper.
+
 ## What this release is
 
 SANAD v1.0 is an **evaluation-first Arabic retrieval release**. It packages a
@@ -36,12 +41,14 @@ background load with identical quality.
 | RRF 1:1 + reranker | 0.9075 | 0.7328 | Reranker hurts every metric |
 | Semantic-only | 0.7743 | 0.6065 | 72 zero-hit questions |
 
-Fixed-size 800 chunking loses the labeled evidence for **52/319 questions
-(16.3%)** before retrieval starts. Arabic sentence-aware 800 preserves all 319
-labels. These results are explained in `docs/PAPER_DRAFT.md`; the short version
-is that this benchmark is lexical and factual-heavy, so BM25 has an advantage,
-and the benchmark needs paraphrase/dialect questions before semantic retrieval
-can be evaluated fairly.
+Fixed-size 800 chunking breaks **strict full-evidence remapping** for
+**52/319 questions (16.3%)**, while Arabic sentence-aware 800 preserves all 319
+exact labels. Under a relaxed answer-sentence/80% criterion, all 319 questions
+retain an answer-bearing chunk in every arm. The strict count is a
+label-integrity cost, not proof that the answers are unavailable. These results
+are explained in `docs/PAPER_DRAFT.md`; the short version is that this benchmark
+is lexical and factual-heavy, so BM25 has an advantage, and the benchmark needs
+paraphrase/dialect questions before semantic retrieval can be evaluated fairly.
 
 ## What is in the release
 
@@ -57,8 +64,8 @@ can be evaluated fairly.
   evidence check.
 - `benchmark/evaluate.py` — dependency-free P@k/R@k/Hit@k/MRR.
 - `benchmark/results/baseline.{json,md}` — reference evaluation.
-- `benchmark/README.md` — public dataset card (CC BY 4.0 annotations; source
-  texts not redistributed).
+- `benchmark/README.md` — public dataset card (CC BY 4.0 annotations; full
+  source texts not redistributed; short evidence excerpts included).
 
 ### Study and paper
 
@@ -140,7 +147,7 @@ reproduces P@5 0.1931 / R@5 0.9498 / MRR@5 0.7799 on all 319 rows.
 
 - Code: MIT (`LICENSE`).
 - Benchmark annotations: CC BY 4.0.
-- Source texts: not redistributed; see `NOTICE`.
+- Source texts: full texts not redistributed; the JSONL contains short verbatim evidence excerpts needed for label verification. See `NOTICE`.
 - OpenITI-derived heritage texts: CC BY-NC-SA 4.0; not part of the 18-source
   benchmark.
 

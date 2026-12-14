@@ -4,6 +4,46 @@ All notable changes to SANAD are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning for the public benchmark and repository releases.
 
+## [Unreleased]
+
+### Changed
+
+- Replaced token Jaccard with **question-term coverage** as the primary
+  lexical diagnostic in the paper. Jaccard is retained as a reference in
+  `paper/results/lexical_overlap.json`. BM25 is best or tied in all four
+  coverage quartiles, so measured overlap alone does not explain its advantage.
+- The paper now reports **strict full-evidence remapping** separately from a
+  **relaxed answer-sentence/80% criterion**. Fixed-size 800 fails the strict
+  remap for 52/319 questions, while all 319 retain an answer-bearing chunk
+  under the relaxed criterion. The strict count is a label-integrity cost, not
+  proof that the answers are unavailable.
+- Named `BAAI/bge-reranker-base` in the paper and clarified that the
+  `bge-m3` weakness explanation is an assumption, not a measured mechanism.
+- Clarified the vector store: `requirements.txt` pins `qdrant-client==1.19.1`
+  and Benchmark v1 uses an isolated embedded directory; “Qdrant 1.20.0” in
+  earlier runs refers to the Docker server, not the benchmark client.
+- Added verified references for BGE-M3, C-Pack, Mr. TyDi, and MIRACL; linked
+  the BM25 result to BEIR.
+- Unified the paper's run commands on PowerShell and updated licensing wording:
+  the JSONL contains short verbatim evidence excerpts, not full source texts.
+
+### Added
+
+- `scripts/analyze_chunking_relaxed.py` and
+  `paper/results/chunking_relaxed.json`.
+- `scripts/verify_semantic_retrieval.py` and
+  `paper/results/semantic_verification.json`: brute-force cosine reproduces the
+  stored Qdrant semantic top-5 exactly for 319/319 questions; vectors are unit
+  length and `embed`/`embed_query` agree.
+- `paper/generated/overlap.tex` for the coverage table.
+
+### Fixed
+
+- Removed the dangling claim that Section 6.4 evaluates normalization; the
+  paper now states that normalization is held fixed and not separately tested.
+- Corrected the Figure 3 caption and axis label so they describe coverage, not
+  a causal overlap explanation.
+
 ## [1.0.0] - 2026-12-13
 
 ### Added
@@ -26,7 +66,9 @@ semantic versioning for the public benchmark and repository releases.
   - BM25-only, semantic-only, RRF 1:1/1:2/2:1/1:3, and RRF 1:1 + reranker.
   - Arabic 800, fixed-size 800, and Arabic 1000 chunking arms with strict
     evidence remapping.
-  - Lexical-overlap quartile analysis.
+  - Lexical-overlap quartile analysis (the primary diagnostic was replaced by
+    question-term coverage in the Unreleased revision; Jaccard is retained as a
+    reference).
   - Paired bootstrap 95% confidence intervals.
   - Scripts: `run_benchmark_v1_analysis.py`, `analyze_benchmark_results.py`,
     `analyze_lexical_overlap.py`, `bootstrap_benchmark.py`,
@@ -52,8 +94,8 @@ semantic versioning for the public benchmark and repository releases.
 
 - Benchmark annotations are released under **CC BY 4.0**. The previous
   benchmark README said MIT; that was inconsistent with the intended
-  annotation license. Source texts are not redistributed and remain under
-  their own terms.
+  annotation license. Full source texts are not redistributed and remain under
+  their own terms; the JSONL includes short verbatim evidence excerpts.
 - Documentation now distinguishes **18 ingested sources** from **15 sources
   with labeled questions**. Three sources are intentional distractors:
   `alfiyya_study_v1`, `diwan_selections_v1`, `duaa_quran_bank_v1`.
@@ -94,8 +136,10 @@ Notable negative results:
 - Semantic-only: P@5 0.1580, R@5 0.7743, MRR@5 0.6065.
 - RRF 1:1 + reranker: P@5 0.1843, R@5 0.9075, MRR@5 0.7328 (reranker harms
   every metric; R@5 difference −4.2 points, 95% CI −7.8 to −0.8).
-- Fixed-size 800 chunking loses the labeled evidence for 52/319 questions
-  (16.3%) before retrieval; Arabic 800 preserves all 319 labels.
+- Fixed-size 800 chunking breaks strict full-evidence remapping for 52/319
+  questions (16.3%); Arabic 800 preserves all 319 exact labels. Under the
+  relaxed criterion added later, all 319 questions retain an answer-bearing
+  chunk.
 
 ### Known issues
 

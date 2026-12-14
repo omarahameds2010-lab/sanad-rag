@@ -1,8 +1,8 @@
-<svg xmlns='http://www.w3.org/2000/svg' width='760' height='390' viewBox='0 0 760 390' role='img' aria-label='Recall@5 by lexical overlap quartile'>
-<title>Recall@5 by lexical overlap quartile</title>
+<svg xmlns='http://www.w3.org/2000/svg' width='760' height='390' viewBox='0 0 760 390' role='img' aria-label='Recall@5 by question-term coverage quartile'>
+<title>Recall@5 by question-term coverage quartile</title>
 <rect width='100%' height='100%' fill='white'/>
-<text x='30.0' y='34.0' font-family='Segoe UI, Arial, sans-serif' font-size='18' text-anchor='start' font-weight='bold' fill='#222'>Recall@5 by question–chunk lexical overlap</text>
-<text x='30.0' y='54.0' font-family='Segoe UI, Arial, sans-serif' font-size='12' text-anchor='start' font-weight='normal' fill='#555'>BM25 is strongest or tied in every quartile; the benchmark is lexical, not a fair semantics test.</text>
+<text x='30.0' y='34.0' font-family='Segoe UI, Arial, sans-serif' font-size='18' text-anchor='start' font-weight='bold' fill='#222'>Recall@5 by question-term coverage</text>
+<text x='30.0' y='54.0' font-family='Segoe UI, Arial, sans-serif' font-size='12' text-anchor='start' font-weight='normal' fill='#555'>BM25 is best or tied in every quartile; measured coverage does not explain the gap.</text>
 <line x1='80.0' y1='330.0' x2='700.0' y2='330.0' stroke='#e5e7eb' stroke-width='1'/>
 <text x='70.0' y='334.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' fill='#666'>0.00</text>
 <line x1='80.0' y1='267.5' x2='700.0' y2='267.5' stroke='#e5e7eb' stroke-width='1'/>
@@ -13,39 +13,39 @@
 <text x='70.0' y='146.5' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' fill='#666'>0.75</text>
 <line x1='80.0' y1='80.0' x2='700.0' y2='80.0' stroke='#e5e7eb' stroke-width='1'/>
 <text x='70.0' y='84.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='end' font-weight='normal' fill='#666'>1.00</text>
-<text x='157.5' y='350.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='middle' font-weight='normal' fill='#333'>Q1 low overlap</text>
+<text x='157.5' y='350.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='middle' font-weight='normal' fill='#333'>Q1 low coverage</text>
 <text x='312.5' y='350.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='middle' font-weight='normal' fill='#333'>Q2</text>
 <text x='467.5' y='350.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='middle' font-weight='normal' fill='#333'>Q3</text>
-<text x='622.5' y='350.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='middle' font-weight='normal' fill='#333'>Q4 high overlap</text>
-<polyline points='157.5,110.9 312.5,80.0 467.5,83.5 622.5,80.0' fill='none' stroke='#1f4e79' stroke-width='3'/>
-<circle cx='157.5' cy='110.9' r='4.5' fill='#1f4e79'/>
-<text x='157.5' y='100.9' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#1f4e79'>0.876</text>
-<circle cx='312.5' cy='80.0' r='4.5' fill='#1f4e79'/>
-<text x='312.5' y='70.0' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#1f4e79'>1.000</text>
-<circle cx='467.5' cy='83.5' r='4.5' fill='#1f4e79'/>
-<text x='467.5' y='73.5' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#1f4e79'>0.986</text>
+<text x='622.5' y='350.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='middle' font-weight='normal' fill='#333'>Q4 high coverage</text>
+<polyline points='157.5,111.7 312.5,83.1 467.5,80.0 622.5,80.0' fill='none' stroke='#1f4e79' stroke-width='3'/>
+<circle cx='157.5' cy='111.7' r='4.5' fill='#1f4e79'/>
+<text x='157.5' y='101.7' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#1f4e79'>0.873</text>
+<circle cx='312.5' cy='83.1' r='4.5' fill='#1f4e79'/>
+<text x='312.5' y='73.1' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#1f4e79'>0.988</text>
+<circle cx='467.5' cy='80.0' r='4.5' fill='#1f4e79'/>
+<text x='467.5' y='70.0' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#1f4e79'>1.000</text>
 <circle cx='622.5' cy='80.0' r='4.5' fill='#1f4e79'/>
 <text x='622.5' y='70.0' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#1f4e79'>1.000</text>
 <rect x='560.0' y='46.0' width='12.0' height='12.0' rx='2' fill='#1f4e79'/>
-<polyline points='157.5,163.3 312.5,139.7 467.5,129.3 622.5,111.7' fill='none' stroke='#c55a11' stroke-width='3'/>
-<circle cx='157.5' cy='163.3' r='4.5' fill='#c55a11'/>
-<text x='157.5' y='153.3' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#c55a11'>0.667</text>
-<circle cx='312.5' cy='139.7' r='4.5' fill='#c55a11'/>
-<text x='312.5' y='129.7' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#c55a11'>0.761</text>
-<circle cx='467.5' cy='129.3' r='4.5' fill='#c55a11'/>
-<text x='467.5' y='119.3' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#c55a11'>0.803</text>
-<circle cx='622.5' cy='111.7' r='4.5' fill='#c55a11'/>
-<text x='622.5' y='101.7' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#c55a11'>0.873</text>
+<polyline points='157.5,162.3 312.5,133.1 467.5,136.2 622.5,114.4' fill='none' stroke='#c55a11' stroke-width='3'/>
+<circle cx='157.5' cy='162.3' r='4.5' fill='#c55a11'/>
+<text x='157.5' y='152.3' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#c55a11'>0.671</text>
+<circle cx='312.5' cy='133.1' r='4.5' fill='#c55a11'/>
+<text x='312.5' y='123.1' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#c55a11'>0.787</text>
+<circle cx='467.5' cy='136.2' r='4.5' fill='#c55a11'/>
+<text x='467.5' y='126.2' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#c55a11'>0.775</text>
+<circle cx='622.5' cy='114.4' r='4.5' fill='#c55a11'/>
+<text x='622.5' y='104.4' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#c55a11'>0.863</text>
 <rect x='560.0' y='46.0' width='12.0' height='12.0' rx='2' fill='#c55a11'/>
-<polyline points='157.5,114.0 312.5,88.5 467.5,87.1 622.5,80.0' fill='none' stroke='#2e7d32' stroke-width='3'/>
-<circle cx='157.5' cy='114.0' r='4.5' fill='#2e7d32'/>
-<text x='157.5' y='104.0' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#2e7d32'>0.864</text>
-<circle cx='312.5' cy='88.5' r='4.5' fill='#2e7d32'/>
-<text x='312.5' y='78.5' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#2e7d32'>0.966</text>
-<circle cx='467.5' cy='87.1' r='4.5' fill='#2e7d32'/>
-<text x='467.5' y='77.1' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#2e7d32'>0.972</text>
-<circle cx='622.5' cy='80.0' r='4.5' fill='#2e7d32'/>
-<text x='622.5' y='70.0' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#2e7d32'>1.000</text>
+<polyline points='157.5,111.7 312.5,86.2 467.5,89.4 622.5,83.1' fill='none' stroke='#2e7d32' stroke-width='3'/>
+<circle cx='157.5' cy='111.7' r='4.5' fill='#2e7d32'/>
+<text x='157.5' y='101.7' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#2e7d32'>0.873</text>
+<circle cx='312.5' cy='86.2' r='4.5' fill='#2e7d32'/>
+<text x='312.5' y='76.2' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#2e7d32'>0.975</text>
+<circle cx='467.5' cy='89.4' r='4.5' fill='#2e7d32'/>
+<text x='467.5' y='79.4' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#2e7d32'>0.963</text>
+<circle cx='622.5' cy='83.1' r='4.5' fill='#2e7d32'/>
+<text x='622.5' y='73.1' font-family='Segoe UI, Arial, sans-serif' font-size='9' text-anchor='middle' font-weight='normal' fill='#2e7d32'>0.988</text>
 <rect x='560.0' y='46.0' width='12.0' height='12.0' rx='2' fill='#2e7d32'/>
 <rect x='80.0' y='370.0' width='12.0' height='12.0' rx='2' fill='#1f4e79'/>
 <text x='98.0' y='381.0' font-family='Segoe UI, Arial, sans-serif' font-size='11' text-anchor='start' font-weight='normal' fill='#333'>BM25 only</text>

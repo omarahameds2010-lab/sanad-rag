@@ -1,0 +1,131 @@
+{
+  "criteria": {
+    "strict": "full evidence string appears verbatim in one chunk",
+    "answer_sentence": "the evidence sentence with the largest token overlap with the reference answer appears verbatim in one chunk after whitespace normalization",
+    "evidence_80": "one chunk contains at least 80% of the evidence's normalized token occurrences (multiset)",
+    "relaxed": "every evidence passage passes answer_sentence or evidence_80"
+  },
+  "arms": {
+    "arabic_800": {
+      "chunker": "arabic",
+      "chunk_chars": 800,
+      "n_chunks": 544,
+      "n": 319,
+      "strict_preserved": 319,
+      "strict_failures": 0,
+      "answer_sentence_preserved": 319,
+      "answer_sentence_failures": 0,
+      "evidence_80_preserved": 319,
+      "evidence_80_failures": 0,
+      "relaxed_preserved": 319,
+      "relaxed_failures": 0,
+      "failure_ids": {
+        "strict": [],
+        "answer_sentence": [],
+        "evidence_80": [],
+        "relaxed": []
+      }
+    },
+    "baseline_800": {
+      "chunker": "baseline",
+      "chunk_chars": 800,
+      "n_chunks": 592,
+      "n": 319,
+      "strict_preserved": 267,
+      "strict_failures": 52,
+      "answer_sentence_preserved": 319,
+      "answer_sentence_failures": 0,
+      "evidence_80_preserved": 319,
+      "evidence_80_failures": 0,
+      "relaxed_preserved": 319,
+      "relaxed_failures": 0,
+      "failure_ids": {
+        "strict": [
+          "sarf1",
+          "sarf3",
+          "irab2",
+          "vocab1",
+          "vocab2",
+          "sarf4",
+          "sarf9",
+          "irab4",
+          "vocab4",
+          "vocab5",
+          "vocab6",
+          "vocab7",
+          "balagha2",
+          "balagha5",
+          "adab4",
+          "arood_b15",
+          "arood_b28",
+          "adab_b13",
+          "adab_b16",
+          "balagha_b09",
+          "balagha_b10",
+          "balagha_b12",
+          "balagha_b14",
+          "balagha_b15",
+          "balagha_b18",
+          "balagha_b19",
+          "balagha_b20",
+          "balagha_b21",
+          "balagha_b22",
+          "balagha_b23",
+          "balagha_b24",
+          "balagha_b25",
+          "quran_b10",
+          "quran_b13",
+          "hadith_b07",
+          "hadith_b09",
+          "sarf_b04",
+          "sarf_b05",
+          "sarf_b06",
+          "sarf_b11",
+          "sarf_b12",
+          "sarf_b35",
+          "lugha_b06",
+          "lugha_b07",
+          "lugha_b10",
+          "lugha_b11",
+          "lugha_b12",
+          "lugha_b13",
+          "lugha_b14",
+          "lugha_b26",
+          "lugha_b27",
+          "lugha_b29"
+        ],
+        "answer_sentence": [],
+        "evidence_80": [],
+        "relaxed": []
+      }
+    },
+    "arabic_1000": {
+      "chunker": "arabic",
+      "chunk_chars": 1000,
+      "n_chunks": 429,
+      "n": 319,
+      "strict_preserved": 314,
+      "strict_failures": 5,
+      "answer_sentence_preserved": 319,
+      "answer_sentence_failures": 0,
+      "evidence_80_preserved": 318,
+      "evidence_80_failures": 1,
+      "relaxed_preserved": 319,
+      "relaxed_failures": 0,
+      "failure_ids": {
+        "strict": [
+          "hadith_b04",
+          "hadith_b08",
+          "sarf_b11",
+          "lugha_b12",
+          "balagha_b55"
+        ],
+        "answer_sentence": [],
+        "evidence_80": [
+          "balagha_b55"
+        ],
+        "relaxed": []
+      }
+    }
+  }
+}

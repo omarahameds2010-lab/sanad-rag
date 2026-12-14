@@ -28,7 +28,8 @@
 \usepackage{caption}
 \captionsetup{font=small,labelfont=bf}
 
-\title{\textbf{SANAD-Bench: Measuring Arabic Retrieval\\Before Claiming RAG Quality}}
+\title{\textbf{SANAD-Bench: Measuring Arabic Retrieval\\Before Claiming RAG Quality}\\[0.6em]
+\large An evidence-annotated educational benchmark, a reproducible harness,\\and the limits of a lexical benchmark}
 \author{
 Omar Ahmed Samir\\\small SANAD (independent project), Giza, Egypt\\
 \small \url{https://github.com/omarahameds2010-lab/sanad-rag}
@@ -41,7 +42,7 @@ Maha Gaber Ahmed Mahmoud\\\small Lecturer, Department of Electronic Engineering 
   pdftitle={SANAD-Bench: Measuring Arabic Retrieval Before Claiming RAG Quality},
   pdfauthor={Omar Ahmed Samir, Maha Gaber Ahmed Mahmoud}
 }
-\date{Pre-submission draft --- 13 December 2026}
+\date{Pre-submission draft --- 14 December 2026}
 
 \begin{document}
 \maketitle
@@ -62,16 +63,21 @@ MRR@5 0.7654 on a 258-question held-out split. Three findings complicate the
 usual RAG narrative. First, \textbf{BM25 alone is stronger than the hybrid and
 semantic-only retrievers} on this benchmark (Recall@5 0.9655, MRR@5 0.8365);
 the MRR gain over equal-weight RRF is +5.7 points (95\% bootstrap CI +2.3 to
-+9.0), while the recall gain is not distinguishable from zero. Second, a
-cross-encoder reranker \textbf{hurts} every metric (Recall@5 $-4.2$ points,
-95\% CI $-7.8$ to $-0.8$). Third, fixed-size chunking destroys the labeled
-evidence for \textbf{52/319 questions (16.3\%)}, whereas the Arabic
-sentence-aware chunker preserves all 319 labels. A lexical-overlap analysis
-shows that BM25 is strongest or tied in all four overlap quartiles, which we
-interpret as a property of this question set, not as evidence that semantic
-retrieval is useless for Arabic. We release the benchmark, baseline predictions, validator,
-evaluator, and reproduction scripts, and we state the limitations of the
-current labels and the not-yet-run classroom study.
++9.0), while the recall gain is not distinguishable from zero. Second, the
+\texttt{BAAI/bge-reranker-base} cross-encoder \textbf{hurts} every metric
+(Recall@5 $-4.2$ points, 95\% CI $-7.8$ to $-0.8$). Third, fixed-size chunking
+breaks strict full-evidence remapping for \textbf{52/319 questions (16.3\%)},
+whereas the Arabic sentence-aware chunker preserves all 319 exact labels. A
+relaxed answer-preservation criterion (answer sentence or 80\% of evidence-token
+occurrences) keeps an answer-bearing chunk for all 319 questions in every arm; we
+therefore treat the strict count as a label-integrity result, not proof that
+answers are unavailable. A question-term coverage
+analysis shows that BM25 is best or tied in all four coverage quartiles, so
+measured term overlap alone does not explain its advantage. The benchmark
+remains lexically overlapping and needs paraphrase and dialect controls. We release the
+benchmark, baseline predictions, validator, evaluator, and reproduction scripts,
+and we state the limitations of the current labels and the not-yet-run classroom
+study.
 \end{abstract}
 
 \section{Introduction}
@@ -100,10 +106,12 @@ predictions.
 we compare BM25-only, semantic-only, four RRF weightings, and a cross-encoder
 reranker. We report negative results, including a reranker that reduces every
 metric.
-\item \textbf{A chunking and evidence-preservation analysis.} We remap labels
-from the stored evidence under a fixed-size baseline and a 1000-character Arabic
-configuration, and we report both retrieval quality and how many questions lose
-their evidence entirely.
+\item \textbf{A chunking and label-integrity analysis.} We remap labels from
+the stored evidence under a fixed-size baseline and a 1000-character Arabic
+configuration, and we report both strict full-evidence preservation and a
+relaxed answer-sentence/80\% criterion. The strict count measures label
+compatibility; the relaxed count measures whether an answer-bearing chunk
+remains.
 \item \textbf{A reproducible system and a field-study protocol.} The repository
 contains the end-to-end service, the evaluation harness, a one-command
 reproduction script, and a pre-specified classroom protocol with consent and
@@ -124,13 +132,19 @@ with a generator \citep{lewis2020rag}. Dense retrieval
 common choices, while BM25 remains a strong sparse baseline
 \citep{robertson2009bm25}. Hybrid systems often fuse rankings with reciprocal
 rank fusion \citep{cormack2009rrf} or rerank with a cross-encoder
-\citep{nogueira2019passage}. Our results are a reminder that these components
-are not universally additive: on a lexical educational benchmark, the dense
-half and the reranker can lower measured quality.
+\citep{nogueira2019passage}. Our embedding model is BGE-M3
+\citep{chen2024bgem3}; the reranker belongs to the BGE family
+\citep{xiao2024cpack}. Our results are a reminder that these components are not
+universally additive: on a lexical educational benchmark, the dense half and the
+reranker can lower measured quality.
 
-\textbf{Retrieval evaluation.} BEIR \citep{thakur2021beir}, MTEB
-\citep{muennighoff2022mteb}, KILT \citep{petroni2021kilt}, and TyDi QA
-\citep{clark2020tydiqa} established broad, multilingual evaluation. RAGAS
+\textbf{Retrieval evaluation.} BEIR \citep{thakur2021beir} established a
+heterogeneous zero-shot benchmark and showed that BM25 remains a strong
+baseline. MTEB \citep{muennighoff2022mteb}, KILT
+\citep{petroni2021kilt}, and TyDi QA \citep{clark2020tydiqa} broadened embedding
+and QA evaluation. Mr. TyDi \citep{zhang2021mrtydi} and MIRACL
+\citep{zhang2023miracl} provide multilingual retrieval benchmarks that include
+Arabic. RAGAS
 \citep{es2023ragas} and ARES \citep{saadfalcon2023ares} evaluate generation
 pipelines, but they do not replace a retrieval benchmark with exact labels. Our
 benchmark is smaller and narrower than these resources; it is designed for
@@ -181,9 +195,9 @@ and the frontend are out of scope for the benchmark numbers.}
 \textbf{Normalization.} Diacritics and tatweel are stripped for retrieval;
 alef/ya/ta-marbuta variants are unified in a copy used for matching, while the
 display text is preserved for citation. The same normalization is applied to
-documents and queries. This is an Arabic-specific design choice, and
-Section~\ref{sec:chunking} shows why chunking and normalization must be
-evaluated together rather than assumed.
+documents and queries. This is an Arabic-specific design choice. We do not
+evaluate normalization independently in this paper; the chunking experiment in
+Section~\ref{sec:chunking} holds this normalization fixed for every arm.
 
 \textbf{Chunking.} The Arabic chunker splits on sentence boundaries and packs
 sentences up to a character budget. The fixed-size baseline cuts at a character
@@ -263,8 +277,8 @@ The build refuses to guess: a question whose evidence cannot be located is an
 error, not a silent label. The public package is validated by re-chunking the 18
 sources and checking that every evidence passage is a verbatim substring of a
 referenced chunk. The current package passes 319/319 rows with zero evidence
-failures. The validator also warns about one exact duplicate question text,
-discussed in Section~\ref{sec:limits}.
+failures. The validator also warns about one duplicate question pair, discussed
+in Section~\ref{sec:limits}.
 
 \subsection{Splits}
 
@@ -297,11 +311,11 @@ retriever when there is only one relevant chunk per question.
 \toprule
 Item & Setting \\
 \midrule
-Embedding & \texttt{BAAI/bge-m3}, 1024-d, normalized, no prefix \\
-Vector store & Qdrant 1.20.0, isolated embedded directory per arm \\
+Embedding & \texttt{BAAI/bge-m3} \citep{chen2024bgem3}, 1024-d, normalized, no prefix \\
+Vector store & \texttt{qdrant-client} 1.19.1, embedded local mode; earlier Docker runs used server 1.20.0 \\
 Keyword & BM25 rebuilt from collection payloads \\
 Fusion & Weighted RRF, $k=60$, top-10 candidates, cut to top-5 \\
-Reranker & \texttt{BAAI/bge-reranker-base}, top-10 to top-5 \\
+Reranker & \texttt{BAAI/bge-reranker-base} \citep{xiao2024cpack}; top-10 \\
 Metrics & Precision@5, Recall@5, MRR@5, Hit@5, evidence containment \\
 Hardware & Windows 11 Pro, AMD Ryzen 7 5700 (8C/16T), 15.8 GB RAM, CPU-only \\
 Isolation & Fresh temporary Qdrant directory per arm; live Docker untouched \\
@@ -350,6 +364,17 @@ points lower. The gap is small but in the expected direction: the dev questions
 had influenced earlier design. We report the held-out numbers alongside the
 canonical all-319 number rather than choosing the more flattering one.
 
+\textbf{Semantic sanity check.} To rule out a vector-store or normalization
+artifact in the semantic arm, we recomputed it outside Qdrant on the same
+normalized texts with a brute-force cosine product. The top-5 list matched the
+stored Qdrant semantic arm exactly for \textbf{319/319 questions}; all chunk and
+query vectors were unit length (maximum deviation $1.2\times10^{-7}$), and
+\texttt{embed} and \texttt{embed\_query} agreed at cosine 1.0 on the sampled
+texts. Semantic-only Recall@5 0.7743 is therefore a model result on this
+collection, not a retrieval-plumbing bug. The check and its output are in
+\texttt{scripts/verify\_semantic\_retrieval.py} and
+\texttt{paper/results/semantic\_verification.json}.
+
 \subsection{Retrieval ablations: BM25 is the strongest single retriever}
 
 \begin{table}[t]
@@ -368,13 +393,14 @@ crosses zero ($-0.9$ to +4.4). We therefore say BM25 improves early ranking on
 this benchmark, not that it universally improves recall.
 \item \textbf{Semantic-only is much weaker.} It misses 72/319 questions at
 top-5. Adding the semantic ranking to BM25 with equal weights lowers Recall@5
-from 0.9655 to 0.9498. This is not because \texttt{bge-m3} is a weak model in
-general; it is because this question set rewards exact term matching, and the
-semantic ranker can displace the exact match.
-\item \textbf{The reranker is harmful.} It reduces Recall@5 by 4.2 points (95\%
-CI $-7.8$ to $-0.8$), MRR by 4.7 points, and P@5 by 0.9 points. A cross-encoder
-trained for general relevance does not automatically improve a narrow
-educational retrieval task.
+from 0.9655 to 0.9498. We assume this is not because \texttt{bge-m3} is weak in
+general; we did not test it on other Arabic tasks. On this set, exact-term
+matching and short factual prompts plausibly favor BM25, but this experiment
+does not isolate the mechanism.
+\item \textbf{The \texttt{BAAI/bge-reranker-base} reranker is harmful.} It
+reduces Recall@5 by 4.2 points (95\% CI $-7.8$ to $-0.8$), MRR by 4.7 points,
+and P@5 by 0.9 points. A general-purpose cross-encoder does not automatically
+improve a narrow educational retrieval task.
 \end{enumerate}
 
 RRF 1:2 and 1:3 recover most of the hybrid loss: Recall@5 0.9561, MRR
@@ -401,40 +427,47 @@ fusion beats BM25.
 \end{axis}
 \end{tikzpicture}
 \caption{Retrieval ablations. BM25-only leads on Recall@5 and MRR@5; the
-cross-encoder reranker reduces every metric.}
+\texttt{BAAI/bge-reranker-base} cross-encoder reduces every metric.}
 \label{fig:ablations}
 \end{figure}
 
-\subsection{Lexical overlap explains the ranking, and exposes a benchmark limit}
+\subsection{Question-term coverage alone does not explain the BM25 advantage}
 
-We compute the token Jaccard overlap between each normalized question and its
-labeled chunk, split the 319 questions into quartiles, and evaluate each arm per
-quartile.
+We compute question-term coverage as the fraction of content tokens in the
+normalized question that occur in its labeled chunk (BM25-style tokenization;
+Arabic function words removed). Unlike token Jaccard, this is not mechanically
+deflated by a long labeled chunk. We split the 319 questions into four
+equal-sized groups sorted by coverage (ties broken by question ID); the lowest
+group spans 0.00--0.50 and the top group is 1.00. The legacy Jaccard diagnostic
+is kept in the result file for transparency.
 
 \begin{table}[t]
 \centering
-\caption{Recall@5 by question--chunk lexical-overlap quartile.}
+\caption{Recall@5 by question-term coverage quartile. Groups are equal-sized;
+n and coverage ranges are in the generated table and result file.}
 \label{tab:overlap}
-\begin{tabular}{lrrrr}
-\toprule
-Arm & Q1 low & Q2 & Q3 & Q4 high \\
-\midrule
-BM25-only & 0.8765 & 1.0000 & 0.9859 & 1.0000 \\
-RRF 1:1 & 0.8642 & 0.9659 & 0.9718 & 1.0000 \\
-Semantic-only & 0.6667 & 0.7614 & 0.8028 & 0.8734 \\
-\bottomrule
-\end{tabular}
+\input{generated/overlap.tex}
 \end{table}
 
-BM25 leads in the lower three quartiles and ties at 1.0000 in the highest; it is
-never worse than the hybrid. That is a strong signal that the benchmark itself
-is lexical: the questions often reuse the terms of the answer. It would be wrong to conclude ``Arabic retrieval
-does not need semantics.'' The correct conclusion is narrower and more useful:
-\emph{on this benchmark, a semantic component is not justified by the measured
-numbers, and the benchmark needs paraphrase, dialect, and low-overlap questions
-before semantics can be evaluated fairly.} This is the main validity issue in
-the current dataset. We keep the result visible instead of hiding it behind a
-hybrid-only report.
+BM25 is best or tied in every quartile: 0.8734 vs 0.6709 in Q1, 0.9875 vs
+0.7875 in Q2, 1.0000 vs 0.7750 in Q3, and 1.0000 vs 0.8625 in Q4. If measured
+lexical overlap were driving the result, we would expect the semantic arm to
+catch up at least in Q1; it does not. The benchmark is lexically overlapping
+overall (median content-token coverage 0.75; 127/319 questions have every
+content token in the labeled chunk), but the ranking is not explained by the
+measured coverage alone.
+A 13-question tail with coverage $\leq 0.25$ reverses (semantic R@5 0.6923 vs
+BM25 0.3846); this is a small subgroup and a hypothesis for a
+paraphrase-focused benchmark, not a stable general claim.
+
+It would be wrong to conclude ``Arabic retrieval does not need semantics.'' The
+correct conclusion is narrower and more useful: \emph{on this benchmark, a
+semantic component is not justified by the measured numbers, and the benchmark
+needs paraphrase, dialect, and low-overlap questions before semantics can be
+evaluated fairly.} The coverage analysis makes the lexical bias visible but
+does not identify its mechanism; corpus construction, question style, and
+generated sources remain confounded. This is a validity limitation, not a
+universal claim about Arabic retrieval.
 
 \begin{figure}[t]
 \centering
@@ -443,8 +476,8 @@ hybrid-only report.
   width=0.92\linewidth, height=4.6cm,
   xmin=0, xmax=3, ymin=0.6, ymax=1.02,
   xtick={0,1,2,3}, xticklabels={Q1 low,Q2,Q3,Q4 high},
-  ylabel={Recall@5}, xlabel={Lexical-overlap quartile},
-  legend style={at={(0.5,-0.28)}, anchor=north, legend columns=3, font=\scriptsize},
+  ylabel={Recall@5}, xlabel={Question-term coverage quartile},
+  legend style={at={(0.5,-0.40)}, anchor=north, legend columns=3, font=\scriptsize},
   grid=major, grid style={gray!20},
 ]
 \addplot[blue!70,mark=*,thick] table[x index=0,y index=1] {figures/lexical_overlap.dat};
@@ -453,8 +486,10 @@ hybrid-only report.
 \legend{BM25-only,Semantic-only,RRF 1:1}
 \end{axis}
 \end{tikzpicture}
-\caption{Recall@5 by question--chunk lexical-overlap quartile. BM25 is strongest
-or tied in every quartile; the gap is not a simple high-overlap artifact.}
+\caption{Recall@5 by question-term coverage quartile. BM25 is best or tied in
+every quartile, including the lowest-coverage one; measured term overlap
+therefore does not explain BM25's advantage. The benchmark still lacks
+paraphrase and dialect controls.}
 \label{fig:overlap}
 \end{figure}
 
@@ -462,37 +497,56 @@ or tied in every quartile; the gap is not a simple high-overlap artifact.}
 \label{sec:chunking}
 
 Chunk IDs are tied to a chunking configuration, so changing the chunker requires
-re-deriving labels from the stored evidence. The remap is strict: if the
-evidence is not contained in any new chunk, the question is a failure, not a
-guess.
+re-deriving labels from the stored evidence. The remap is strict by design: the
+full evidence passage must be contained in one chunk, otherwise the question is
+a failure, not a guess. This condition is necessary for exact label
+comparability, but it is stronger than asking whether an answer-bearing
+sentence survives. For the relaxed check, we define the answer-bearing sentence
+as the evidence sentence with the largest token overlap with the reference
+answer (the first sentence if the answer is empty), after whitespace
+normalization. A question passes if every evidence passage has that sentence, or
+at least 80\% of its normalized token occurrences, in one chunk.
 
 \begin{table}[t]
 \centering
-\caption{Chunking arms: evidence preservation and matched retrieval.}
+\caption{Chunking arms: strict full-evidence label preservation, relaxed
+answer preservation, and matched retrieval. Relaxed = every evidence passage
+has its answer-bearing sentence or at least 80\% of its normalized token
+occurrences in one chunk.}
 \label{tab:chunking}
 \input{generated/chunking.tex}
 \end{table}
 
-Fixed-size chunking destroys the labeled evidence for \textbf{52/319 questions
-(16.3\%)}. The failure is not a retrieval score; it is a data-processing failure.
-A system that uses fixed-size chunks cannot retrieve a passage that no longer
-exists as a chunk. This is the strongest argument in the paper for Arabic
-sentence-aware chunking, and it is independent of the embedding model.
+Under the strict criterion, fixed-size 800 breaks the remap for \textbf{52/319
+questions (16.3\%)}, whereas Arabic 800 preserves all 319 exact labels. Under
+the relaxed criterion, \textbf{all 319 questions keep an answer-bearing chunk
+in every arm}. The answer-sentence check passes 319/319 in every arm. The 80\%
+token-occurrence check passes 319/319 for Arabic 800 and fixed-size 800, and
+318/319 for Arabic 1000; the single miss (\texttt{balagha\_b55}) passes the
+answer-sentence check. The strict failure is therefore a label-integrity cost,
+not proof that fixed-size chunking makes the answers unavailable. It still matters: a system using fixed-size chunks cannot reproduce
+the exact evidence labels without re-labeling, and the matched retrieval
+comparison can use only 267 questions. The retrieval comparison, not the raw 52
+count, is the evidence that Arabic 800 is the better benchmark configuration on
+this collection.
 
 On the matched 267 questions, Arabic 800 improves Recall@5 by 0.75 points (95\%
 CI $-1.87$ to +3.37) and MRR by 5.4 points (95\% CI +1.82 to +9.07); precision is
 slightly lower ($-0.37$ points, CI $-1.05$ to +0.30). The MRR gain is the
 clearest retrieval benefit; the recall gain is not distinguishable from zero on
-267 questions. The larger, non-statistical benefit is that Arabic chunking
-preserves 52 more questions.
+267 questions. Arabic chunking also preserves 52 more exact labels under the
+strict criterion. Because the relaxed criterion keeps answer-bearing content in
+both arms, we do not interpret the 52 as 52 unanswerable questions.
 
 For 1000-character Arabic chunks, on the matched 314 questions, larger chunks
 improve P@5 (+0.83 points, 95\% CI +0.19 to +1.53) and R@5 (+1.11 points, CI
 $-1.27$ to +3.50) but reduce MRR ($-2.73$ points, CI $-6.35$ to +0.84). The
-effect is a trade-off, not a free win. We keep 800 as the frozen default because
-the benchmark labels are defined there and because MRR (early rank) matters for a
-citation-first interface. A production system could choose 1000 if recall is
-more important than early rank, but it must re-label and re-evaluate.
+effect is a trade-off, not a free win. The benchmark is frozen at 800 because its
+labels are defined there and because MRR (early rank) matters for a
+citation-first interface. The ingestion pipeline now defaults to 1000
+(\texttt{DEFAULT\_MAX\_CHUNK\_CHARS}), with 800 retained as
+\texttt{LEGACY\_MAX\_CHUNK\_CHARS}. Any evaluation that uses 1000 must re-label
+and re-evaluate; its scores are not directly comparable to the frozen benchmark.
 
 \begin{figure}[t]
 \centering
@@ -511,9 +565,9 @@ more important than early rank, but it must re-label and re-evaluate.
 \legend{Recall@5, MRR@5}
 \end{axis}
 \end{tikzpicture}
-\caption{Chunking and evidence preservation. Fixed-size 800 loses the evidence
-for 52/319 questions before retrieval; on the matched subset, Arabic 800 has
-higher recall and MRR.}
+\caption{Chunking and evidence preservation. Fixed-size 800 breaks strict
+full-evidence remapping for 52/319 questions, while relaxed answer preservation
+is 319/319; on the matched subset, Arabic 800 has higher recall and MRR.}
 \label{fig:chunking}
 \end{figure}
 
@@ -623,47 +677,61 @@ resamples over questions).}
 \subsection{What the numbers support}
 
 The canonical system is a strong recall-oriented retriever on this benchmark:
-94.98\% of questions have a labeled chunk in the top 5, and 90.9\% even after a
+94.98\% of questions have a labeled chunk in the top 5, and 90.75\% even after a
 reranker that was not helpful. The held-out split is close to the dev split
-(94.57\% vs 96.72\%), which is a modest but real sign that the result is not
-entirely a tuning artifact.
+(94.57\% vs 96.72\%), which is consistent with the result not being entirely a
+tuning artifact. Both splits still come from the same corpus and construction
+process, so this is not external validation.
 
 The numbers do not support three common claims:
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
-\item \emph{Hybrid always beats BM25.} On this set, BM25-only is stronger.
-Fusion helps only when the semantic ranking contributes useful candidates; here
-it often displaces exact matches.
-\item \emph{A reranker improves RAG.} The cross-encoder reduced every metric.
-Rerankers are not free; they need in-domain validation.
+\item \emph{Hybrid always beats BM25.} On this set, BM25-only is stronger. The
+hybrid result is consistent with semantic candidates displacing exact matches,
+but this experiment does not isolate the fusion mechanism.
+\item \emph{A reranker improves RAG.} The \texttt{BAAI/bge-reranker-base}
+cross-encoder reduced every metric. Rerankers are not free; they need
+in-domain validation.
 \item \emph{Larger chunks improve retrieval.} 1000-character chunks improved
 recall and precision but reduced MRR. The right choice depends on whether the
 interface prioritizes finding any supporting passage or ranking the best one
 first.
 \end{itemize}
 
-\subsection{Why the benchmark is lexical, and why that is useful}
+\subsection{What the coverage analysis shows, and what it does not}
 
-The lexical-overlap analysis is the most important diagnostic in the paper. It
-shows that the benchmark's questions often share terms with the answer, so a
-sparse retriever has an advantage. That is not a bug in the retriever; it is a
-property of the data. Educational exam questions frequently reuse the term being
-defined. A benchmark built from such questions will reward exact matching.
+The coverage analysis is a useful diagnostic, but it does not explain the
+ranking. The benchmark is lexically overlapping overall: median content-token
+coverage is 0.75, and 127/319 questions have every content token in the labeled
+chunk. Yet BM25 is also best or tied in the lowest-coverage quartile. The data
+therefore do
+not support the simple story ``BM25 wins because question and answer share
+terms''; they support a narrower statement: this benchmark does not test
+paraphrase, and measured overlap alone is not the mechanism. Candidate
+mechanisms include exact-term matching, short factual prompts, label granularity,
+and the generated-source mix. This study does not separate them.
 
 The honest response is not to remove BM25 or to hide the result. It is to add the
 missing conditions: paraphrased questions, dialectal questions, questions whose
-answer uses a synonym, and questions that require combining two passages. Until
-those exist, semantic retrieval's value on Arabic educational content is
-unmeasured, not disproven. We state this as a limitation and a concrete next
-step.
+answer uses a synonym, and questions that require combining two passages. The
+13-question low-coverage tail is a hint that such questions may change the
+ranking, but it is too small to be a result. Until a paraphrase-focused set
+exists, semantic retrieval's value on Arabic educational content is unmeasured,
+not disproven.
 
 \subsection{Chunking is a data-integrity issue}
 
-The 16.3\% evidence loss under fixed-size chunking is larger than most retrieval
-improvements reported in RAG papers. It is also invisible if one only measures
-end-to-end answer fluency. This is the strongest practical lesson: evaluate the
-chunker with the same rigor as the retriever. A chunk boundary that cuts a
-definition in half can make a question unanswerable regardless of the embedding
-model.
+The strict 16.3\% full-evidence remap loss under fixed-size chunking is a
+label-integrity result, not proof that the answers are unanswerable. Under the
+relaxed criterion, all 319 questions keep an answer-bearing chunk in every arm
+(the answer-sentence check passes 319/319; the 80\% token-occurrence check
+passes 319/319 for Arabic 800 and fixed-size 800, and 318/319 for Arabic 1000,
+with the one miss covered by the sentence check). This distinction
+matters: reporting only the strict number would overstate the
+practical damage, while reporting only the relaxed number would hide a real
+label-compatibility cost. The matched retrieval comparison still favors Arabic
+800 on MRR, but the strict count is not by itself a retrieval effect. The
+practical lesson is to state the preservation criterion and evaluate the
+chunker with the same rigor as the retriever.
 
 \subsection{Implications for the classroom}
 
@@ -685,9 +753,11 @@ chunks, one educational corpus. No claim about Arabic retrieval in general.
 curated specification and verified deterministically against the corpus, but they
 were not independently authored and reviewed by a panel of Arabic teachers. A
 human expert review is \textbf{[TODO: obtain before submission]}.
-\item \textbf{Lexical bias.} 75.2\% factual questions and strong question--answer
-term overlap favor BM25. The lexical-overlap analysis makes this visible; it does
-not remove it.
+\item \textbf{Lexical bias.} 75.2\% factual questions and a median content-token
+coverage of 0.75 make this a lexical benchmark. BM25 is best or tied in every
+coverage quartile, so overlap alone does not explain the ranking, but the benchmark still
+lacks paraphrase and dialect controls. The analysis makes the bias visible; it
+does not remove it.
 \item \textbf{Label granularity.} 314/319 questions have one labeled chunk; P@5 is
 bounded near 0.2031. One duplicate question points to two different valid chunks.
 Evidence-equivalent answers are not fully enumerated.
@@ -706,10 +776,11 @@ intervals are reported for selected differences; the study is underpowered for
 small effects, and multiple comparisons are not corrected.
 \item \textbf{Field study not run.} No teacher or student data. The classroom
 effect is unknown. The protocol is a template, not a result.
-\item \textbf{Licensing.} The benchmark annotations are released under CC BY 4.0;
-source texts are not redistributed. Some source provenance is documented in the
-repository \texttt{NOTICE}; a legal review for commercial use is
-\textbf{[TODO]}.
+\item \textbf{Licensing.} The benchmark annotations are released under CC BY 4.0.
+The JSONL contains short verbatim evidence excerpts needed for evaluation, not
+full source documents; those excerpts remain subject to the source terms. Some
+source provenance is documented in the repository \texttt{NOTICE}; a legal
+review for commercial use is \textbf{[TODO]}.
 \end{enumerate}
 
 \section{Ethics and Data Governance}
@@ -739,14 +810,16 @@ public-domain editions.
 
 The public package contains the benchmark JSONL with provenance fields, a JSON
 schema, statistics, a source manifest with SHA-256, baseline top-5 predictions, a
-validator, a standalone evaluator, and the harness scripts. The canonical run is:
+validator, a standalone evaluator, and the harness scripts. From the repository
+root in PowerShell, the canonical run is:
 \begin{verbatim}
-HF_HUB_OFFLINE=1 EMBEDDING_MODEL=bge-m3 \
-  .venv/Scripts/python.exe scripts/run_benchmark_v1.py --append-doc
+$env:HF_HUB_OFFLINE = "1"
+$env:EMBEDDING_MODEL = "bge-m3"
+.\.venv\Scripts\python.exe scripts\run_benchmark_v1.py --append-doc
 \end{verbatim}
 The public baseline can be scored without the repository's model stack:
 \begin{verbatim}
-python benchmark/evaluate.py
+.\.venv\Scripts\python.exe benchmark\evaluate.py
 \end{verbatim}
 The expected output is P@5 0.1931, R@5 0.9498, MRR@5 0.7799 on all 319 rows.
 
@@ -760,10 +833,13 @@ numbers.
 SANAD-Bench v1 is a small, traceable Arabic retrieval benchmark and a set of
 measurements that complicate the standard RAG story. The canonical hybrid system
 retrieves a labeled passage in the top 5 for 94.98\% of questions, but BM25 alone
-does better on this lexical educational set, a general-purpose reranker makes
-things worse, and fixed-size chunking silently destroys the evidence for one in
-six questions. These are not marketing results. They are the kind of results a
-teacher, a reviewer, and a student can check.
+does better on this lexical educational set, the \texttt{BAAI/bge-reranker-base}
+cross-encoder makes things worse, and fixed-size chunking breaks strict
+full-evidence labels for one in six questions. A relaxed answer-preservation
+criterion keeps an answer-bearing chunk for all 319 questions, so we report the strict count as a
+label-integrity cost rather than a claim that the answers disappear. These are
+not marketing results. They are the kind of results a teacher, a reviewer, and a
+student can check.
 
 The next step is not a larger claim. It is a better benchmark: paraphrase and
 dialect questions, evidence-equivalent labels, independent teacher review, and
@@ -786,13 +862,17 @@ estimated classroom effects.
 
 \section{Data and License Statement}
 
-The benchmark annotations are released under \textbf{CC BY 4.0}. The source texts
-are not redistributed with the benchmark; they remain in the repository under
-their own terms. OpenITI-derived heritage texts are \textbf{CC BY-NC-SA 4.0} and
-are not part of the 18-source benchmark. The code is MIT-licensed. See
-\texttt{NOTICE}, \texttt{LICENSE}, and \texttt{benchmark/source\_manifest.json}.
+The benchmark annotations are released under \textbf{CC BY 4.0}. The JSONL
+contains short verbatim evidence excerpts required to verify labels; it does not
+redistribute the full source documents, which remain under their own terms.
+OpenITI-derived heritage texts are \textbf{CC BY-NC-SA 4.0} and are not part of
+the 18-source benchmark. The code is MIT-licensed. See \texttt{NOTICE},
+\texttt{LICENSE}, and \texttt{benchmark/source\_manifest.json}.
 
+\begingroup
+\small
 \bibliographystyle{plainnat}
 \bibliography{references}
+\endgroup
 
 \end{document}

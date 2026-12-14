@@ -7,8 +7,9 @@ abstract: >-
   Arabic language education. This repository includes SANAD-Bench v1: 319 Arabic
   questions with reference answers, verbatim evidence passages, exact chunk
   labels, a validator, a standalone evaluator, and baseline predictions. The
-  benchmark annotations are released under CC BY 4.0; the source texts are not
-  redistributed and remain under their own terms.
+  benchmark annotations are released under CC BY 4.0; the JSONL contains short
+  verbatim evidence excerpts, while full source texts are not redistributed and
+  remain under their own terms.
 authors:
   - family-names: Samir
     given-names: Omar Ahmed

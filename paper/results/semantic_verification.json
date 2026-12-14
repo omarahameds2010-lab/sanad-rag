@@ -1,0 +1,51 @@
+{
+  "model": "BAAI/bge-m3",
+  "dimensions": 1024,
+  "n_chunks": 544,
+  "n_questions": 319,
+  "top_k": 5,
+  "cosine_definition": "normalized dot product, computed outside Qdrant",
+  "normalization": "normalize_for_retrieval applied to both chunk texts and question texts before encoding",
+  "vector_norms": {
+    "chunk_min": 1.0,
+    "chunk_max": 1.0,
+    "query_min": 1.0,
+    "query_max": 1.0,
+    "max_abs_error_from_one": 1.2e-07,
+    "within_tolerance": true
+  },
+  "encoding_consistency": {
+    "sample_size": 8,
+    "min_cosine_embed_vs_embed_query": 1.0,
+    "max_abs_deviation_from_one": 1.2e-07,
+    "within_tolerance": true
+  },
+  "comparison_with_stored_qdrant_arm": {
+    "exact_order_matches": 319,
+    "exact_set_matches": 319,
+    "mean_top5_overlap": 1.0,
+    "mismatches": []
+  },
+  "brute_force_metrics": {
+    "n": 319,
+    "precision_at_5": 0.158,
+    "recall_at_5": 0.7743,
+    "hit_rate_at_5": 0.7743,
+    "mrr_at_5": 0.6065,
+    "zero_hit_questions": 72
+  },
+  "stored_metrics": {
+    "n": 319,
+    "precision_at_5": 0.158,
+    "recall_at_5": 0.7743,
+    "hit_rate_at_5": 0.7743,
+    "mrr_at_5": 0.6065,
+    "zero_hit_questions": 72
+  },
+  "metric_deltas_bruteforce_minus_stored": {
+    "precision_at_5": 0.0,
+    "recall_at_5": 0.0,
+    "hit_rate_at_5": 0.0,
+    "mrr_at_5": 0.0
+  }
+}

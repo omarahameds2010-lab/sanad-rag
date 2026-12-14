@@ -75,7 +75,7 @@ A public, evidence-annotated Arabic retrieval benchmark: **319 questions**, **18
 | dev (pre-v1) | 61 | 0.2098 | 0.9672 | 0.8413 |
 | test (held out) | 258 | 0.1891 | 0.9457 | 0.7654 |
 
-The honest result is not "hybrid wins." On this lexical educational set, **BM25-only is stronger** (R@5 0.9655, MRR 0.8365), **the reranker hurts** (R@5 0.9075), and **fixed-size chunking loses the labeled evidence for 52/319 questions (16.3%)** before retrieval starts. The paper reports these negative findings, the lexical-overlap analysis, bootstrap intervals, and the known label defects.
+The honest result is not "hybrid wins." On this lexical educational set, **BM25-only is stronger** (R@5 0.9655, MRR 0.8365), **the `BAAI/bge-reranker-base` reranker hurts** (R@5 0.9075), and **fixed-size chunking breaks strict full-evidence remapping for 52/319 questions (16.3%)**. That strict count is a label-integrity cost, not proof that answers are unavailable: a relaxed answer-preservation criterion (answer sentence or 80% of evidence-token occurrences) keeps an answer-bearing chunk for all 319 questions in every arm. The paper reports these negative findings, the question-term coverage analysis, bootstrap intervals, and the known label defects.
 
 - Dataset card and quick start: [`benchmark/README.md`](benchmark/README.md)
 - Paper draft: [`docs/PAPER_DRAFT.md`](docs/PAPER_DRAFT.md)
@@ -202,7 +202,7 @@ The first six are defined in `src/api/main.py`; the rest are mounted routers (`s
 ## Licensing
 
 - **SANAD code:** MIT; see [`LICENSE`](LICENSE).
-- **SANAD-Bench v1 annotations:** CC BY 4.0; see [`benchmark/README.md`](benchmark/README.md). Source texts are not redistributed with the benchmark and remain under their own terms.
+- **SANAD-Bench v1 annotations:** CC BY 4.0; see [`benchmark/README.md`](benchmark/README.md). The JSONL includes short verbatim evidence excerpts for label verification; full source texts are not redistributed and remain under their own terms.
 - **OpenITI heritage texts:** CC BY-NC-SA 4.0, not public domain. Commercial use requires separate permission. Editions, commit, hashes and attribution are recorded in [`docs/HERITAGE_SOURCES.md`](docs/HERITAGE_SOURCES.md).
 
 Keep this distinction when redistributing the repository, the cleaned corpus, or screenshots containing retrieved heritage text.

@@ -37,7 +37,7 @@ This is a retrieval benchmark, not an answer-generation benchmark. Each row asks
 - **Splits:** 61 `dev` (pre-v1 questions, used for earlier tuning) + 258 `test` (v1 additions, held out from those choices)
 - **Labels:** one or more `{source_id}::{chunk_index}` IDs per question; 314 questions have a single labeled chunk and 5 have more than one
 - **Annotations license:** CC BY 4.0
-- **Source texts:** not redistributed; see [Provenance and licensing](#provenance-and-licensing)
+- **Source texts:** full texts not redistributed; the JSONL includes short verbatim evidence excerpts; see [Provenance and licensing](#provenance-and-licensing)
 
 ## Quick start
 
@@ -129,6 +129,8 @@ The frozen retrieval configuration is:
 
 Chunk IDs have the form `{source_id}::{index}`. **The index changes if the chunker changes.** To re-label a different chunking configuration, re-chunk the sources and locate the stored `evidence` substrings; do not copy old indices. The repository script `scripts/remap_golden_ids.py` implements this strict remap and reports questions whose evidence is no longer contained in any chunk.
 
+The strict remap requires the full evidence passage in one chunk. Under that criterion the fixed-size 800 baseline fails for 52/319 questions (16.3%), while Arabic 800 preserves all 319 labels. Under a relaxed criterion (the answer-bearing sentence or at least 80% of the evidence's normalized token occurrences in one chunk), all 319 questions retain an answer-bearing chunk. The strict count is a label-integrity cost, not proof that the answers are unavailable; see `paper/results/chunking_relaxed.json`.
+
 Three of the 18 ingested sources have no labeled question:
 
 - `alfiyya_study_v1`
@@ -151,12 +153,12 @@ The canonical run uses `BAAI/bge-m3` (1024-d, normalized) plus BM25, fused with 
 | RRF 2:1 | 0.1699 | 0.8339 | 0.7167 | 53 |
 | Semantic-only | 0.1580 | 0.7743 | 0.6065 | 72 |
 
-**Negative results are part of the benchmark.** On this lexical educational question set, BM25-only is stronger than the hybrid and semantic-only retrievers; a `BAAI/bge-reranker-base` cross-encoder reduces every metric. The benchmark is dominated by factual questions (240/319, 75.2%) and generated sources (127 questions; 407/544 chunks). These are limitations, not claims about Arabic retrieval in general. See the paper draft (`docs/PAPER_DRAFT.md`) for the full analysis, bootstrap intervals, lexical-overlap quartiles, and error analysis.
+**Negative results are part of the benchmark.** On this lexical educational question set, BM25-only is stronger than the hybrid and semantic-only retrievers; a `BAAI/bge-reranker-base` cross-encoder reduces every metric. The benchmark is dominated by factual questions (240/319, 75.2%) and generated sources (127 questions; 407/544 chunks). These are limitations, not claims about Arabic retrieval in general. See the paper draft (`docs/PAPER_DRAFT.md`) for the full analysis, bootstrap intervals, question-term coverage quartiles, and error analysis.
 
 ## Provenance and licensing
 
 - **Annotations** (questions, reference answers, evidence, chunk labels, metadata) are released under **CC BY 4.0**.
-- **Source texts are not redistributed** in this benchmark package. They remain in the SANAD repository under their own terms.
+- **Full source texts are not redistributed** in this benchmark package. They remain in the SANAD repository under their own terms. The JSONL includes short verbatim evidence excerpts needed to verify the labels; those excerpts remain subject to the source terms.
 - **Code** (`validate.py`, `evaluate.py`, harness scripts) is MIT-licensed.
 - **OpenITI-derived heritage texts** in the live corpus are **CC BY-NC-SA 4.0**, not public domain. They are not part of the 18-source benchmark. Commercial use of those texts requires separate permission or replacement with public-domain editions. See the repository `NOTICE`.
 - **No personal data:** the package is checked for emails, phone-like sequences, and URLs. The benchmark contains educational questions and short evidence passages only.
@@ -178,20 +180,23 @@ Attribution for the benchmark:
 
 ## Reproducing the canonical run
 
-From the repository root, with cached models and a local Qdrant:
+From the repository root in PowerShell, with cached models and no external Qdrant server:
 
-```bash
-HF_HUB_OFFLINE=1 EMBEDDING_MODEL=bge-m3 \
-  .venv/Scripts/python.exe scripts/run_benchmark_v1.py --append-doc
+```powershell
+$env:HF_HUB_OFFLINE = "1"
+$env:EMBEDDING_MODEL = "bge-m3"
+.\.venv\Scripts\python.exe scripts\run_benchmark_v1.py --append-doc
 ```
 
-The canonical run is isolated in a temporary Qdrant directory; it does not touch the live Docker collection. The full ablation and chunking study is:
+The canonical run is isolated in a temporary embedded Qdrant directory; it does not touch the live Docker collection. The full ablation, coverage, and chunking study is:
 
-```bash
-.venv/Scripts/python.exe scripts/run_benchmark_v1_analysis.py
-.venv/Scripts/python.exe scripts/analyze_benchmark_results.py
-.venv/Scripts/python.exe scripts/analyze_lexical_overlap.py
-.venv/Scripts/python.exe scripts/bootstrap_benchmark.py
+```powershell
+.\.venv\Scripts\python.exe scripts\run_benchmark_v1_analysis.py
+.\.venv\Scripts\python.exe scripts\analyze_benchmark_results.py
+.\.venv\Scripts\python.exe scripts\analyze_lexical_overlap.py
+.\.venv\Scripts\python.exe scripts\analyze_chunking_relaxed.py
+.\.venv\Scripts\python.exe scripts\verify_semantic_retrieval.py
+.\.venv\Scripts\python.exe scripts\bootstrap_benchmark.py
 ```
 
 ## Citation

@@ -14,10 +14,11 @@ chunk IDs were labeled with. This script:
 
 No number is hand-typed: the printed table is generated from the metrics dict.
 
-Usage (from the repo root, model already cached):
+Usage (from the repository root in PowerShell, model already cached):
 
-    HF_HUB_OFFLINE=1 EMBEDDING_MODEL=bge-m3 \
-        .venv/Scripts/python.exe scripts/run_benchmark_v1.py --append-doc
+    $env:HF_HUB_OFFLINE = "1"
+    $env:EMBEDDING_MODEL = "bge-m3"
+    .\\.venv\\Scripts\\python.exe scripts\\run_benchmark_v1.py --append-doc
 """
 
 from __future__ import annotations

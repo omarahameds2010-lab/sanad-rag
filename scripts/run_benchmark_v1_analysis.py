@@ -13,9 +13,10 @@ arm gets a fresh temporary embedded-Qdrant directory. It produces:
 
 Output: ``paper/results/benchmark_v1_analysis.json``.
 
-Usage (model cached, from the repo root):
-    HF_HUB_OFFLINE=1 EMBEDDING_MODEL=bge-m3 \
-        .venv/Scripts/python.exe scripts/run_benchmark_v1_analysis.py
+Usage (model cached, from the repository root in PowerShell):
+    $env:HF_HUB_OFFLINE = "1"
+    $env:EMBEDDING_MODEL = "bge-m3"
+    .\\.venv\\Scripts\\python.exe scripts\\run_benchmark_v1_analysis.py
 """
 
 from __future__ import annotations

@@ -115,14 +115,14 @@ def bar_chart_ablation(summary: dict) -> None:
 def line_overlap(overlap: dict) -> None:
     width, height = 760, 390
     left, top, plot_w, plot_h = 80, 80, 620, 250
-    parts = svg_open(width, height, "Recall@5 by lexical overlap quartile")
-    parts.append(text(30, 34, "Recall@5 by question–chunk lexical overlap", 18, weight="bold"))
-    parts.append(text(30, 54, "BM25 is strongest or tied in every quartile; the benchmark is lexical, not a fair semantics test.", 12, fill="#555"))
+    parts = svg_open(width, height, "Recall@5 by question-term coverage quartile")
+    parts.append(text(30, 34, "Recall@5 by question-term coverage", 18, weight="bold"))
+    parts.append(text(30, 54, "BM25 is best or tied in every quartile; measured coverage does not explain the gap.", 12, fill="#555"))
     for tick in (0.0, 0.25, 0.5, 0.75, 1.0):
         y = top + plot_h - tick * plot_h
         parts.append(line(left, y, left + plot_w, y, "#e5e7eb", 1))
         parts.append(text(left - 10, y + 4, f"{tick:.2f}", 11, "end", fill="#666"))
-    groups = ["Q1 low overlap", "Q2", "Q3", "Q4 high overlap"]
+    groups = ["Q1 low coverage", "Q2", "Q3", "Q4 high coverage"]
     xs = [left + (i + 0.5) * plot_w / len(groups) for i in range(len(groups))]
     for x, label in zip(xs, groups):
         parts.append(text(x, top + plot_h + 20, label, 11, "middle", fill="#333"))
@@ -150,7 +150,7 @@ def bar_chunking(summary: dict) -> None:
     left, top, plot_w, plot_h = 110, 80, 700, 270
     parts = svg_open(width, height, "Chunking and evidence preservation")
     parts.append(text(30, 34, "Chunking: evidence preservation and matched retrieval", 18, weight="bold"))
-    parts.append(text(30, 54, "Fixed-size chunking loses evidence for 16.3% of questions before retrieval starts.", 12, fill="#555"))
+    parts.append(text(30, 54, "Strict full-evidence remapping fails for 16.3% under fixed 800; the relaxed criterion preserves all 319.", 12, fill="#555"))
     for tick in (0.0, 0.25, 0.5, 0.75, 1.0):
         y = top + plot_h - tick * plot_h
         parts.append(line(left, y, left + plot_w, y, "#e5e7eb", 1))
