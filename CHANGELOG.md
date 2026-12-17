@@ -30,6 +30,11 @@ semantic versioning for the public benchmark and repository releases.
   **Future Work** subsection. The field study, independent expert review, and
   commercial-use licensing review are now described as future work, with no
   implied result or approval.
+- Removed `%` comments from the LaTeX sources and from generated table files,
+  and updated `scripts/make_paper_tables.py` to stop writing them. Prepared a
+  standalone arXiv source zip with `main.tex`, `main.bbl`, `references.bib`,
+  generated tables, and figure data; it compiles at 16 pages without unresolved
+  citations.
 
 ### Added
 

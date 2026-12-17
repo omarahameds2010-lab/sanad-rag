@@ -18,11 +18,20 @@ pdflatex main
 The draft uses only standard TeX Live packages: `booktabs`, `pgfplots`, `tikz`,
 `natbib`, `hyperref`, `graphicx`, `geometry`, `microtype`, and `caption`.
 
-The LaTeX source was compiled on 14 December 2026 with MiKTeX 25.12
+The LaTeX source was last compiled on 17 December 2026 with MiKTeX 25.12
 (pdfTeX 3.141592653-2.6-1.40.28). The build produces a 16-page PDF without
 LaTeX errors or unresolved citations. The source also remains compatible with
 a standard TeX Live installation. If a package is missing, install it through
 your TeX distribution rather than editing the measured tables.
+
+## arXiv source package
+
+Upload a zip with `main.tex` at the root, together with `main.bbl`,
+`references.bib`, `generated/*.tex`, and the files under `figures/` that the
+plots read (`*.dat` and `ablations_labels.tex`). The LaTeX sources contain no
+`%` comments, and `main.bbl` is included so citations resolve without depending
+on BibTeX. The assembled `arxiv_submission.zip` is kept outside the repository
+and compiles standalone at 16 pages.
 
 ## ACL-style conversion
 
@@ -36,7 +45,9 @@ replace the preamble block in `main.tex`:
 
 Keep the rest of the document. The generated tables and figures do not depend on
 the class file. The current one-column layout is a readable fallback, not the
-official ACL template.
+official ACL template. For double-blind review, prepare a separate anonymized
+copy that removes the author block, acknowledgments, and self-identifying
+repository links.
 
 ## Generated files
 
