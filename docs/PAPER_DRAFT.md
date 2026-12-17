@@ -7,7 +7,7 @@
 **Contact:** freeayten81@gmail.com (M. G. A. Mahmoud)  
 **Repository:** https://github.com/omarahameds2010-lab/sanad-rag  
 **Version:** 1.0 draft — 2026-12-14  
-**Status:** pre-submission draft. Field-study numbers are not collected and are marked `[TODO]`. Every retrieval number below is traceable to a stored result file; no claim should be read as peer-reviewed.
+**Status:** pre-submission draft. The field study is specified but not run; its result fields are intentionally empty. Every retrieval number below is traceable to a stored result file; no claim should be read as peer-reviewed.
 
 ---
 
@@ -319,7 +319,7 @@ For a teacher, the useful unit is not "the model answered" but "the model showed
 ## 8. Limitations and validity
 
 1. **Small, single-domain benchmark.** 319 questions, 18 sources, 544 chunks, one educational corpus. No claim about Arabic retrieval in general.
-2. **Model-assisted construction.** The v1 questions were built from a curated specification and verified deterministically against the corpus, but they were not independently authored and reviewed by a panel of Arabic teachers. A human expert review is `[TODO: obtain before submission]`.
+2. **Model-assisted construction.** The v1 questions were built from a curated specification and verified deterministically against the corpus, but they were not independently authored and reviewed by a panel of Arabic teachers. Independent expert review is future work (Section 8.1); until it is complete, the labels are model-assisted and deterministically checked, not expert-certified.
 3. **Lexical bias.** 75.2% factual questions and a median content-token coverage of 0.75 make this a lexical benchmark. BM25 is best or tied in every coverage quartile, so overlap alone does not explain the ranking, but the benchmark still lacks paraphrase and dialect controls. The analysis makes the bias visible; it does not remove it.
 4. **Label granularity.** 314/319 questions have one labeled chunk; P@5 is bounded near 0.2031. One duplicate question points to two different valid chunks. Evidence-equivalent answers are not fully enumerated.
 5. **Generated sources.** 127 questions and 74.8% of chunks come from generated exam/vocabulary material. Generated questions are easier (R@5 0.9764 vs 0.9323), and generated chunks can distract curated questions. The benchmark is not a pure human-authored corpus.
@@ -327,7 +327,16 @@ For a teacher, the useful unit is not "the model answered" but "the model showed
 7. **Latency scope.** The 23.8/25.2 ms numbers are retrieval-only on a 544-chunk isolated collection. They are not comparable to the live 71k-point index or to end-to-end generation latency.
 8. **No significance claims for most comparisons.** The bootstrap intervals are reported for selected differences; the study is underpowered for small effects, and multiple comparisons are not corrected.
 9. **Field study not run.** No teacher or student data. The classroom effect is unknown. The protocol is a template, not a result.
-10. **Licensing.** The benchmark annotations are released under CC BY 4.0. The JSONL contains short verbatim evidence excerpts needed for evaluation, not full source documents; those excerpts remain subject to the source terms. Some source provenance is documented in the repository `NOTICE`; a legal review for commercial use is `[TODO]`.
+10. **Licensing.** The benchmark annotations are released under CC BY 4.0. The JSONL contains short verbatim evidence excerpts needed for evaluation, not full source documents; those excerpts remain subject to the source terms. Some source provenance is documented in the repository `NOTICE`; a legal review for commercial use is future work (Section 8.1); until it is complete, commercial users should obtain separate permission or use public-domain replacements.
+
+### 8.1 Future work
+
+The main extensions are:
+
+- **Independent expert review.** Convene a panel of Arabic teachers to audit a stratified sample of questions, adjudicate ambiguous labels, and report agreement. Any revised labels will be released as a new benchmark version; the v1 labels remain frozen.
+- **Paraphrase and dialect benchmark.** Add questions that do not reuse the evidence terms, plus evidence-equivalent labels, and re-run the same arms.
+- **Pre-specified field study.** After school and ethics approval, guardian consent, and student assent, run the study described in Appendix B. Report the planned primary outcome and all pre-specified secondary outcomes, including negative cases; no classroom effect is claimed here.
+- **Licensing review.** Complete a formal review of source and excerpt redistribution for commercial use and record any restrictions in `NOTICE`.
 
 ---
 
@@ -335,7 +344,7 @@ For a teacher, the useful unit is not "the model answered" but "the model showed
 
 The benchmark contains educational questions and short evidence passages. It contains **no personal data**: the validator rejects emails, phone-like sequences, and URLs, and the task sheets in the field-study protocol use participant codes rather than names. The corpus includes Quranic verses, classical Arabic poetry, and prophetic biography; these are sensitive in context, and the system should not generate religious rulings. The current benchmark evaluates retrieval of educational passages, not fatwa-style generation.
 
-The field study involves minors. The protocol requires school approval, guardian consent, student assent, data minimisation, encrypted storage, a withdrawal window, a named adult supervisor, and a named safeguarding contact. It forbids collecting grades, national IDs, phone numbers, addresses, or private social-media handles. The study has not been approved or run; every approval field is a `[TODO]`.
+The field study involves minors. The protocol requires school approval, guardian consent, student assent, data minimisation, encrypted storage, a withdrawal window, a named adult supervisor, and a named safeguarding contact. It forbids collecting grades, national IDs, phone numbers, addresses, or private social-media handles. The study has not been approved or run. It will begin only after school approval, guardian consent, student assent, and ethics and safeguarding sign-off are in place; no approval has been granted and no data have been collected.
 
 The repository's heritage texts derived from OpenITI are **CC BY-NC-SA 4.0**, not public domain. They are not part of the 18-source benchmark, but they are part of the live corpus. The `NOTICE` file records the license and the attribution. Commercial use requires separate permission or replacement with public-domain editions.
 
@@ -383,7 +392,7 @@ The expected output is P@5 0.1931, R@5 0.9498, MRR@5 0.7799 on all 319 rows.
 
 SANAD-Bench v1 is a small, traceable Arabic retrieval benchmark and a set of measurements that complicate the standard RAG story. The canonical hybrid system retrieves a labeled passage in the top 5 for 94.98% of questions, but BM25 alone does better on this lexical educational set, the `BAAI/bge-reranker-base` cross-encoder makes things worse, and fixed-size chunking breaks strict full-evidence labels for one in six questions. A relaxed answer-preservation criterion keeps an answer-bearing chunk for all 319 questions, so we report the strict count as a label-integrity cost rather than a claim that the answers disappear. These are not marketing results. They are the kind of results a teacher, a reviewer, and a student can check.
 
-The next step is not a larger claim. It is a better benchmark: paraphrase and dialect questions, evidence-equivalent labels, independent teacher review, and the pre-specified classroom study. Until then, the honest statement is: **SANAD retrieves evidence well on its own educational corpus, and we know several specific ways that claim is limited.**
+The next step is not a larger claim. It is a better benchmark: paraphrase and dialect questions, evidence-equivalent labels, independent teacher review, and the pre-specified classroom study (Section 8.1). Until then, the honest statement is: **SANAD retrieves evidence well on its own educational corpus, and we know several specific ways that claim is limited.**
 
 ---
 
@@ -393,7 +402,7 @@ The 16 canonical zero-hit questions are concentrated in rhetoric (8), lexicology
 
 ## Appendix B — Field-study protocol (not run)
 
-The protocol in `field_study/` specifies 5 teachers and 100 students, a within-participant baseline/SANAD comparison on the same topic, a 0–2 correctness rubric, time on task, citation verification, confidence, usefulness/trust, SUS, and teacher interviews. The analysis plan fixes the primary outcome, missing-data rules, paired tests, effect sizes, inter-rater kappa, and a negative-case file **before** data collection. Every result field is a `[TODO]` until the study is approved and run. We do not report estimated classroom effects.
+The protocol in `field_study/` specifies 5 teachers and 100 students, a within-participant baseline/SANAD comparison on the same topic, a 0–2 correctness rubric, time on task, citation verification, confidence, usefulness/trust, SUS, and teacher interviews. The analysis plan fixes the primary outcome, missing-data rules, paired tests, effect sizes, inter-rater kappa, and a negative-case file **before** data collection. No result fields are populated because the study has not been approved or run. We do not report estimated classroom effects.
 
 ## Appendix C — Data and license statement
 

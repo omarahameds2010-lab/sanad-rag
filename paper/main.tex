@@ -751,8 +751,10 @@ just whether they like the interface. That study has not been run.
 chunks, one educational corpus. No claim about Arabic retrieval in general.
 \item \textbf{Model-assisted construction.} The v1 questions were built from a
 curated specification and verified deterministically against the corpus, but they
-were not independently authored and reviewed by a panel of Arabic teachers. A
-human expert review is \textbf{[TODO: obtain before submission]}.
+were not independently authored and reviewed by a panel of Arabic teachers.
+Independent expert review is future work (Section~\ref{sec:future}); until it is
+complete, the labels are model-assisted and deterministically checked, not
+expert-certified.
 \item \textbf{Lexical bias.} 75.2\% factual questions and a median content-token
 coverage of 0.75 make this a lexical benchmark. BM25 is best or tied in every
 coverage quartile, so overlap alone does not explain the ranking, but the benchmark still
@@ -780,8 +782,31 @@ effect is unknown. The protocol is a template, not a result.
 The JSONL contains short verbatim evidence excerpts needed for evaluation, not
 full source documents; those excerpts remain subject to the source terms. Some
 source provenance is documented in the repository \texttt{NOTICE}; a legal
-review for commercial use is \textbf{[TODO]}.
+review for commercial use is future work (Section~\ref{sec:future}); until it is
+complete, commercial users should obtain separate permission or use
+public-domain replacements.
 \end{enumerate}
+
+\subsection{Future Work}
+\label{sec:future}
+
+The main extensions are:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item \textbf{Independent expert review.} Convene a panel of Arabic teachers to
+audit a stratified sample of questions, adjudicate ambiguous labels, and report
+agreement. Any revised labels will be released as a new benchmark version; the
+v1 labels remain frozen.
+\item \textbf{Paraphrase and dialect benchmark.} Add questions that do not reuse
+the evidence terms, plus evidence-equivalent labels, and re-run the same arms.
+\item \textbf{Pre-specified field study.} After school and ethics approval,
+guardian consent, and student assent, run the study described in
+Appendix~\ref{app:field}. Report the planned primary outcome and all
+pre-specified secondary outcomes, including negative cases; no classroom effect
+is claimed here.
+\item \textbf{Licensing review.} Complete a formal review of source and excerpt
+redistribution for commercial use and record any restrictions in
+\texttt{NOTICE}.
+\end{itemize}
 
 \section{Ethics and Data Governance}
 
@@ -797,8 +822,10 @@ The field study involves minors. The protocol requires school approval, guardian
 consent, student assent, data minimisation, encrypted storage, a withdrawal
 window, a named adult supervisor, and a named safeguarding contact. It forbids
 collecting grades, national IDs, phone numbers, addresses, or private
-social-media handles. The study has not been approved or run; every approval
-field is a \textbf{[TODO]}.
+social-media handles. The study has not been approved or run. It will begin only
+after school approval, guardian consent, student assent, and ethics and
+safeguarding sign-off are in place; no approval has been granted and no data
+have been collected.
 
 The repository's heritage texts derived from OpenITI are \textbf{CC BY-NC-SA
 4.0}, not public domain. They are not part of the 18-source benchmark, but they
@@ -843,21 +870,23 @@ student can check.
 
 The next step is not a larger claim. It is a better benchmark: paraphrase and
 dialect questions, evidence-equivalent labels, independent teacher review, and
-the pre-specified classroom study. Until then, the honest statement is:
+the pre-specified classroom study (Section~\ref{sec:future}). Until then, the
+honest statement is:
 \emph{SANAD retrieves evidence well on its own educational corpus, and we know
 several specific ways that claim is limited.}
 
 \appendix
 
 \section{Field-Study Protocol (Not Run)}
+\label{app:field}
 
 The protocol in \texttt{field\_study/} specifies 5 teachers and 100 students, a
 within-participant baseline/SANAD comparison on the same topic, a 0--2
 correctness rubric, time on task, citation verification, confidence,
 usefulness/trust, SUS, and teacher interviews. The analysis plan fixes the
 primary outcome, missing-data rules, paired tests, effect sizes, inter-rater
-kappa, and a negative-case file \emph{before} data collection. Every result field
-is a \textbf{[TODO]} until the study is approved and run. We do not report
+kappa, and a negative-case file \emph{before} data collection. No result fields
+are populated because the study has not been approved or run. We do not report
 estimated classroom effects.
 
 \section{Data and License Statement}
@@ -871,6 +900,7 @@ the 18-source benchmark. The code is MIT-licensed. See \texttt{NOTICE},
 
 \begingroup
 \small
+\setlength{\bibsep}{2pt plus 0.5pt}
 \bibliographystyle{plainnat}
 \bibliography{references}
 \endgroup

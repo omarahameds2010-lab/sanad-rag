@@ -89,7 +89,7 @@ paraphrase/dialect questions before semantic retrieval can be evaluated fairly.
 - `field_study/ANALYSIS_PLAN.md` — pre-specified outcomes and tests.
 - `field_study/TESTIMONIAL_TEMPLATE.md` — permission form and bilingual quote
   templates.
-- **No field data have been collected. Every result placeholder is `[TODO]`.**
+- **No field data have been collected. Every result field remains unfilled.**
 
 ### Reproducibility
 

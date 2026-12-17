@@ -82,8 +82,9 @@ Every retrieval number in the paper traces to:
 - `paper/results/error_analysis.md` — manual zero-hit audit;
 - `docs/benchmark_results.md` — canonical latency and run provenance.
 
-If a number is not in those files, it is marked `[TODO]`, not estimated. The
-field-study effects are not reported because the study has not been run.
+If a number is not in those files, it is omitted or described as not yet
+measured; it is not estimated. The field-study effects are not reported because
+the study has not been run.
 
 ## Figures
 

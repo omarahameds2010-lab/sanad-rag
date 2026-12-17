@@ -26,6 +26,10 @@ semantic versioning for the public benchmark and repository releases.
   the BM25 result to BEIR.
 - Unified the paper's run commands on PowerShell and updated licensing wording:
   the JSONL contains short verbatim evidence excerpts, not full source texts.
+- Replaced unfinished placeholders in the manuscript with an explicit
+  **Future Work** subsection. The field study, independent expert review, and
+  commercial-use licensing review are now described as future work, with no
+  implied result or approval.
 
 ### Added
 
